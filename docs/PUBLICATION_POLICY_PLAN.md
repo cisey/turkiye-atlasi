@@ -12,3 +12,6 @@ Bu prototip hukuki izin üretmez, kayıtların kökenini doğrulamaz, üretim ve
 - CLI: python3 -m scripts.publication_policy docs/contracts/publication-v1.json (yalnız toplu durum sayıları). Mevcut sentetik pilot doğrulayıcısı aynen kapalı gerçek veri kabulüyle kalır.
 
 Sıradaki: güvenilir yerel kaynak yükleyici + hash kontrolü, alan kökeni taşıyan ayrı gerçek adaptör prototipi (sentetik golden fixtures), global duplicate/karantina ve atomik hazırlama. İzin belgesi tamamlanmadan gerçek çıktı ve yayın yok.
+
+## Dosya kapsamı (Dot kapanış denetimi)
+Tek dosyalı eski kaynak tanımı korunur. Birden fazla dosyalı kaynak için `{reference, files: {file_id: {revision, reference, fields}}}` biçimi kullanılır. Her dosyanın sabit SHA-256 değeri zorunlu, alan kuralları ve izin kanıtı dosyaya özeldir. Lineage bağımlılığı `{source, file, revision, field}` biçimindedir; eksik/bilinmeyen dosya veya farklı hash reddedilir. Topografya il/kocaeli/sakarya üç dosyası önceki doğrulanmış digest ile pending. Bu bir izin kanıtı değil, kaynak manifesti genişletmesidir. Eski tek dosyalı tanımda file verilmesi de reddedilir. TGA ve diğer kaynaklar kendi mevcut tanımında kalır. Global yayın kilidi aynen kapalı. Gerçek dosya kapsamının bütünlüğü, izin belgesinin yetkisi ve tüm alan kökeni üretim kabulünde ayrıca doğrulanmalıdır.
