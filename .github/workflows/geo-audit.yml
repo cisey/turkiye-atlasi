@@ -1,18 +1,19 @@
 name: Coğrafi sınır denetimi
 on:
   push:
-    branches: [asama-1-mobil]
+    branches: [asama-1-mobil, main]
     paths:
-      - 'scripts/geo_validation.py'
-      - 'scripts/audit_geo_boundaries.py'
-      - 'scripts/audit_boundary_overlap.py'
-      - 'scripts/spatial_review.py'
-      - 'scripts/source_ingestion.py'
-      - 'scripts/review_batch.py'
-      - 'scripts/district_index.py'
-      - 'scripts/publication_policy.py'
-      - 'docs/contracts/publication-v1.json'
-      - 'tests/fixtures/ingestion-v1.json'
+      - 'scripts/**'
+      - 'docs/contracts/**'
+      - 'tests/fixtures/**'
+      - 'geo_tests/**'
+      - '.github/workflows/geo-audit.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/**'
+      - 'docs/contracts/**'
+      - 'tests/fixtures/**'
       - 'geo_tests/**'
       - '.github/workflows/geo-audit.yml'
   workflow_dispatch:
@@ -29,7 +30,7 @@ jobs:
       - name: Install pinned isolated spatial dependencies
         run: |
           python3 -m venv "$RUNNER_TEMP/geo-venv"
-          "$RUNNER_TEMP/geo-venv/bin/python" -m pip install --only-binary=:all: numpy==2.2.6 shapely==2.1.2 pyproj==3.7.2
+          "$RUNNER_TEMP/geo-venv/bin/python" -m pip install --only-binary=:all: numpy==2.2.6 shapely==2.1.2 pyproj==3.7.2 duckdb==1.4.3
       - name: Geometry tests
         run: |
           "$RUNNER_TEMP/geo-venv/bin/python" -m unittest discover -s geo_tests -p 'test_*.py'
