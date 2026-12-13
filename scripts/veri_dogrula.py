@@ -1,6 +1,8 @@
 """Sentetik pilot doğrulaması. Gerçek veri için yayın izni vermez."""
 import math
 import re
+import unicodedata
+from copy import deepcopy
 from collections import Counter
 
 TYPES = {"gezi", "lezzet", "akaryakit", "sarj"}
@@ -16,7 +18,7 @@ def validate(record):
         errors.append("unknown_fields")
     for key in REQUIRED_TEXT:
         v = record.get(key)
-        if not isinstance(v, str) or not v.strip() or v != v.strip():
+        if not isinstance(v, str) or not v.strip() or v != v.strip() or any(unicodedata.category(c) in ("Cc", "Cf", "Cs") for c in v):
             errors.append(key)
     if record.get("source") != "synthetic":
         errors.append("publication_permission")
@@ -26,6 +28,9 @@ def validate(record):
     t = record.get("type")
     if not isinstance(t, str) or t not in TYPES:
         errors.append("type")
+    elif isinstance(sid, str) and not sid.startswith(t + "-"):
+        if "identity" not in errors:
+            errors.append("identity")
     p = record.get("province_code")
     if not isinstance(p, str) or not re.fullmatch(r"[0-9]{2}", p) or not 1 <= int(p) <= 81:
         errors.append("province_code")
@@ -41,14 +46,14 @@ def validate(record):
 def partition(records):
     if not isinstance(records, (list, tuple)):
         raise ValueError("Expected a list or tuple of records")
-    counts = Counter(r["id"] for r in records if isinstance(r, dict) and isinstance(r.get("id"), str))
+    counts = Counter(r["id"].casefold() for r in records if isinstance(r, dict) and r.get("source") == "synthetic" and isinstance(r.get("id"), str))
     accepted, rejected = [], []
     for i, r in enumerate(records):
         errors = validate(r)
-        if isinstance(r, dict) and isinstance(r.get("id"), str) and counts[r["id"]] > 1:
+        if isinstance(r, dict) and r.get("source") == "synthetic" and isinstance(r.get("id"), str) and counts[r["id"].casefold()] > 1:
             errors.append("duplicate_id")
         if errors:
             rejected.append({"index": i, "errors": errors})
         else:
-            accepted.append(r.copy())
+            accepted.append(deepcopy(r))
     return accepted, rejected
