@@ -5,7 +5,8 @@ const $=id=>document.getElementById(id);
 if(!$('journey-panel'))return;
 const names={gezi:'Gezi',lezzet:'Lezzet',akaryakit:'Akaryakıt',sarj:'Şarj'};
 const provinces={'41':'Kocaeli','54':'Sakarya'};
-let rows=[],byId=new Map(),stops=[],loading=false;
+let rows=[],byId=new Map(),stops=[],loading=false,release=null,stale=false;
+const MAX_STOPS=10;
 const start=$('trip-start'),end=$('trip-end'),stop=$('trip-stop'),status=$('trip-status');
 const rad=v=>v*Math.PI/180,R=6371.0088;
 function distance(a,b){
@@ -31,10 +32,13 @@ function fill(select,list,placeholder){
  if(list.some(r=>r.id===previous))select.value=previous;
 }
 function stopChoices(){
- const saved=AtlasFavorites.read(),ids=new Set(saved.items.map(x=>x.id));
+ const saved=AtlasFavorites.read(),ids=new Set(saved.items.filter(x=>AtlasFavorites.matches(x,byId.get(x.id),release)).map(x=>x.id));
  const only=$('trip-only-favorites').checked;
  fill(stop,rows.filter(r=>r.id!==start.value&&r.id!==end.value&&!stops.includes(r.id)&&(!only||ids.has(r.id))),'Durak seç');
  if(only&&saved.status!=='ok')status.textContent=AtlasFavorites.message(saved.status);
+ else if(only&&saved.items.length!==ids.size)status.textContent='Bazı favorilerin sürümü veya kimliği uyuşmuyor; otomatik durak eklenmedi.';
+ else if(release&&!stale)status.textContent=rows.length+' sentetik kayıt · sürüm '+release.slice(0,12)+'. Gerçek yolculuk için kullanma.';
+ $('trip-add').disabled=stops.length>=MAX_STOPS||stale;
 }
 function svg(tag,attrs,text){const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(text!==undefined)e.textContent=text;return e}
 function draw(points,candidates){
@@ -82,23 +86,26 @@ function render(){
   if(best&&best.d<=radius)candidates.push({row,...best});
  }
  candidates.sort((a,b)=>a.along-b.along||a.d-b.d||a.row.id.localeCompare(b.row.id));
- for(const c of candidates){const card=element('article');card.className='favorite-card';card.append(element('h3',c.row.name),element('p',names[c.row.type]+' · '+c.d.toFixed(1)+' km çizgiye uzaklık'),button('Ara durağa ekle',()=>{if(!stops.includes(c.row.id)&&c.row.id!==start.value&&c.row.id!==end.value){stops.push(c.row.id);render()}}));nearby.append(card)}
+ for(const c of candidates){const card=element('article');card.className='favorite-card';card.append(element('h3',c.row.name),element('p',names[c.row.type]+' · '+c.d.toFixed(1)+' km çizgiye uzaklık'),button('Ara durağa ekle',()=>{if(!stale&&stops.length<MAX_STOPS&&!stops.includes(c.row.id)&&c.row.id!==start.value&&c.row.id!==end.value){stops.push(c.row.id);render()}}));nearby.append(card)}
  if(!candidates.length)nearby.append(element('p','Seçilen yakınlıkta örnek kayıt yok.'));
  draw(points,candidates);
 }
 async function load(){
- if(loading)return;loading=true;$('trip-load').disabled=true;$('trip-controls').hidden=true;status.textContent='Örnek paketler doğrulanıyor…';
+ if(loading)return;
+ if((start.value||end.value||stops.length)&&!confirm('Mevcut örnek plan yenilemede sıfırlanacak. Devam edilsin mi?'))return;
+ loading=true;$('trip-load').disabled=true;$('trip-controls').hidden=true;status.textContent='Örnek paketler doğrulanıyor…';
  try{
-  const data=await AtlasPreviewData.all();rows=data.rows;byId=new Map(rows.map(r=>[r.id,r]));stops=[];
+  const data=await AtlasPreviewData.all();rows=data.rows;release=data.release;stale=false;byId=new Map(rows.map(r=>[r.id,r]));stops=[];
   fill(start,rows,'Başlangıç seç');fill(end,rows,'Varış seç');start.value='';end.value='';
   $('trip-controls').hidden=false;status.textContent=rows.length+' doğrulanmış sentetik kayıt. Gerçek yolculuk için kullanma.';$('trip-load').textContent='Örnek veriyi yenile';render();
  }catch(e){rows=[];byId.clear();stops=[];status.textContent='Veri doğrulanamadı; yolculuk oluşturulmadı. ('+e.message+')'}
  finally{loading=false;$('trip-load').disabled=false}
 }
 for(const s of [start,end])s.addEventListener('change',()=>{stops=stops.filter(id=>id!==start.value&&id!==end.value);render()});
-$('trip-add').addEventListener('click',()=>{const id=stop.value;if(byId.has(id)&&id!==start.value&&id!==end.value&&!stops.includes(id)){stops.push(id);render()}});
+$('trip-add').addEventListener('click',()=>{const id=stop.value;if(!stale&&stops.length<MAX_STOPS&&byId.has(id)&&id!==start.value&&id!==end.value&&!stops.includes(id)){stops.push(id);render()}});
 for(const id of ['trip-radius','trip-type','trip-only-favorites'])$(id).addEventListener('change',render);
-window.addEventListener('atlas-favorites-change',()=>{if(rows.length)stopChoices()});
+window.addEventListener('atlas-favorites-change',()=>{if(rows.length&&!stale)stopChoices()});
+window.addEventListener('atlas-release-change',e=>{if(release&&e.detail!==release){stale=true;$('trip-controls').hidden=true;status.textContent='Veri sürümü değişti. Önceki plan bellekte korunuyor; yeni veriyi yüklemeden kullanılmaz.'}});
 $('trip-load').addEventListener('click',load);
 $('road-demo').addEventListener('click',()=>{
  const result=AtlasDemoRoad.scenario(AtlasRouteContract),out=$('road-result');
