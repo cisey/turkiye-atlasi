@@ -59,5 +59,20 @@ class DistrictIndexTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "invalid_alias_target"):
             DistrictIndex(ROWS, [alias("gezi", "54", "demo-1", "Izmit")])
 
+    def test_malformed_rows(self):
+        for bad in (None, [], {}, {"province_code":"41"}):
+            with self.subTest(bad=bad), self.assertRaisesRegex(ValueError, "district_row_shape"):
+                DistrictIndex([bad])
+
+    def test_malformed_aliases(self):
+        for bad in (None, [], {}, {"source":"gezi"}):
+            with self.subTest(bad=bad), self.assertRaisesRegex(ValueError, "alias_row_shape"):
+                DistrictIndex(ROWS, [bad])
+        for key in ("district_id", "province_code"):
+            bad = alias("gezi", "41", "demo-1", "Izmit")
+            bad[key] = []
+            with self.assertRaisesRegex(ValueError, "invalid_alias_target"):
+                DistrictIndex(ROWS, [bad])
+
 if __name__ == "__main__":
     unittest.main()
