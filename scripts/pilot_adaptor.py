@@ -36,8 +36,12 @@ def _common(kind, sid, name, province, district, lat, lon):
 
 def gezi(row):
     _fixture(row, "name")
-    if row.get("gizli") is not False:
+    # Kaynakta boolean değil, boş metin / "evet" kullanılıyor.
+    # Bilinmeyen değerleri varsayılan kapsama dahil etme.
+    if row.get("gizli") != "":
         raise ValueError("hidden_or_unknown")
+    if row.get("onem") != "":
+        raise ValueError("low_or_unknown_priority")
     return _common("gezi", row.get("id"), row.get("name"), row.get("city"),
                    row.get("district"), row.get("lat"), row.get("lon"))
 
