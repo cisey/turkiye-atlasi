@@ -3,6 +3,9 @@ import math
 from shapely import Point, STRtree
 from shapely.geometry import shape
 from shapely.errors import GEOSException
+from shapely.ops import transform
+from pyproj import CRS, Transformer
+from pyproj.exceptions import ProjError
 
 def number(v, lo, hi):
     return type(v) in (int, float) and lo <= v <= hi and math.isfinite(v)
@@ -38,6 +41,8 @@ class BoundaryIndex:
         self.ids, self.parents, self.geoms = [], [], []
         seen = set()
         for row in rows:
+            if not isinstance(row, dict) or not {"id", "geometry"} <= row.keys():
+                raise ValueError("boundary_row_shape")
             sid = row["id"]
             if not isinstance(sid, str) or not sid.strip() or sid in seen:
                 raise ValueError("boundary_id")
@@ -70,13 +75,56 @@ class BoundaryIndex:
             return {"status": "inside", "id": ids[0], "candidates": ids}
         return {"status": status, "id": None, "candidates": ids}
 
-def validate_location(provinces, districts, lat, lon, province_id, district_id=None):
+    def outside_distance_m(self, lat, lon, expected_id):
+        """Approximate local metric distance to the declared polygon, not a coast test.
+
+        Only used for outside points in the Turkish regional envelope.
+        A local azimuthal equidistant projection is centered on the query point.
+        Failure to calculate a reliable distance leaves the record unclassified.
+        """
+        if not number(lat, 35, 43) or not number(lon, 25, 46):
+            return None
+        if not isinstance(expected_id, str) or expected_id not in self.by_id:
+            return None
+        geom = self.geoms[self.by_id[expected_id]]
+        point = Point(lon, lat)
+        if geom.covers(point):
+            return None
+        xmin, ymin, xmax, ymax = geom.bounds
+        # Skip distant polygons; this diagnostic is for local review only.
+        if not (xmin - .02 <= lon <= xmax + .02 and ymin - .02 <= lat <= ymax + .02):
+            return None
+        try:
+            crs = CRS.from_proj4(f"+proj=aeqd +lat_0={lat} +lon_0={lon} +datum=WGS84 +units=m +no_defs")
+            project = Transformer.from_crs(4326, crs, always_xy=True).transform
+            local = transform(project, geom)
+            if local.is_empty or not local.is_valid:
+                return None
+            distance = local.distance(transform(project, point))
+        except (ValueError, GEOSException, ProjError):
+            return None
+        return distance if math.isfinite(distance) else None
+
+def _outside_review(result, index, lat, lon, expected_id, level, review_distance_m):
+    if review_distance_m == 0:
+        return result
+    distance = index.outside_distance_m(lat, lon, expected_id)
+    if distance is not None and distance <= review_distance_m:
+        result["status"] = level + "_near_boundary_review"
+        result["distance_m_approx"] = round(distance, 2)
+    return result
+
+def validate_location(provinces, districts, lat, lon, province_id, district_id=None, *, review_distance_m=0):
     """A match means spatial agreement only, not venue identity or data approval."""
+    if not number(review_distance_m, 0, 500):
+        raise ValueError("review_distance_m")
     result = {"status": None, "province": None, "district": None, "publication_approved": False}
     p = provinces.locate(lat, lon)
     result["province"] = p
     if p["status"] != "inside":
         result["status"] = "province_" + p["status"]
+        if p["status"] == "outside":
+            return _outside_review(result, provinces, lat, lon, province_id, "province", review_distance_m)
         return result
     if province_id != p["id"]:
         result["status"] = "province_mismatch"
@@ -85,6 +133,8 @@ def validate_location(provinces, districts, lat, lon, province_id, district_id=N
     result["district"] = d
     if d["status"] != "inside":
         result["status"] = "district_" + d["status"]
+        if d["status"] == "outside" and isinstance(district_id, str) and district_id in districts.by_id and districts.parents[districts.by_id[district_id]] == p["id"]:
+            return _outside_review(result, districts, lat, lon, district_id, "district", review_distance_m)
         return result
     i = districts.by_id[d["id"]]
     if districts.parents[i] != p["id"]:
