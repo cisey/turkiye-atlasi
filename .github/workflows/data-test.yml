@@ -25,3 +25,13 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -m unittest discover -s tests -p 'test_*.py'
+      - name: Build synthetic static preview packages
+        if: github.ref == 'refs/heads/asama-1-mobil'
+        run: python3 -m scripts.preview_package "$RUNNER_TEMP/preview-data"
+      - uses: actions/upload-artifact@v4
+        if: github.ref == 'refs/heads/asama-1-mobil'
+        with:
+          name: synthetic-preview-data
+          path: ${{ runner.temp }}/preview-data/
+          if-no-files-found: error
+          retention-days: 7
