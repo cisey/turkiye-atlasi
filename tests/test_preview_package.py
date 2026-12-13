@@ -80,3 +80,14 @@ class PreviewPackageTests(unittest.TestCase):
         row=results[0]["review_candidates"][0]["record"]["id"]
         results[1]["identity_keys"][0]=row
         self.assertEqual(len(preview_records(results)),5)
+
+    def test_preview_filter_attributes(self):
+        _,payload=assemble()
+        museum=json.loads(payload["iller/41/gezi.json"])["records"][0]
+        self.assertIs(museum["muzekart"],True)
+        self.assertEqual(museum["donem"],"Osmanlı")
+        castle=json.loads(payload["iller/54/gezi.json"])["records"][0]
+        self.assertIsNone(castle["muzekart"])
+        stations=json.loads(payload["iller/54/sarj.json"])["records"]
+        self.assertEqual({(r["brand"],r["charge_kw"],r["charge_type"]) for r in stations},
+                         {("Sentetik A",22,"AC"),("Sentetik B",150,"AC/DC")})
