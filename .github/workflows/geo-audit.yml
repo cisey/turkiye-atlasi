@@ -23,7 +23,8 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/geo-venv"
           "$RUNNER_TEMP/geo-venv/bin/python" -m pip install --only-binary=:all: numpy==2.2.6 shapely==2.1.2
       - name: Geometry tests
-        run: "$RUNNER_TEMP/geo-venv/bin/python" -m unittest discover -s geo_tests -p 'test_*.py'
+        run: |
+          "$RUNNER_TEMP/geo-venv/bin/python" -m unittest discover -s geo_tests -p 'test_*.py'
       - name: Read-only audit of full and simplified boundaries
         shell: bash
         run: |
