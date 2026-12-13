@@ -11,8 +11,13 @@ from scripts.audit_district_reference import parse_candidate, unique_object
 
 def profile(raw, level):
     doc = json.loads(raw.decode("utf-8-sig"), object_pairs_hook=unique_object)
-    if doc.get("type") != "FeatureCollection" or doc.get("crs") is not None:
-        raise ValueError("feature_collection_or_crs")
+    if doc.get("type") != "FeatureCollection":
+        raise ValueError("feature_collection")
+    # Legacy GeoJSON may explicitly declare its WGS84 longitude/latitude CRS.
+    crs = doc.get("crs")
+    allowed = {"urn:ogc:def:crs:OGC:1.3:CRS84", "OGC:CRS84", "urn:ogc:def:crs:EPSG::4326", "EPSG:4326"}
+    if crs is not None and (not isinstance(crs, dict) or crs.get("type") != "name" or not isinstance(crs.get("properties"), dict) or crs["properties"].get("name") not in allowed):
+        raise ValueError("unsupported_crs")
     features = doc["features"]
     if not isinstance(features, list) or not features:
         raise ValueError("features")
@@ -31,7 +36,7 @@ def profile(raw, level):
             continue
         valid.append((sid, name, g))
     return valid, ids, dict(features=len(ids), valid=len(valid), errors=dict(errors),
-                            sha256=hashlib.sha256(raw).hexdigest())
+                            sha256=hashlib.sha256(raw).hexdigest(), crs=crs)
 
 def parent_report(provinces, districts, reference):
     if not provinces:
