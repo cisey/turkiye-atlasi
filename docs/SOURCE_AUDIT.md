@@ -46,3 +46,16 @@ LICENSE dosyası Gezi ve Lezzet kökünde 404; başka lisans dosyası bulunmadı
 Resmi kaynaklar kontrol edildi: https://cloud.google.com/maps-platform/terms ; https://www.openstreetmap.org/copyright ; https://operations.osmfoundation.org/policies/tiles/ ; https://github.com/Project-OSRM/osrm-backend/wiki/Api-usage-policy .
 OSM tile: görünür atıf, referer, HTTP cache kuralları; toplu indirme ve çevrimdışı tile paketi yok. PWA yalnız kabuk ve izinli mekan verisini saklayacak. OSRM wiki mevcut demo için FOSSGIS koşullarına yönlendiriyor; eski kurallar güncel kota garantisi değil. Üretim rota sağlayıcısı seçilmedi.
 Sonraki alt adım: sabit commit üzerinden JSON ölçümü, il sayımı ve istasyon kimlik/tekrar denetimi. Aşama 0 henüz açık.
+
+## Üçüncü alt adım — sabit sürüm ve tekrar testi
+Önceki bölümdeki sabit commit ref'leri üzerinden beş dosya yeniden okundu. Beş blob SHA da önceki ölçümle birebir eşleşti. UTF-8 byte ölçümü ve JSON ayrıştırma başarılı.
+| Dosya | Kayıt | UTF-8 byte | Tam tekrar |
+|---|---:|---:|---:|
+| yerler.json | 8799 | 4210725 | 0 |
+| yerler_diger.json | 6981 | 2536663 | 0 |
+| Ankara.json | 5217 | 2725385 | 0 |
+| istasyonlar_yakit.json | 8461 | 1166930 | 1 |
+| istasyonlar_sarj.json | 8536 | 1673169 | 0 |
+Gezi iki dosya arasında ortak id: 0. İstasyonlarda marka/ad/il/ilçe/enlem/boylam bileşik anahtarıyla tekrar: yakıt 1, şarj 0. Bu test yakın koordinatlı farklı yazımları yakalamaz. Kaynak dosya değiştirilmedi.
+Kimlik tasarımı: önce operatörün kalıcı kayıt kimliğini araştır; yoksa Türkiye Atlası içinde kalıcı eşleme tablosu ve değişmez üretilmiş kimlik kullan. Bileşik anahtar yalnız ilk eşleme adayı; isim veya koordinat değişince otomatik yeni kimlik üretme. Belirsiz eşleşmeleri incelemeye ayır; aynı koordinatta farklı operatörleri birleştirme. Tam tekrarları yalnız türetilmiş izinli çıktıda tekilleştir ve raporla.
+81 il dosyasının tamamı henüz sayılmadı; mevcut araçta doğrudan dizin listeleme eylemi bulunamadı. README 81 il bildiriyor, bağımsız doğrulama değil. Sonraki iş: kaynak dizinini güvenilir biçimde sayan ve yalnız özet üreten denetim betiği, kaynak kökeni ve izin kapıları. Aşama 0 açık.
