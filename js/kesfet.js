@@ -82,7 +82,7 @@ async function read(path,max){
 }
 const $=id=>document.getElementById(id);
 const province=$('explore-province'),kind=$('explore-kind'),district=$('explore-district'),query=$('explore-query'),cards=$('explore-cards'),state=$('explore-state'),summary=$('explore-summary'),retry=$('explore-retry'),tabs=$('explore-tabs');
-let index=null,records=[],generation=0,ready=false;
+let index=null,records=[],generation=0,ready=false,pendingFavorite=null;
 let visibleRows=[],selectedId=null,activeGroup=null,liveMap=null,liveLayer=null,liveLoading=false;
 const mapPins=$('map-pins'),mapSelection=$('map-selection'),mapPlot=$('map-plot'),mapOnline=$('map-online');
 function el(tag,content,cls){const node=document.createElement(tag);if(content!==undefined)node.textContent=content;if(cls)node.className=cls;return node}
@@ -200,6 +200,21 @@ function advancedMatch(r){
  return true;
 }
 $('advanced-reset').addEventListener('click',()=>{for(const s of advancedFields.querySelectorAll('select'))s.value='';render()});
+function refreshFavorites(){
+ const result=AtlasFavorites.read(),saved=new Set(result.items.map(x=>x.id));
+ for(const button of cards.querySelectorAll('.favorite-toggle')){
+  const active=saved.has(button.dataset.recordId);
+  button.textContent=active?'♥ Favoride':'♡ Favoriye ekle';
+  button.setAttribute('aria-pressed',String(active));
+ }
+ $('favorites-link').textContent=result.status==='ok'?'♡ Favoriler · '+result.items.length:'♡ Favoriler';
+ $('favorite-feedback').textContent=AtlasFavorites.message(result.status);
+}
+window.addEventListener('atlas-favorites-change',refreshFavorites);
+window.addEventListener('atlas-favorite-open',e=>{
+ const item=e.detail;if(!index||!Object.hasOwn(PROVINCES,item.province_code)||!KINDS.includes(item.type)||!ID.test(item.id))return;
+ province.value=item.province_code;kind.value=item.type;query.value='';pendingFavorite=item.id;select();
+});
 function render(){
  if(!ready)return;
  const needle=query.value.toLocaleLowerCase('tr').trim();
@@ -209,20 +224,21 @@ function render(){
   const article=el('article',undefined,'explore-card');article.dataset.recordId=r.id;article.append(el('small',LABELS[r.type]+' · '+PROVINCES[r.province_code]+' · '+(r.district_name??'İlçe bilinmiyor'),'explore-meta'),el('h2',r.name));
   const info=[r.category,r.brand,r.muzekart===true?'Müzekart (örnek)':null,r.donem,r.charge_kw!=null?r.charge_kw+' kW':null,r.charge_type].filter(Boolean);
   if(info.length)article.append(el('p',info.join(' · ')));
-  article.append(el('small','Sentetik kayıt · Gerçek konum / yol tarifi değildir','explore-meta'));const b=el('button','Haritada göster','map-card-button');b.type='button';b.addEventListener('click',()=>{if($('map-body').hidden)$('map-toggle').click();focusRow(r.id,false);$('map-plot').scrollIntoView({block:'nearest'});[...mapPins.querySelectorAll('button')].find(p=>p.dataset.group===activeGroup)?.focus({preventScroll:true});if(liveMap)liveMap.panTo([r.lat,r.lon])});article.append(b);cards.append(article);
+  article.append(el('small','Sentetik kayıt · Gerçek konum / yol tarifi değildir','explore-meta'));const b=el('button','Haritada göster','map-card-button');b.type='button';b.addEventListener('click',()=>{if($('map-body').hidden)$('map-toggle').click();focusRow(r.id,false);$('map-plot').scrollIntoView({block:'nearest'});[...mapPins.querySelectorAll('button')].find(p=>p.dataset.group===activeGroup)?.focus({preventScroll:true});if(liveMap)liveMap.panTo([r.lat,r.lon])});const actions=el('div',undefined,'explore-card-actions');const fav=el('button','♡ Favoriye ekle','favorite-toggle');fav.type='button';fav.dataset.recordId=r.id;fav.addEventListener('click',()=>{const result=AtlasFavorites.toggle(r,index.release);refreshFavorites();if(result.status!=='ok')$('favorite-feedback').textContent=AtlasFavorites.message(result.status);else $('favorite-feedback').textContent=result.items.some(x=>x.id===r.id)?'Favorilere eklendi.':'Favorilerden çıkarıldı.'});actions.append(b,fav);article.append(actions);cards.append(article);
  }
- drawMap(visible);
+ drawMap(visible);refreshFavorites();
  message(visible.length?'':records.length?'Filtrelerine uyan kayıt yok.':'Bu il ve kategoride örnek veri yok. Diğer kategorileri seçebilirsin.');
 }
 function updateTabs(){for(const b of tabs.querySelectorAll('button')){const c=index?.provinces.find(p=>p.code===province.value)?.categories.find(c=>c.type===b.dataset.kind);b.setAttribute('aria-pressed',String(kind.value===b.dataset.kind));b.textContent=LABELS[b.dataset.kind]+(c?' · '+c.count:'')}}
 async function select(){
- const ticket=++generation;ready=false;records=[];clearAdvanced();cards.replaceChildren();drawMap([]);summary.textContent='';districtOptions();updateTabs();message('Veri yükleniyor…');
+ const ticket=++generation,target=pendingFavorite;pendingFavorite=null;ready=false;records=[];clearAdvanced();cards.replaceChildren();drawMap([]);summary.textContent='';districtOptions();updateTabs();message('Veri yükleniyor…');
  try{
   const p=index.provinces.find(p=>p.code===province.value),c=p?.categories.find(c=>c.type===kind.value);check(c,'selection');
   let rows=[];
   if(c.count){const bytes=await read('releases/'+index.release+'/'+c.path,2*1024*1024);check(await hash(bytes)===c.sha256,'package_digest');rows=validatePackage(parse(bytes),p.code,c.type,c.count)}
   if(ticket!==generation)return;
   records=rows;ready=true;districtOptions();setupAdvanced();render();
+  if(target){if(rows.some(r=>r.id===target)){focusRow(target,true)}else $('favorite-feedback').textContent='Kaydedilmiş örnek bu veri sürümünde bulunamadı. Favori listesi korunuyor.'}
  }catch(e){if(ticket!==generation)return;message('Veri doğrulanamadı. Kayıt gösterilmiyor. ('+e.message+')',true)}
 }
 async function boot(){
@@ -230,10 +246,10 @@ async function boot(){
  try{
   const x=await validateIndex(parse(await read('index.json',128*1024)));if(ticket!==generation)return;index=x;
   province.replaceChildren(...x.provinces.map(p=>option(p.code,p.name)));kind.replaceChildren(...KINDS.map(k=>option(k,LABELS[k])));
-  const params=new URLSearchParams(location.search);if(Object.hasOwn(PROVINCES,params.get('il')))province.value=params.get('il');if(KINDS.includes(params.get('tur')))kind.value=params.get('tur');
+  const params=new URLSearchParams(location.search);if(Object.hasOwn(PROVINCES,params.get('il')))province.value=params.get('il');if(KINDS.includes(params.get('tur')))kind.value=params.get('tur');if(ID.test(params.get('favori')||''))pendingFavorite=params.get('favori');
   province.disabled=kind.disabled=district.disabled=query.disabled=false;for(const b of tabs.querySelectorAll('button'))b.disabled=false;select();
  }catch(e){if(ticket!==generation)return;message('Örnek veri dizini açılamadı. ('+e.message+')',true)}
 }
 for(const k of KINDS){const b=el('button',LABELS[k]);b.type='button';b.dataset.kind=k;b.addEventListener('click',()=>{kind.value=k;select()});tabs.append(b)}
-province.addEventListener('change',select);kind.addEventListener('change',select);district.addEventListener('change',render);query.addEventListener('input',render);retry.addEventListener('click',()=>index?select():boot());boot();
+province.addEventListener('change',select);kind.addEventListener('change',select);district.addEventListener('change',render);query.addEventListener('input',render);retry.addEventListener('click',()=>index?select():boot());refreshFavorites();boot();
 })();
