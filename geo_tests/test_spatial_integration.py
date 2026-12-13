@@ -51,7 +51,8 @@ class SpatialIntegrationTests(unittest.TestCase):
         self.assertEqual(candidate["district_status"],"missing_district")
         self.assertEqual(candidate["spatial_status"],"district_derived")
         self.assertEqual(candidate["record"]["district_id"],"demo-54-adapazari")
-        self.assertIn("lat",{d["field"] for d in candidate["lineage"]["district_id"]})
+        self.assertIn("raw.lat",{d["field"] for d in candidate["lineage"]["district_id"]})
+        self.assertIn({"source":"demo_reference","revision":self.ref_rev,"field":"raw.district_id"},candidate["lineage"]["district_id"])
     def test_boundary_not_autoaccepted(self):
         result=self.review([dict(FIX["gezi_main"][0],lon=30.0)])
         self.assertEqual(result["rejected"][0]["reason"],"province_ambiguous")
