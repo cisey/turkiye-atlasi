@@ -9,6 +9,7 @@ on:
       - 'js/tema.js'
       - 'js/kesfet.js'
       - 'tests/test_*.py'
+      - 'tests/fixtures/preview-v2.json'
       - 'docs/contracts/**'
       - 'data/**'
       - '.github/workflows/data-test.yml'
