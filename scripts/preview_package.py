@@ -15,8 +15,8 @@ from scripts.source_ingestion import revision, prepare_reference, load_bindings,
 from scripts.publication_policy import load_policy
 
 ROOT=Path(__file__).resolve().parents[1]
-FIXTURE=ROOT/"tests/fixtures/ingestion-v1.json"
-FIXTURE_BLOB="f905b93a0e08495c112db147c2d62e0c76974c2f"
+FIXTURE=ROOT/"tests/fixtures/preview-v2.json"
+FIXTURE_BLOB="1c2338dcd52d07740b75e90333a03c0707e8fd21"
 DATASETS=("gezi_main","gezi_other","lezzet","fuel","charge")
 KINDS=("gezi","lezzet","akaryakit","sarj")
 PROVINCES={"41":"Kocaeli","54":"Sakarya"}
