@@ -9,6 +9,13 @@ on:
       - 'assets/**'
       - 'vendor/**'
       - 'tests/browser.cjs'
+      - 'tests/discovery-browser.cjs'
+      - 'scripts/preview_package.py'
+      - 'scripts/standalone_preview.py'
+      - 'scripts/source_ingestion.py'
+      - 'scripts/publication_policy.py'
+      - 'tests/fixtures/ingestion-v1.json'
+      - 'docs/contracts/publication-v1.json'
       - 'tests/test_shell.py'
       - 'package*.json'
       - 'manifest.webmanifest'
@@ -31,7 +38,7 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -m unittest discover -s tests -p 'test_shell.py'
-      - run: node --check js/tema.js
+      - run: node --check js/tema.js && node --check js/kesfet.js
   browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -45,9 +52,12 @@ jobs:
           mkdir -p /tmp/atlas-preview/turkiye-atlasi
           cp *.html /tmp/atlas-preview/turkiye-atlasi/
           cp -r css js /tmp/atlas-preview/turkiye-atlasi/
+          python3 -m scripts.preview_package /tmp/atlas-preview/turkiye-atlasi/preview-data
+          python3 -m scripts.standalone_preview /tmp/atlas-preview/turkiye-atlasi/kesfet-demo.html
           python3 -m http.server 8000 --bind 127.0.0.1 --directory /tmp/atlas-preview &
           for i in {1..20}; do curl -fsS http://127.0.0.1:8000/turkiye-atlasi/index.html >/dev/null && break; sleep 1; done
           node tests/browser.cjs
+          node tests/discovery-browser.cjs
   preview:
     needs: [test, browser]
     runs-on: ubuntu-24.04
@@ -60,6 +70,8 @@ jobs:
           mkdir -p preview
           cp index.html kesfet.html yolculuk.html favoriler.html preview/
           cp -r css js preview/
+          python3 -m scripts.preview_package preview/preview-data
+          python3 -m scripts.standalone_preview preview/kesfet-demo.html
           printf '%s\n' "$GITHUB_SHA" > preview/SURUM.txt
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
