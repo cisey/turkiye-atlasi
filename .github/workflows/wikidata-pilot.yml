@@ -5,6 +5,9 @@ on:
     paths:
       - '.github/workflows/wikidata-pilot.yml'
       - 'scripts/wikidata_pilot.py'
+      - 'scripts/museum_review.py'
+      - 'docs/contracts/museum-review-v1.json'
+      - 'geo_tests/test_museum_review.py'
       - 'geo_tests/test_wikidata_pilot.py'
   workflow_dispatch:
 permissions:
@@ -25,6 +28,7 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/geo"
           "$RUNNER_TEMP/geo/bin/python" -m pip install --only-binary=:all: numpy==2.2.6 shapely==2.1.2 pyproj==3.7.2
           "$RUNNER_TEMP/geo/bin/python" -m unittest discover -s geo_tests -p 'test_wikidata_pilot.py'
+          "$RUNNER_TEMP/geo/bin/python" -m unittest discover -s geo_tests -p 'test_museum_review.py'
       - name: Local read-only review, no raw artifacts
         run: |
           set -euo pipefail
@@ -46,3 +50,11 @@ jobs:
             --data-urlencode 'languages=tr' \
             --data-urlencode 'format=json' -o "$tmp/entities"
           "$RUNNER_TEMP/geo/bin/python" -m scripts.wikidata_pilot "$tmp/tga" "$tmp/il" "$tmp/41" "$tmp/54" "$tmp/entities"
+          mkdir -p "$RUNNER_TEMP/private-review"
+          "$RUNNER_TEMP/geo/bin/python" -m scripts.museum_review "$tmp/tga" "$tmp/il" "$tmp/41" "$tmp/54" "$tmp/entities" docs/contracts/museum-review-v1.json "$RUNNER_TEMP/private-review/pilot-review.html"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: private-museum-review
+          path: ${{ runner.temp }}/private-review/pilot-review.html
+          if-no-files-found: error
+          retention-days: 7
