@@ -11,7 +11,15 @@ TOKEN=re.compile(r"[a-z][a-z0-9_.-]{0,79}")
 REVISION=re.compile(r"sha256:[0-9a-f]{64}")
 FIELDS={"id","source","source_id","name","province_code","district_id","district_name",
         "lat","lon","type","category","brand","operator","status","rating","review_count",
-        "place_id","maps_url","description","image_url","geometry"}
+        "place_id","maps_url","description","image_url","geometry",
+        "muzekart","donem","donem_kaynagi","charge_kw","charge_type","source_commit","updated_at"}
+# Dependencies may refer to raw input fields or explicit derivation rules. Outputs remain FIELDS.
+DEPENDENCY_FIELDS=FIELDS | {"raw.id","raw.name","raw.city","raw.district","raw.lat","raw.lon",
+    "raw.tur","raw.gizli","raw.onem","raw.n","raw.root.il","raw.c","raw.e","raw.b","raw.t",
+    "raw.il","raw.ic","raw.m","raw.muzekart","raw.donem","raw.donem_kaynagi","raw.kw","raw.tip",
+    "raw.root.guncelleme","raw.root.schema_version","raw.root.I","raw.snapshot","raw.station_id","raw.dataset","raw.revision","raw.row_index",
+    "raw.province_code","raw.province_name","raw.district_id","raw.district_name",
+    "rule.adapter","rule.source_commit","rule.updated_at"}
 STATUSES={"pending","blocked","approved"}
 
 def unique(pairs):
@@ -62,7 +70,7 @@ def validate_policy(doc):
         if not isinstance(s["fields"],dict) or not s["fields"]:
             raise ValueError("fields_shape")
         for field,rule in s["fields"].items():
-            if field not in FIELDS or not isinstance(rule,dict) or set(rule)!={"status","reason","approval"}:
+            if field not in DEPENDENCY_FIELDS or not isinstance(rule,dict) or set(rule)!={"status","reason","approval"}:
                 raise ValueError("field_rule")
             status=rule["status"]
             if not isinstance(status,str) or status not in STATUSES or not text(rule["reason"]):
