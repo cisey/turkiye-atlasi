@@ -12,6 +12,7 @@ on:
       - 'tests/discovery-browser.cjs'
       - 'tests/favorites-browser.cjs'
       - 'tests/journey-browser.cjs'
+      - 'tests/identity-browser.cjs'
       - 'tests/route-contract.cjs'
       - 'scripts/preview_package.py'
       - 'scripts/standalone_preview.py'
@@ -65,6 +66,7 @@ jobs:
           node tests/discovery-browser.cjs
           node tests/favorites-browser.cjs
           node tests/journey-browser.cjs
+          node tests/identity-browser.cjs
   preview:
     needs: [test, browser]
     runs-on: ubuntu-24.04
