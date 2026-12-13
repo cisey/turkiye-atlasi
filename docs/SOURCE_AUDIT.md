@@ -62,3 +62,8 @@ Kimlik tasarımı: önce operatörün kalıcı kayıt kimliğini araştır; yoks
 
 ## Gerçek Actions denetimi
 Run https://github.com/cisey/turkiye-atlasi/actions/runs/49116025867 ; sabit Lezzet SHA a629c9246a48df354c86900022d386e0ae09292c checkout başarılı. 81 dosya, 81 farklı il etiketi, 174276 kayıt, 90010199 byte, errors=[], duplicate_ids=7 (fazladan kimlik tekrarları), bad_coordinates=6 (kaba kutu/sonluluk). Exit 1 beklenen kalite kapısı; kaynaklar değiştirilmedi. Tekrar ve koordinat kümelerinin örtüşmesi bilinmiyor. Resmi il listesi eşleşmesi ve kayıt bazlı tanı henüz yok. Sonraki iş: yalnız il/dosya ve satır indeksiyle sorunları raporlayan tanı modu; kaynak düzeltmesi yapılmayacak. Lisans kapısı açık.
+
+
+## İkinci gerçek denetim — 13 Aralık 2026
+Run https://github.com/cisey/turkiye-atlasi/actions/runs/49116866400. 174276 kayıt, 81 il, 7 kimlik tekrarı, 6 koordinat sorunu, errors boş. Tanı modu başarılı; kalite kapısı exit 1. Sabit kaynak SHA a629c9246a48df354c86900022d386e0ae09292c. Aşağıdaki indeksler I dizisinde sıfır tabanlıdır.
+Gaziantep/Kilis tekrar çiftleri: 1969/25, 2454/26, 3200/27, 2455/30, 2456/34, 1848/35, 2457/36. Koordinat: Antalya 7367, Bitlis 250, Gaziantep 4397, Sakarya 1927, Sanliurfa 3074, Van 899. Tüm tekrarlar iller arası; hangi kaydın doğru olduğu doğrulanmadı. Sınır yakınlığı yalnız hipotez. Kaynak dosyalar değişmedi. Gerçek aktarımda iki tarafı da incelemeye ayır; doğru ilçe/kimlik ve kullanım izni doğrulanmadan yayımlama. Sonraki iş: il etiketlerini resmi listeyle karşılaştırma ve kaynak denetimi kabul koşullarını kapatma; izin belirsizlikleri yayın engeli olarak korunur.
