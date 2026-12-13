@@ -11,15 +11,15 @@ def l():
                 c="İzmit", e=40.8, b=29.9, p="4,8", y=200)
 def doc():
     return dict(_synthetic=True, schema_version=2, il="Kocaeli")
-def s():
-    return dict(_synthetic=True, n="Sentetik İstasyon", il="Sakarya",
+def s(tur="yakit"):
+    return dict(_synthetic=True, tur=tur, n="Sentetik İstasyon", il="Sakarya",
                 ic="Adapazarı", e=40.7, b=30.4, m="Sentetik marka")
 
 class AdapterTests(unittest.TestCase):
     def test_four_types(self):
         rows = [a.gezi(g()), a.lezzet(doc(), l()),
                 a.istasyon(s(), "akaryakit", "demo-1"),
-                a.istasyon(s(), "sarj", "demo-1")]
+                a.istasyon(s("sarj"), "sarj", "demo-1")]
         good, bad = partition(rows)
         self.assertEqual(len(good), 4)
         self.assertEqual(bad, [])
@@ -51,7 +51,7 @@ class AdapterTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "lat"):
             a.gezi(dict(g(), lat="40.7"))
         with self.assertRaisesRegex(ValueError, "lon"):
-            a.istasyon(dict(s(), b=None), "sarj", "demo-1")
+            a.istasyon(dict(s("sarj"), b=None), "sarj", "demo-1")
     def test_station_identity(self):
         first = a.istasyon(s(), "akaryakit", "demo-1")
         second = a.istasyon(dict(s(), n="Sentetik Yeni Ad", e=40.71), "akaryakit", "demo-1")
@@ -74,3 +74,17 @@ class AdapterTests(unittest.TestCase):
                 a.gezi(row)
         with self.assertRaisesRegex(ValueError, "hidden"):
             a.gezi(dict(g(), gizli="evet", onem="dusuk"))
+    def test_station_source_type(self):
+        for kind, source in (("akaryakit","yakit"), ("sarj","sarj")):
+            self.assertEqual(a.istasyon(s(source), kind, "demo-1")["type"], kind)
+            for bad in (None, "", "akaryakit", "sarj" if source == "yakit" else "yakit"):
+                with self.assertRaisesRegex(ValueError, "station_source_type"):
+                    a.istasyon(s(bad), kind, "demo-1")
+    def test_null_lezzet_coordinates(self):
+        with self.assertRaisesRegex(ValueError, "lat,lon"):
+            a.lezzet(doc(), dict(l(), e=None, b=None))
+    def test_optional_station_fields(self):
+        row = s("sarj")
+        for field in ("kw", "tip", "url"):
+            self.assertNotIn(field, row)
+        self.assertEqual(a.istasyon(row, "sarj", "demo-1")["type"], "sarj")
