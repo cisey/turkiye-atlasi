@@ -87,12 +87,17 @@ class PublicationPolicyTests(unittest.TestCase):
         self.assertFalse(d["publication_enabled"])
         self.assertGreaterEqual(len(d["sources"]),13)
         for source,s in d["sources"].items():
-            for field,r in s["fields"].items():
-                self.assertNotEqual(r["status"],"approved")
-                result=self.check({"name":[dep(field,source,s["revision"] or REV)]},d)
-                self.assertNotIn("unknown_field",result["denied_fields"]["name"])
-                self.assertFalse(result["declared_permissions_pass"])
-                self.assertFalse(result["publication_approved"])
+            files=s["files"].items() if "files" in s else [(None,s)]
+            for file_id,item in files:
+                for field,r in item["fields"].items():
+                    self.assertNotEqual(r["status"],"approved")
+                    dependency=dep(field,source,item["revision"] or REV)
+                    if file_id is not None:
+                        dependency["file"]=file_id
+                    result=self.check({"name":[dependency]},d)
+                    self.assertNotIn("unknown_field",result["denied_fields"]["name"])
+                    self.assertFalse(result["declared_permissions_pass"])
+                    self.assertFalse(result["publication_approved"])
 
     def test_raw_dependency_is_not_output_field(self):
         d=policy()
@@ -101,3 +106,33 @@ class PublicationPolicyTests(unittest.TestCase):
         self.assertEqual(r["denied_fields"]["province_code"],["pending"])
         with self.assertRaisesRegex(ValueError,"lineage_field"):
             self.check({"raw.city":[dep("raw.city")]},d)
+
+    def multi_policy(self):
+        d=policy()
+        a=d["sources"]["demo"]
+        b=copy.deepcopy(a)
+        b["revision"]="sha256:"+"b"*64
+        b["fields"]["name"]={"status":"pending","reason":"Bekliyor","approval":None}
+        d["sources"]["demo"]={"reference":"https://example.invalid","files":{"first":a,"second":b}}
+        return d
+
+    def test_file_approval_does_not_transfer(self):
+        d=self.multi_policy()
+        first=dict(dep(),file="first")
+        second=dict(dep(revision="sha256:"+"b"*64),file="second")
+        self.assertTrue(self.check({"name":[first]},d)["declared_permissions_pass"])
+        self.assertEqual(self.check({"name":[first,second]},d)["denied_fields"]["name"],["pending"])
+        self.assertFalse(self.check({"name":[first]},d)["publication_approved"])
+
+    def test_missing_unknown_or_wrong_file_digest(self):
+        d=self.multi_policy()
+        for item in (dep(),dict(dep(),file="unknown")):
+            self.assertEqual(self.check({"name":[item]},d)["denied_fields"]["name"],["unknown_file"])
+        self.assertEqual(self.check({"name":[dict(dep(revision="sha256:"+"b"*64),file="first")]},d)["denied_fields"]["name"],["unverified_revision"])
+        self.assertEqual(self.check({"name":[dict(dep(),file="first")]} )["denied_fields"]["name"],["unknown_file"])
+
+    def test_file_requires_pinned_digest(self):
+        d=self.multi_policy()
+        d["sources"]["demo"]["files"]["second"]["revision"]=None
+        with self.assertRaisesRegex(ValueError,"source_revision"):
+            validate_policy(d)
