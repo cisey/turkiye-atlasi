@@ -1,0 +1,103 @@
+/* Synthetic journey: no routing service, no real road claims. */
+(() => {
+'use strict';
+const $=id=>document.getElementById(id);
+if(!$('journey-panel'))return;
+const names={gezi:'Gezi',lezzet:'Lezzet',akaryakit:'Akaryakıt',sarj:'Şarj'};
+const provinces={'41':'Kocaeli','54':'Sakarya'};
+let rows=[],byId=new Map(),stops=[],loading=false;
+const start=$('trip-start'),end=$('trip-end'),stop=$('trip-stop'),status=$('trip-status');
+const rad=v=>v*Math.PI/180,R=6371.0088;
+function distance(a,b){
+ const dlat=rad(b.lat-a.lat),dlon=rad(b.lon-a.lon);
+ const h=Math.sin(dlat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dlon/2)**2;
+ return 2*R*Math.asin(Math.sqrt(Math.min(1,Math.max(0,h))));
+}
+function projection(points){
+ const lat=points.reduce((s,p)=>s+p.lat,0)/points.length,lon=points.reduce((s,p)=>s+p.lon,0)/points.length;
+ return p=>[(p.lon-lon)*Math.PI/180*R*Math.cos(rad(lat)),(p.lat-lat)*Math.PI/180*R];
+}
+function near(p,a,b){
+ const dx=b[0]-a[0],dy=b[1]-a[1],den=dx*dx+dy*dy;
+ const t=den?Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/den)):0;
+ return {t,d:Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)};
+}
+function element(tag,text){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e}
+function opt(value,text){const e=element('option',text);e.value=value;return e}
+function button(text,action,label){const e=element('button',text);e.type='button';if(label)e.setAttribute('aria-label',label);e.addEventListener('click',action);return e}
+function fill(select,list,placeholder){
+ const previous=select.value;select.replaceChildren(opt('',placeholder));
+ for(const r of list)select.append(opt(r.id,r.name+' · '+provinces[r.province_code]));
+ if(list.some(r=>r.id===previous))select.value=previous;
+}
+function stopChoices(){
+ const saved=AtlasFavorites.read(),ids=new Set(saved.items.map(x=>x.id));
+ const only=$('trip-only-favorites').checked;
+ fill(stop,rows.filter(r=>r.id!==start.value&&r.id!==end.value&&!stops.includes(r.id)&&(!only||ids.has(r.id))),'Durak seç');
+ if(only&&saved.status!=='ok')status.textContent=AtlasFavorites.message(saved.status);
+}
+function svg(tag,attrs,text){const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(text!==undefined)e.textContent=text;return e}
+function draw(points,candidates){
+ const plot=$('trip-plot');plot.replaceChildren();if(!points.length)return;
+ const project=projection(points),all=[...points,...candidates.map(c=>c.row)],xy=all.map(project);
+ const xs=xy.map(p=>p[0]),ys=xy.map(p=>p[1]),minx=Math.min(...xs),maxx=Math.max(...xs),miny=Math.min(...ys),maxy=Math.max(...ys);
+ const scale=Math.min(264/Math.max(maxx-minx,1),146/Math.max(maxy-miny,1));
+ const pos=p=>{const [x,y]=project(p);return [160+(x-(minx+maxx)/2)*scale,100-(y-(miny+maxy)/2)*scale]};
+ plot.append(svg('polyline',{points:points.map(p=>pos(p).join(',')).join(' '),fill:'none',stroke:'#17664e','stroke-width':3,'stroke-dasharray':'6 4'}));
+ for(const c of candidates){const [x,y]=pos(c.row);plot.append(svg('circle',{cx:x,cy:y,r:4,fill:'#c47b28'}))}
+ // Multiple stops at identical coordinates stay separate in the list; group their map labels.
+ const groups=new Map();points.forEach((p,i)=>{const key=p.lat+','+p.lon;if(!groups.has(key))groups.set(key,{p,labels:[]});groups.get(key).labels.push(i+1)});
+ for(const g of groups.values()){const [x,y]=pos(g.p);plot.append(svg('circle',{cx:x,cy:y,r:9,fill:'#17664e',stroke:'#fff','stroke-width':2}),svg('text',{x,y:y+3,'text-anchor':'middle',fill:'#fff','font-size':8},g.labels.length===1?String(g.labels[0]):String(g.labels.length)+'×'))}
+ plot.append(svg('text',{x:10,y:192,fill:'#314b3e','font-size':10},'↑ Kuzey · yaklaşık şema'));
+}
+function render(){
+ const list=$('trip-stops'),nearby=$('trip-nearby');list.replaceChildren();nearby.replaceChildren();
+ stopChoices();
+ if(!start.value||!end.value||start.value===end.value){$('trip-distance').textContent='Farklı başlangıç ve varış kayıtları seç.';draw([],[]);return}
+ const ids=[start.value,...stops,end.value],points=ids.map(id=>byId.get(id));
+ if(points.some(p=>!p)){ $('trip-distance').textContent='Durak bulunamadı.';draw([],[]);return}
+ let total=0;
+ for(let i=0;i<points.length;i++){
+  const p=points[i],li=element('li'),text=element('span',(i===0?'Başlangıç':i===points.length-1?'Varış':'Ara durak')+' · '+p.name);
+  li.append(text);
+  if(i>0){const km=distance(points[i-1],p);total+=km;li.append(element('small',km.toFixed(1)+' km kuş uçuşu'))}
+  if(i>0&&i<points.length-1){
+   const actions=element('div');actions.className='trip-actions';const j=i-1;
+   const up=button('↑',()=>{[stops[j-1],stops[j]]=[stops[j],stops[j-1]];render()},'Durağı yukarı taşı');up.disabled=j===0;
+   const down=button('↓',()=>{[stops[j],stops[j+1]]=[stops[j+1],stops[j]];render()},'Durağı aşağı taşı');down.disabled=j===stops.length-1;
+   actions.append(up,down,button('Çıkar',()=>{stops.splice(j,1);render()},'Durağı çıkar'));li.append(actions)
+  }
+  list.append(li);
+ }
+ $('trip-distance').textContent=total.toLocaleString('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1})+' km · kuş uçuşu bağlantı toplamı';
+ const project=projection(points),xy=points.map(project),radius=Number($('trip-radius').value),kind=$('trip-type').value,candidates=[];
+ for(const row of rows){
+  if(ids.includes(row.id)||(kind&&row.type!==kind))continue;
+  const p=project(row);let best=null,along=0;
+  for(let i=1;i<xy.length;i++){
+   const result=near(p,xy[i-1],xy[i]);const len=Math.hypot(xy[i][0]-xy[i-1][0],xy[i][1]-xy[i-1][1]);
+   if(!best||result.d<best.d)best={d:result.d,along:along+result.t*len};
+   along+=len;
+  }
+  if(best&&best.d<=radius)candidates.push({row,...best});
+ }
+ candidates.sort((a,b)=>a.along-b.along||a.d-b.d||a.row.id.localeCompare(b.row.id));
+ for(const c of candidates){const card=element('article');card.className='favorite-card';card.append(element('h3',c.row.name),element('p',names[c.row.type]+' · '+c.d.toFixed(1)+' km çizgiye uzaklık'),button('Ara durağa ekle',()=>{if(!stops.includes(c.row.id)&&c.row.id!==start.value&&c.row.id!==end.value){stops.push(c.row.id);render()}}));nearby.append(card)}
+ if(!candidates.length)nearby.append(element('p','Seçilen yakınlıkta örnek kayıt yok.'));
+ draw(points,candidates);
+}
+async function load(){
+ if(loading)return;loading=true;$('trip-load').disabled=true;$('trip-controls').hidden=true;status.textContent='Örnek paketler doğrulanıyor…';
+ try{
+  const data=await AtlasPreviewData.all();rows=data.rows;byId=new Map(rows.map(r=>[r.id,r]));stops=[];
+  fill(start,rows,'Başlangıç seç');fill(end,rows,'Varış seç');start.value='';end.value='';
+  $('trip-controls').hidden=false;status.textContent=rows.length+' doğrulanmış sentetik kayıt. Gerçek yolculuk için kullanma.';$('trip-load').textContent='Örnek veriyi yenile';render();
+ }catch(e){rows=[];byId.clear();stops=[];status.textContent='Veri doğrulanamadı; yolculuk oluşturulmadı. ('+e.message+')'}
+ finally{loading=false;$('trip-load').disabled=false}
+}
+for(const s of [start,end])s.addEventListener('change',()=>{stops=stops.filter(id=>id!==start.value&&id!==end.value);render()});
+$('trip-add').addEventListener('click',()=>{const id=stop.value;if(byId.has(id)&&id!==start.value&&id!==end.value&&!stops.includes(id)){stops.push(id);render()}});
+for(const id of ['trip-radius','trip-type','trip-only-favorites'])$(id).addEventListener('change',render);
+window.addEventListener('atlas-favorites-change',()=>{if(rows.length)stopChoices()});
+$('trip-load').addEventListener('click',load);
+})();
