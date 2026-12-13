@@ -33,15 +33,18 @@ async function hash(bytes){
 const encoder=new TextEncoder(),decoder=new TextDecoder('utf-8',{fatal:true});
 function parse(bytes){return JSON.parse(decoder.decode(bytes))}
 async function validateIndex(x){
- check(locked(x)&&keys(x,['format','synthetic','publication_approved','published_records','count','provinces','versions','release'])&&x.published_records===0&&HEX.test(x.release),'index_schema');
+ check(locked(x)&&keys(x,['format','synthetic','publication_approved','published_records','count','provinces','versions','release','quarantine'])&&x.published_records===0&&HEX.test(x.release),'index_schema');
  check(Number.isInteger(x.count)&&x.count>=0&&x.count<=20000&&Array.isArray(x.provinces)&&x.provinces.length===2,'index_count');
- const codes=new Set();let total=0;
+ const codes=new Set(),ids=new Set();let total=0;
+ check(keys(x.quarantine,['groups','rows'])&&Number.isInteger(x.quarantine.groups)&&Number.isInteger(x.quarantine.rows)&&x.quarantine.groups>=0&&x.quarantine.rows>=2*x.quarantine.groups&&x.quarantine.rows<=20000,'quarantine_schema');
  for(const p of x.provinces){
   check(keys(p,['code','name','categories'])&&Object.hasOwn(PROVINCES,p.code)&&p.name===PROVINCES[p.code]&&!codes.has(p.code),'province_schema');codes.add(p.code);
   check(Array.isArray(p.categories)&&p.categories.length===4,'categories_schema');const types=new Set();
   for(const c of p.categories){
-   check(keys(c,['type','count','path','sha256'])&&KINDS.includes(c.type)&&!types.has(c.type)&&Number.isInteger(c.count)&&c.count>=0&&c.count<=20000,'category_schema');types.add(c.type);
+   check(keys(c,['type','count','path','sha256','ids'])&&KINDS.includes(c.type)&&!types.has(c.type)&&Number.isInteger(c.count)&&c.count>=0&&c.count<=20000,'category_schema');types.add(c.type);
    check(c.count===0?c.path===null&&c.sha256===null:c.path==='iller/'+p.code+'/'+c.type+'.json'&&typeof c.sha256==='string'&&HEX.test(c.sha256),'category_path');total+=c.count;
+   check(Array.isArray(c.ids)&&c.ids.length===c.count,'identity_directory');
+   for(const id of c.ids){check(typeof id==='string'&&ID.test(id)&&id.startsWith('synthetic:'+c.type+':')&&!ids.has(id),'global_duplicate');ids.add(id)}
   }
  }
  check(total===x.count&&keys(x.versions,['path','sha256'])&&x.versions.path==='veri-surumleri.json'&&HEX.test(x.versions.sha256),'index_total');
@@ -50,7 +53,7 @@ async function validateIndex(x){
  return x;
 }
 function textOrNull(v){return v===null||typeof v==='string'&&v.length>0&&v.length<=512}
-function validatePackage(x,code,kind,count){
+function validatePackage(x,code,kind,count,expectedIds){
  check(locked(x)&&keys(x,['format','province','type','synthetic','publication_approved','records'])&&x.province===code&&x.type===kind&&Array.isArray(x.records)&&x.records.length===count,'package_schema');
  const seen=new Set(),required=['id','name','province_code','district_id','district_name','lat','lon','type','category','synthetic','publication_approved'],allowed=new Set([...required,'brand','muzekart','donem','charge_kw','charge_type']);
  for(const r of x.records){
@@ -64,6 +67,7 @@ function validatePackage(x,code,kind,count){
   if(Object.hasOwn(r,'charge_kw'))check(r.charge_kw===null||Number.isFinite(r.charge_kw)&&r.charge_kw>0&&r.charge_kw<=100000,'record_attribute');
   if(Object.hasOwn(r,'charge_type'))check([null,'AC','DC','AC/DC'].includes(r.charge_type),'record_attribute');
  }
+ check(expectedIds.length===seen.size&&expectedIds.every(id=>seen.has(id)),'identity_directory_mismatch');
  return x.records;
 }
 async function read(path,max){
@@ -80,16 +84,30 @@ async function read(path,max){
  try{while(true){const {done,value}=await reader.read();if(done)break;length+=value.length;check(length<=max,'file_size');chunks.push(value)}}finally{await reader.cancel().catch(()=>{});}
  const bytes=new Uint8Array(length);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.length}return bytes;
 }
+const SESSION='turkiye-atlasi:synthetic-index:v2';
+let pinnedIndex=null;
+async function loadIndex(refresh=false){
+ if(!refresh&&pinnedIndex)return pinnedIndex;
+ if(!refresh&&!globalThis.ATLAS_PREVIEW_BYTES){
+  let cached=null;try{cached=sessionStorage.getItem(SESSION)}catch{}
+  if(cached&&cached.length<=128*1024){try{pinnedIndex=await validateIndex(JSON.parse(cached));return pinnedIndex}catch{}}
+ }
+ const next=await validateIndex(parse(await read('index.json',128*1024)));
+ const previous=pinnedIndex?.release;pinnedIndex=next;
+ if(!globalThis.ATLAS_PREVIEW_BYTES)try{sessionStorage.setItem(SESSION,JSON.stringify(next))}catch{}
+ if(previous&&previous!==next.release)window.dispatchEvent(new CustomEvent('atlas-release-change',{detail:next.release}));
+ return next;
+}
 // Journey explicitly loads the small synthetic pilot; discovery still lazy-loads a single package.
 globalThis.AtlasPreviewData=Object.freeze({
  async all(){
-  const index=await validateIndex(parse(await read('index.json',128*1024)));
+  const index=await loadIndex();
   const rows=[],seen=new Set();
   for(const p of index.provinces)for(const c of p.categories){
    if(!c.count)continue;
    const bytes=await read('releases/'+index.release+'/'+c.path,2*1024*1024);
    check(await hash(bytes)===c.sha256,'package_digest');
-   for(const row of validatePackage(parse(bytes),p.code,c.type,c.count)){
+   for(const row of validatePackage(parse(bytes),p.code,c.type,c.count,c.ids)){
     check(!seen.has(row.id),'global_duplicate');seen.add(row.id);rows.push(row);
    }
   }
@@ -219,10 +237,11 @@ function advancedMatch(r){
 }
 $('advanced-reset').addEventListener('click',()=>{for(const s of advancedFields.querySelectorAll('select'))s.value='';render()});
 function refreshFavorites(){
- const result=AtlasFavorites.read(),saved=new Set(result.items.map(x=>x.id));
+ const result=AtlasFavorites.read(),saved=new Map(result.items.map(x=>[x.id,x]));
  for(const button of cards.querySelectorAll('.favorite-toggle')){
-  const active=saved.has(button.dataset.recordId);
-  button.textContent=active?'♥ Favoride':'♡ Favoriye ekle';
+  const row=records.find(r=>r.id===button.dataset.recordId),item=saved.get(button.dataset.recordId);
+  const active=!!item&&AtlasFavorites.matches(item,row,index?.release);
+  button.textContent=active?'♥ Favoride':item?'Favori incele':'♡ Favoriye ekle';
   button.setAttribute('aria-pressed',String(active));
  }
  $('favorites-link').textContent=result.status==='ok'?'♡ Favoriler · '+result.items.length:'♡ Favoriler';
@@ -230,9 +249,15 @@ function refreshFavorites(){
 }
 window.addEventListener('atlas-favorites-change',refreshFavorites);
 window.addEventListener('atlas-favorite-open',e=>{
- const item=e.detail;if(!index||!Object.hasOwn(PROVINCES,item.province_code)||!KINDS.includes(item.type)||!ID.test(item.id))return;
- province.value=item.province_code;kind.value=item.type;query.value='';pendingFavorite=item.id;select();
+ const item=e.detail;if(!index||!item||!AtlasFavorites.read().items.some(x=>x.id===item.id))return;
+ openFavorite(item.id);
 });
+function openFavorite(id){
+ const item=AtlasFavorites.read().items.find(x=>x.id===id);
+ if(!item){pendingFavorite=null;$('favorite-feedback').textContent='Kayıtlı favori bulunamadı.';return}
+ if(!index.provinces.some(p=>p.code===item.province_code)){pendingFavorite=null; $('favorite-feedback').textContent='Favorinin ili bu sürümde yok. Kayıt korunuyor.';return}
+ province.value=item.province_code;kind.value=item.type;query.value='';pendingFavorite=id;select();
+}
 function render(){
  if(!ready)return;
  const needle=query.value.toLocaleLowerCase('tr').trim();
@@ -242,32 +267,32 @@ function render(){
   const article=el('article',undefined,'explore-card');article.dataset.recordId=r.id;article.append(el('small',LABELS[r.type]+' · '+PROVINCES[r.province_code]+' · '+(r.district_name??'İlçe bilinmiyor'),'explore-meta'),el('h2',r.name));
   const info=[r.category,r.brand,r.muzekart===true?'Müzekart (örnek)':null,r.donem,r.charge_kw!=null?r.charge_kw+' kW':null,r.charge_type].filter(Boolean);
   if(info.length)article.append(el('p',info.join(' · ')));
-  article.append(el('small','Sentetik kayıt · Gerçek konum / yol tarifi değildir','explore-meta'));const b=el('button','Haritada göster','map-card-button');b.type='button';b.addEventListener('click',()=>{if($('map-body').hidden)$('map-toggle').click();focusRow(r.id,false);$('map-plot').scrollIntoView({block:'nearest'});[...mapPins.querySelectorAll('button')].find(p=>p.dataset.group===activeGroup)?.focus({preventScroll:true});if(liveMap)liveMap.panTo([r.lat,r.lon])});const actions=el('div',undefined,'explore-card-actions');const fav=el('button','♡ Favoriye ekle','favorite-toggle');fav.type='button';fav.dataset.recordId=r.id;fav.addEventListener('click',()=>{const result=AtlasFavorites.toggle(r,index.release);refreshFavorites();if(result.status!=='ok')$('favorite-feedback').textContent=AtlasFavorites.message(result.status);else $('favorite-feedback').textContent=result.items.some(x=>x.id===r.id)?'Favorilere eklendi.':'Favorilerden çıkarıldı.'});actions.append(b,fav);article.append(actions);cards.append(article);
+  article.append(el('small','Sentetik kayıt · Gerçek konum / yol tarifi değildir','explore-meta'));const b=el('button','Haritada göster','map-card-button');b.type='button';b.addEventListener('click',()=>{if($('map-body').hidden)$('map-toggle').click();focusRow(r.id,false);$('map-plot').scrollIntoView({block:'nearest'});[...mapPins.querySelectorAll('button')].find(p=>p.dataset.group===activeGroup)?.focus({preventScroll:true});if(liveMap)liveMap.panTo([r.lat,r.lon])});const actions=el('div',undefined,'explore-card-actions');const fav=el('button','♡ Favoriye ekle','favorite-toggle');fav.type='button';fav.dataset.recordId=r.id;fav.addEventListener('click',async()=>{const release=index.release;fav.disabled=true;const result=await AtlasFavorites.toggle(r,release);fav.disabled=false;refreshFavorites();if(result.status!=='ok')$('favorite-feedback').textContent=AtlasFavorites.message(result.status);else $('favorite-feedback').textContent=result.items.some(x=>x.id===r.id)?'Favorilere eklendi.':'Favorilerden çıkarıldı.'});actions.append(b,fav);article.append(actions);cards.append(article);
  }
  drawMap(visible);refreshFavorites();
  message(visible.length?'':records.length?'Filtrelerine uyan kayıt yok.':'Bu il ve kategoride örnek veri yok. Diğer kategorileri seçebilirsin.');
 }
 function updateTabs(){for(const b of tabs.querySelectorAll('button')){const c=index?.provinces.find(p=>p.code===province.value)?.categories.find(c=>c.type===b.dataset.kind);b.setAttribute('aria-pressed',String(kind.value===b.dataset.kind));b.textContent=LABELS[b.dataset.kind]+(c?' · '+c.count:'')}}
 async function select(){
- const ticket=++generation,target=pendingFavorite;pendingFavorite=null;ready=false;records=[];clearAdvanced();cards.replaceChildren();drawMap([]);summary.textContent='';districtOptions();updateTabs();message('Veri yükleniyor…');
+ const ticket=++generation,target=pendingFavorite;ready=false;records=[];clearAdvanced();cards.replaceChildren();drawMap([]);summary.textContent='';districtOptions();updateTabs();message('Veri yükleniyor…');
  try{
   const p=index.provinces.find(p=>p.code===province.value),c=p?.categories.find(c=>c.type===kind.value);check(c,'selection');
   let rows=[];
-  if(c.count){const bytes=await read('releases/'+index.release+'/'+c.path,2*1024*1024);check(await hash(bytes)===c.sha256,'package_digest');rows=validatePackage(parse(bytes),p.code,c.type,c.count)}
+  if(c.count){const bytes=await read('releases/'+index.release+'/'+c.path,2*1024*1024);check(await hash(bytes)===c.sha256,'package_digest');rows=validatePackage(parse(bytes),p.code,c.type,c.count,c.ids)}
   if(ticket!==generation)return;
   records=rows;ready=true;districtOptions();setupAdvanced();render();
-  if(target){if(rows.some(r=>r.id===target)){focusRow(target,true)}else $('favorite-feedback').textContent='Kaydedilmiş örnek bu veri sürümünde bulunamadı. Favori listesi korunuyor.'}
+  if(target){const item=AtlasFavorites.read().items.find(x=>x.id===target),row=rows.find(r=>r.id===target);pendingFavorite=null;if(item&&row&&AtlasFavorites.matches(item,row,index.release)){query.value='';render();focusRow(target,true)}else $('favorite-feedback').textContent='Favori bu sürümde doğrulanamadı (kimlik, sürüm veya konum değişmiş olabilir). Kayıt korunuyor.'}
  }catch(e){if(ticket!==generation)return;message('Veri doğrulanamadı. Kayıt gösterilmiyor. ('+e.message+')',true)}
 }
-async function boot(){
- const ticket=++generation;index=null;ready=false;clearAdvanced();cards.replaceChildren();records=[];drawMap([]);summary.textContent='';districtOptions();province.disabled=kind.disabled=district.disabled=query.disabled=true;for(const b of tabs.querySelectorAll('button'))b.disabled=true;message('Veri dizini yükleniyor…');
+async function boot(refresh=false){
+ const previous={province:province.value,kind:kind.value};const ticket=++generation;index=null;ready=false;clearAdvanced();cards.replaceChildren();records=[];drawMap([]);summary.textContent='';districtOptions();province.disabled=kind.disabled=district.disabled=query.disabled=true;for(const b of tabs.querySelectorAll('button'))b.disabled=true;message('Veri dizini yükleniyor…');
  try{
-  const x=await validateIndex(parse(await read('index.json',128*1024)));if(ticket!==generation)return;index=x;
+  const x=await loadIndex(refresh);if(ticket!==generation)return;index=x;
   province.replaceChildren(...x.provinces.map(p=>option(p.code,p.name)));kind.replaceChildren(...KINDS.map(k=>option(k,LABELS[k])));
-  const params=new URLSearchParams(location.search);if(Object.hasOwn(PROVINCES,params.get('il')))province.value=params.get('il');if(KINDS.includes(params.get('tur')))kind.value=params.get('tur');if(ID.test(params.get('favori')||''))pendingFavorite=params.get('favori');
-  province.disabled=kind.disabled=district.disabled=query.disabled=false;for(const b of tabs.querySelectorAll('button'))b.disabled=false;select();
+  const params=new URLSearchParams(location.search);const code=refresh?previous.province:params.get('il'),type=refresh?previous.kind:params.get('tur');if(Object.hasOwn(PROVINCES,code))province.value=code;if(KINDS.includes(type))kind.value=type;if(!refresh&&ID.test(params.get('favori')||''))pendingFavorite=params.get('favori');
+  province.disabled=kind.disabled=district.disabled=query.disabled=false;for(const b of tabs.querySelectorAll('button'))b.disabled=false;if(pendingFavorite)openFavorite(pendingFavorite);else select();
  }catch(e){if(ticket!==generation)return;message('Örnek veri dizini açılamadı. ('+e.message+')',true)}
 }
-for(const k of KINDS){const b=el('button',LABELS[k]);b.type='button';b.dataset.kind=k;b.addEventListener('click',()=>{kind.value=k;select()});tabs.append(b)}
-province.addEventListener('change',select);kind.addEventListener('change',select);district.addEventListener('change',render);query.addEventListener('input',render);retry.addEventListener('click',()=>index?select():boot());refreshFavorites();boot();
+for(const k of KINDS){const b=el('button',LABELS[k]);b.type='button';b.dataset.kind=k;b.addEventListener('click',()=>{pendingFavorite=null;kind.value=k;select()});tabs.append(b)}
+province.addEventListener('change',()=>{pendingFavorite=null;select()});kind.addEventListener('change',()=>{pendingFavorite=null;select()});district.addEventListener('change',render);query.addEventListener('input',render);retry.addEventListener('click',()=>boot(true));refreshFavorites();boot();
 })();
