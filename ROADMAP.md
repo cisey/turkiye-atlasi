@@ -17,3 +17,19 @@ Her aşama kabul koşulları sağlanmadan bir sonrakine geçilmez. İlk prototip
 
 ## MVP sınırı
 Ortak keşif ve yolculuk: gezi, yemek, akaryakıt, şarj. Önce 1–2 il pilot; ardından doğrulanmış izinli verilerle Türkiye kapsamı. Hava, yol kapanması, ücret, kamp, hesap sistemi ve native Android sonraki sürümlere bırakılır. Doğrulanmamış canlı bilgi sunulmaz.
+
+## Carbon denetimi sonrası öncelikler (14 Aralık 2026)
+Kullanıcı kararı: public depo, sıfır ücretli servis. Üretim kilidi açık değildir. Sentetik başarı gerçek üretim kabulü değildir.
+
+| Paket | Hedef |
+|---|---|
+| V12 | C-001/C-002/C-006/C-010/C-011 düzeltmeleri ve regresyonlar |
+| V13 | C-009 kalıcı kategori ve kaynak bağımsız kimlik; detach/redirect/tombstone ve kayıt defteri entegrasyonu |
+| V14 | C-003/C-004 küçük manifest, parçalı kimlik ve veri dizinleri, 10k/200k sentetik yük testi |
+| V15 | C-005/C-007/C-008 zorunlu yayın izni ve veri kalite kapıları; kaynak alan kaybı ve alias düzeltmesi |
+| V16 | Kocaeli/Sakarya izinli gerçek pilot; doğru mekan ve giriş noktası teyidi |
+| V17 | Yerel yolculuk saklama/paylaşım, veri kaybı testleri |
+| V18 | Ücretsiz ve izinli rota sağlayıcısı kalibrasyonu; yoksa harita bağlantısı/kuş uçuşu açık etiketli |
+| V19–20 | Kalan Carbon bulguları (ilgili önkoşullarda erkene alınır), otomasyon, PWA, fiziksel telefon ve yayın denetimi |
+
+Ücretli API, VPS veya ücret aşımı riski olan hizmet kurulmaz. Ücretsiz hizmetin koşulları, kotaları ve veri izinleri doğrulanamazsa özellik ertelenir. Yayın izni olan alanlar dahi kimlik ve konum doğrulamasından geçmeden yayımlanmaz.
