@@ -91,3 +91,17 @@ class PreviewPackageTests(unittest.TestCase):
         stations=json.loads(payload["iller/54/sarj.json"])["records"]
         self.assertEqual({(r["brand"],r["charge_kw"],r["charge_type"]) for r in stations},
                          {("Sentetik A",22,"AC"),("Sentetik B",150,"AC/DC")})
+
+    def test_identity_directory_and_quarantine_reporting(self):
+        from scripts.preview_package import collect, duplicate_quarantine
+        index,payload=assemble()
+        self.assertEqual(index["quarantine"],{"groups":0,"rows":0})
+        ids=[]
+        for p in index["provinces"]:
+            for c in p["categories"]:
+                self.assertEqual(c["ids"],[r["id"] for r in json.loads(payload[c["path"]])["records"]] if c["count"] else [])
+                ids.extend(c["ids"])
+        self.assertEqual(len(ids),len(set(ids)))
+        results,_=collect()
+        results[1]["identity_keys"][0]=results[0]["review_candidates"][0]["record"]["id"]
+        self.assertEqual(duplicate_quarantine(results),{"groups":1,"rows":2})
