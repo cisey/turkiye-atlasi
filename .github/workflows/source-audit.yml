@@ -1,11 +1,16 @@
 name: Kaynak veri denetimi
 on:
   workflow_dispatch:
+  push:
+    branches: [asama-1-mobil]
+    paths:
+      - 'scripts/audit_lezzet.py'
+      - '.github/workflows/source-audit.yml'
 permissions:
   contents: read
 jobs:
   audit:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - name: Türkiye Atlası
