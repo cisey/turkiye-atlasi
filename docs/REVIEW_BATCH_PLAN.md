@@ -1,0 +1,9 @@
+# Global tekrar ve atomik inceleme raporu — 13 Aralık 2026
+
+scripts/review_batch.py yalnız yerel toplu inceleme özeti oluşturur; yayın paketi veya Pages işi değildir. scripts/source_ingestion.py ham satırın kimlik adayını diğer doğrulamalardan önce belirler. Gezi ana/diğer ortak ad alanı, Lezzet hex kanonikleştirme, yakıt/şarj açık sentetik bağ anahtarı. Aynı kimliğin tüm örnekleri (hatalı koordinat veya gizli satır dahil) karantinaya alınır; konum/marka benzerliği birleştirme gerekçesi değildir. Kimlik anahtarı olmayan reddedilen satır başka kimlikle ilişkilendirilemez. Kimliklerin gerçek kaynak semantiği ayrıca doğrulanmalıdır.
+
+Rapor her satırı tek sınıfa sayar: duplicate_quarantine, rejected, review_only. İzin engeli review_only alt sayısıdır. Ham kimlik, mekân adı, konum, satır içeriği yayımlanmaz. Kaynak dataset ve SHA256, toplu sayımlar/ret kodları vardır. Aynı dataset+hash bir batch içinde ikinci kez verilemez. 100 snapshot ve 20.000 satır prototip sınırı; satır sınırı dosya incelemesinden sonra kontrol edilir, tam üretim ölçeği için bellek/akış tasarımı gerekir.
+
+write_review_batch yalnız review-summary.json adında, çağıranın belirlediği yerel mevcut klasöre yazar. Önce tüm girişler doğrulanır, JSON seri hale getirilir, aynı dizindeki geçici dosya flush+fsync ardından os.replace. Başarısız doğrulama veya replace önceki dosyayı korur, normal hata durumunda geçici dosya temizlenir. Dizin fsync, güç kaybı garantisi, eşzamanlı yayın kilidi, çok dosyalı atomik paket/sürüm manifesti ve rollback henüz yok. Çıktı klasörü güvenilir yerel ortam varsayımıdır; üretim yayın alanına bağlı değildir.
+
+Sonraki: bağımsız 2A teknik kapanış denetimi; kaynak izin/kanıt, gerçek kaynak loader/lineage, geometri ve istasyon sicili entegrasyonu, yetkilendirme, gerçek 2B pilot ve çok dosyalı statik paket kabul kapıları açık. Bu raporun oluşturulması gerçek veri kullanım/yayın izni vermez.
