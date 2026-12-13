@@ -6,7 +6,7 @@ import re
 import unicodedata
 from collections import Counter
 from pathlib import Path
-from scripts.district_index import DistrictIndex, normalize
+from scripts.district_index import DistrictIndex
 from scripts.publication_policy import assess, unique, REVISION, validate_policy
 
 MAX_BYTES=16*1024*1024
@@ -82,7 +82,8 @@ def convert(dataset,row,root_province,index,source_rev,reference,ref_rev,station
         if row.get("gizli")!="" or row.get("onem")!="":
             raise ValueError("hidden_or_unknown_priority")
         sid=identifier(row.get("id"))
-        name,province,district=map(clean,(row.get("name"),row.get("city"),row.get("district"))) if row.get("district") not in (None,"") else (clean(row.get("name")),clean(row.get("city")),None)
+        name,province=clean(row.get("name")),clean(row.get("city"))
+        district=row.get("district")
         lat,lon=coordinates(row.get("lat"),row.get("lon"))
         category=clean(row.get("tur"))
     elif dataset=="lezzet":
@@ -110,7 +111,7 @@ def convert(dataset,row,root_province,index,source_rev,reference,ref_rev,station
         sid=binding["station_id"]
     if not name.startswith("Sentetik "):
         raise ValueError("fixture_name_required")
-    if dataset!="lezzet" and not dataset.startswith("gezi_") and not sid.startswith("demo-station-"):
+    if dataset in ("fuel","charge") and not sid.startswith("demo-station-"):
         raise ValueError("fixture_station_identity")
     location=reference.resolve(province,district,source=source)
     if location["status"] not in ("exact","alias","missing_district"):
@@ -126,8 +127,12 @@ def convert(dataset,row,root_province,index,source_rev,reference,ref_rev,station
     if dataset in ("fuel","charge"):
         for k in ("id","source_id"):
             lineage[k].append(dep("atlas_derived",bindings_rev,"id"))
+    # Policy fields are normalized vocabulary; raw JSON paths remain separate.
     # All emitted fields have declared dependencies; selection logic remains adapter metadata.
-    return record,lineage,location["status"]
+    raw_fields = ({"source_id":"id","name":"name","province_code":"city","district_name":"district","lat":"lat","lon":"lon","category":"tur"} if dataset.startswith("gezi_") else
+                  {"source_id":"id","name":"n","province_code":"$root.il","district_name":"c","lat":"e","lon":"b","category":"t"} if dataset=="lezzet" else
+                  {"source_id":"$binding.station_id","name":"n","province_code":"il","district_name":"ic","lat":"e","lon":"b","category":"tur","brand":"m"})
+    return record,lineage,location["status"],raw_fields
 
 def load_bindings(path,rev):
     doc=read_snapshot(path,rev)
@@ -155,7 +160,7 @@ def review_snapshot(dataset,path,expected_revision,reference,ref_rev,bindings,bi
     candidates,rejected=[],[]
     for i,row in enumerate(rows):
         try:
-            record,lineage,location_status=convert(dataset,row,root,i,expected_revision,reference,ref_rev,bindings,bindings_rev)
+            record,lineage,location_status,raw_fields=convert(dataset,row,root,i,expected_revision,reference,ref_rev,bindings,bindings_rev)
         except ValueError as exc:
             # Controlled errors contain no row values.
             rejected.append({"row_index":i,"reason":str(exc)})
@@ -163,7 +168,7 @@ def review_snapshot(dataset,path,expected_revision,reference,ref_rev,bindings,bi
         result=assess(policy,lineage,as_of=as_of)
         candidates.append({"record":record,"lineage":lineage,
             "row_origin":{"dataset":dataset,"revision":expected_revision,"row_index":i},
-            "district_status":location_status,"permission":result,"publication_approved":False})
+            "raw_field_map":raw_fields,"district_status":location_status,"permission":result,"publication_approved":False})
     return {"dataset":dataset,"total":len(rows),"review_candidates":candidates,
             "rejected":rejected,"publication_approved":False}
 
