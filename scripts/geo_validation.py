@@ -1,6 +1,7 @@
 """Spatial validation against explicitly supplied WGS84 polygons; never a publication grant."""
 import math
-from shapely import Point, STRtree, shape
+from shapely import Point, STRtree
+from shapely.geometry import shape
 from shapely.errors import GEOSException
 
 def number(v, lo, hi):
