@@ -11,7 +11,7 @@ from scripts.publication_policy import validate_policy
 MAX_SNAPSHOTS=100
 MAX_ROWS=20000
 
-def build_review(snapshots, reference, ref_rev, bindings, bindings_rev, policy, *, as_of):
+def build_review(snapshots, reference, ref_rev, bindings, bindings_rev, policy, *, as_of, spatial=None):
     validate_policy(policy)
     if not isinstance(snapshots,(list,tuple)) or not 0<len(snapshots)<=MAX_SNAPSHOTS:
         raise ValueError("snapshot_batch")
@@ -28,7 +28,7 @@ def build_review(snapshots, reference, ref_rev, bindings, bindings_rev, policy, 
         if key in seen:
             raise ValueError("duplicate_snapshot")
         seen.add(key)
-        r=review_snapshot(dataset,spec["path"],rev,reference,ref_rev,bindings,bindings_rev,policy,as_of=as_of)
+        r=review_snapshot(dataset,spec["path"],rev,reference,ref_rev,bindings,bindings_rev,policy,as_of=as_of,spatial=spatial)
         total+=r["total"]
         if total>MAX_ROWS:
             raise ValueError("batch_row_limit")
@@ -88,7 +88,7 @@ def _atomic_write(path, report):
         if tmp is not None:
             tmp.unlink(missing_ok=True)
 
-def write_review_batch(path,snapshots,reference,ref_rev,bindings,bindings_rev,policy,*,as_of):
-    report=build_review(snapshots,reference,ref_rev,bindings,bindings_rev,policy,as_of=as_of)
+def write_review_batch(path,snapshots,reference,ref_rev,bindings,bindings_rev,policy,*,as_of,spatial=None):
+    report=build_review(snapshots,reference,ref_rev,bindings,bindings_rev,policy,as_of=as_of,spatial=spatial)
     _atomic_write(path,report)
     return report
