@@ -11,6 +11,7 @@ on:
       - 'tests/browser.cjs'
       - 'tests/discovery-browser.cjs'
       - 'tests/favorites-browser.cjs'
+      - 'tests/journey-browser.cjs'
       - 'scripts/preview_package.py'
       - 'scripts/standalone_preview.py'
       - 'scripts/source_ingestion.py'
@@ -40,7 +41,7 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -m unittest discover -s tests -p 'test_shell.py'
-      - run: node --check js/tema.js && node --check js/kesfet.js && node --check js/favoriler.js
+      - run: node --check js/tema.js && node --check js/kesfet.js && node --check js/favoriler.js && node --check js/yolculuk.js
   browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -61,6 +62,7 @@ jobs:
           node tests/browser.cjs
           node tests/discovery-browser.cjs
           node tests/favorites-browser.cjs
+          node tests/journey-browser.cjs
   preview:
     needs: [test, browser]
     runs-on: ubuntu-24.04
