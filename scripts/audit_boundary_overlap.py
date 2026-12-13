@@ -93,6 +93,7 @@ def diagnose(provinces, districts, reference):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--details-out", type=Path, help="Optional local diagnostic JSON; not for publication. Refuses overwrite.")
     for name in HASHES:
         p.add_argument(name,type=Path)
     args=p.parse_args()
@@ -105,8 +106,12 @@ def main():
     if pr["valid"]!=81 or dr["valid"]!=973 or pr["errors"] or dr["errors"]:
         raise ValueError("unexpected_geometry_scope")
     result=diagnose(provinces,districts,parse_candidate(data["tga"]))
-    # No derived district-by-district data is persisted or published.
-    result.pop("details")
+    # Aggregate-only by default; optional local review file is never uploaded by CI.
+    details = result.pop("details")
+    if args.details_out is not None:
+        with args.details_out.open("x", encoding="utf-8") as out:
+            json.dump({"publication_approved": False, "source_sha256": HASHES, "details": details}, out, ensure_ascii=False, indent=2)
+            out.write("\n")
     print(json.dumps(result,sort_keys=True))
     return 0
 
