@@ -24,6 +24,8 @@ def standalone(output):
     favorites=(ROOT/"js/favoriler.js").read_text(encoding="utf-8")
     favorite_page=(ROOT/"favoriler.html").read_text(encoding="utf-8")
     journey=(ROOT/"js/yolculuk.js").read_text(encoding="utf-8")
+    route_contract=(ROOT/"js/rota-sozlesmesi.js").read_text(encoding="utf-8")
+    demo_road=(ROOT/"js/ornek-yol-agi.js").read_text(encoding="utf-8")
     journey_page=(ROOT/"yolculuk.html").read_text(encoding="utf-8")
     trip=re.search(r'<section id="journey-panel".*?</section>',journey_page,re.S).group(0)
     panel=re.search(r'<section id="favorites-panel".*?</section>',favorite_page,re.S).group(0)
@@ -32,7 +34,7 @@ def standalone(output):
     html=re.sub(r'<nav\b[^>]*>.*?</nav>','',html,flags=re.S)
     html=html.replace('href="./index.html"','href="#"').replace('href="./favoriler.html"','href="#favorites-panel"')
     html=html.replace('</main>',panel+trip+'</main>')
-    html=html.replace('</body>','<script>globalThis.ATLAS_PREVIEW_BYTES='+embedded+';</script><script>'+theme+'</script><script>'+favorites+'</script><script>'+script+'</script><script>'+journey+'</script></body>')
+    html=html.replace('</body>','<script>globalThis.ATLAS_PREVIEW_BYTES='+embedded+';</script><script>'+theme+'</script><script>'+favorites+'</script><script>'+script+'</script><script>'+route_contract+'</script><script>'+demo_road+'</script><script>'+journey+'</script></body>')
     output.write_text(html,encoding="utf-8")
     return output
 def main():
