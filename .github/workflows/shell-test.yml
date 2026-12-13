@@ -2,7 +2,12 @@ name: Mobil iskelet testi
 on:
   push:
     branches: [asama-1-mobil]
+    paths-ignore:
+      - '**/*.md'
   workflow_dispatch:
+concurrency:
+  group: shell-test-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
