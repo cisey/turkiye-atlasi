@@ -49,7 +49,7 @@ class IngestionTests(unittest.TestCase):
         self.assertEqual(r["record"]["province_code"],"54")
     def test_gezi_golden_record_and_origin(self):
         r=self.review("gezi_main")["review_candidates"][0]
-        self.assertEqual(r["record"],{"id":"gezi_atlasi:demo-gez-1","source":"gezi_atlasi","source_id":"demo-gez-1","name":"Sentetik Müze","province_code":"41","district_id":"demo-41-izmit","district_name":"İzmit","lat":40.76,"lon":29.94,"type":"gezi","category":"Müze"})
+        self.assertEqual(r["record"],{"id":"gezi_atlasi:demo-gez-1","source":"gezi_atlasi","source_id":"demo-gez-1","name":"Sentetik Müze","province_code":"41","district_id":"demo-41-izmit","district_name":"İzmit","lat":40.76,"lon":29.94,"type":"gezi","category":"Müze","muzekart":None,"donem":None,"donem_kaynagi":None})
         self.assertEqual(r["row_origin"],{"dataset":"gezi_main","revision":self.files["gezi_main"][1],"row_index":0})
         self.assertNotIn("rating",r["record"])
     def test_lezzet_hex_and_root_province(self):
@@ -78,7 +78,7 @@ class IngestionTests(unittest.TestCase):
                 self.assertFalse(r["publication_approved"])
                 self.assertFalse(r["permission"]["provenance_verified"])
         r=self.review("gezi_main")["review_candidates"][0]
-        self.assertEqual({x["source"] for x in r["lineage"]["district_id"]},{"gezi_atlasi","tga_district"})
+        self.assertEqual({x["source"] for x in r["lineage"]["district_id"]},{"gezi_atlasi","demo_reference","atlas_derived"})
     def test_snapshot_tamper_fails_before_parse(self):
         p,rev=self.files["gezi_main"]
         p.write_bytes(b"[]")
@@ -115,3 +115,59 @@ class IngestionTests(unittest.TestCase):
             doc={"schema_version":2,"il":"Sakarya","I":[dict(FIXTURE["lezzet"]["I"][0],t=category)]}
             r=self.review("lezzet",self.write("bad_category",doc))
             self.assertEqual(r["rejected"][0]["reason"],"invalid_text")
+
+    def test_gezi_optional_attributes_and_raw_dependencies(self):
+        rows=[dict(FIXTURE["gezi_main"][0],muzekart="evet",donem="Osmanlı",donem_kaynagi="Sentetik kaynak")]
+        r=self.review("gezi_main",self.write("gezi_attrs",rows))["review_candidates"][0]
+        self.assertIs(r["record"]["muzekart"],True)
+        self.assertEqual(r["record"]["donem"],"Osmanlı")
+        self.assertEqual(r["record"]["donem_kaynagi"],"Sentetik kaynak")
+        self.assertIn("raw.muzekart",{x["field"] for x in r["lineage"]["muzekart"]})
+        self.assertIn("raw.city",{x["field"] for x in r["lineage"]["province_code"]})
+        self.assertNotIn("province_code",{x["field"] for x in r["lineage"]["province_code"] if x["source"]=="gezi_atlasi"})
+
+    def test_missing_district_has_no_fabricated_reference_dependency(self):
+        r=self.review("gezi_main")["review_candidates"][1]
+        self.assertIsNone(r["record"]["district_id"])
+        self.assertNotIn("demo_reference",{x["source"] for x in r["lineage"]["district_id"]})
+
+    def test_source_declared_update_date(self):
+        doc=dict(FIXTURE["lezzet"],guncelleme="26.11.2026")
+        r=self.review("lezzet",self.write("lezzet_update",doc))["review_candidates"][0]
+        self.assertEqual(r["record"]["updated_at"],"2026-11-26")
+        self.assertIn("raw.root.guncelleme",{x["field"] for x in r["lineage"]["updated_at"]})
+        self.assertNotIn("source_commit",r["record"])
+
+    def test_invalid_update_date_rejected(self):
+        doc=dict(FIXTURE["lezzet"],guncelleme="31.02.2026")
+        r=self.review("lezzet",self.write("invalid_date",doc))
+        self.assertEqual(r["rejected"][0]["reason"],"invalid_source_update")
+
+    def test_charge_optional_power_and_type(self):
+        rows=[dict(FIXTURE["charge"][0],kw=120,tip="DC/AC")]
+        file=self.write("charge_attrs",rows)
+        self.bindings[("charge",file[1],0)]={"kind":"sarj","station_id":"demo-station-"+"b"*32}
+        r=self.review("charge",file)["review_candidates"][0]
+        self.assertEqual(r["record"]["charge_kw"],120)
+        self.assertEqual(r["record"]["charge_type"],"AC/DC")
+        self.assertIn("raw.kw",{x["field"] for x in r["lineage"]["charge_kw"]})
+        self.assertNotIn("source_id",{x["field"] for x in r["lineage"]["source_id"] if x["source"]=="yakit_sarj_atlasi"})
+
+    def test_charge_unknown_power_is_null_not_zero(self):
+        rows=[dict(FIXTURE["charge"][0],kw=0,tip="")]
+        file=self.write("charge_unknown",rows)
+        self.bindings[("charge",file[1],0)]={"kind":"sarj","station_id":"demo-station-"+"b"*32}
+        r=self.review("charge",file)["review_candidates"][0]
+        self.assertIsNone(r["record"]["charge_kw"])
+        self.assertIsNone(r["record"]["charge_type"])
+
+    def test_invalid_charge_power_rejected(self):
+        for kw in (True,-10,"120"):
+            file=self.write("bad_kw",[dict(FIXTURE["charge"][0],kw=kw)])
+            self.bindings[("charge",file[1],0)]={"kind":"sarj","station_id":"demo-station-"+"b"*32}
+            self.assertEqual(self.review("charge",file)["rejected"][0]["reason"],"invalid_charge_kw")
+
+    def test_unrecognized_charge_type_rejected(self):
+        file=self.write("bad_type",[dict(FIXTURE["charge"][0],tip="unknown")])
+        self.bindings[("charge",file[1],0)]={"kind":"sarj","station_id":"demo-station-"+"b"*32}
+        self.assertEqual(self.review("charge",file)["rejected"][0]["reason"],"unknown_charge_type")
