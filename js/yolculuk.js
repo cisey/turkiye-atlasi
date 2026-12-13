@@ -100,4 +100,13 @@ $('trip-add').addEventListener('click',()=>{const id=stop.value;if(byId.has(id)&
 for(const id of ['trip-radius','trip-type','trip-only-favorites'])$(id).addEventListener('change',render);
 window.addEventListener('atlas-favorites-change',()=>{if(rows.length)stopChoices()});
 $('trip-load').addEventListener('click',load);
+$('road-demo').addEventListener('click',()=>{
+ const result=AtlasDemoRoad.scenario(AtlasRouteContract),out=$('road-result');
+ out.replaceChildren();
+ const fmt=v=>(v/1000).toLocaleString('tr-TR',{maximumFractionDigits:1,minimumFractionDigits:1})+' km';
+ for(const [label,value] of [['Çizgiye uzaklık',Math.round(result.geometry_offset_m)+' m'],['Doğrudan örnek yol',fmt(result.base_m)],['İstasyondan geçen örnek yol',fmt(result.via_m)],['Ek ağ mesafesi',fmt(result.extra_m)]]){
+  const p=element('p');p.append(element('span',label),element('strong',value));out.append(p);
+ }
+ out.append(element('small','Kurgusal yol ağı: yakın pin, aynı yönden giriş veya kısa sürüş sapması garantisi vermez.'));
+});
 })();
