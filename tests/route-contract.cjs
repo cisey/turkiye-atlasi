@@ -27,3 +27,6 @@ const diff=compare({distance_m:10000,duration_s:600},{distance_m:16000,duration_
 assert.deepEqual(diff,{distance_difference_m:6000,duration_difference_s:400,access_verified:false});
 assert.equal(compare({distance_m:10000,duration_s:600},{distance_m:9000,duration_s:500}).distance_difference_m,-1000);
 console.log('ROUTE CONTRACT PASS: request, ordered waypoints, malformed response, snap, totals, zero segment, offset vs distance difference');
+
+const demo=require('../js/ornek-yol-agi.js');const scenario=demo.scenario(require('../js/rota-sozlesmesi.js'));
+assert.equal(scenario.base_m,9000);assert.equal(scenario.via_m,24900);assert.equal(scenario.extra_m,15900);assert.ok(scenario.geometry_offset_m>54&&scenario.geometry_offset_m<56);assert.equal(demo.shortest('B','A'),null);assert.deepEqual(scenario.via_nodes,['A','B','C','D','E','S','B','C']);console.log('DIRECTED ROAD PASS',JSON.stringify(scenario));
