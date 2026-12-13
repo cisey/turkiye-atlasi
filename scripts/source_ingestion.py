@@ -116,7 +116,7 @@ def convert(dataset,row,root_province,index,source_rev,reference,ref_rev,station
         district=row.get("c")
         lat,lon=coordinates(row.get("e"),row.get("b"))
         raw_category=row.get("t")
-        category=None if isinstance(raw_category,str) and not raw_category.strip() else clean(raw_category)
+        category=None if isinstance(raw_category,str) and raw_category=="" else clean(raw_category)
     else:
         if row.get("tur")!=("yakit" if dataset=="fuel" else "sarj"):
             raise ValueError("station_source_type")
