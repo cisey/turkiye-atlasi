@@ -83,26 +83,95 @@ async function read(path,max){
 const $=id=>document.getElementById(id);
 const province=$('explore-province'),kind=$('explore-kind'),district=$('explore-district'),query=$('explore-query'),cards=$('explore-cards'),state=$('explore-state'),summary=$('explore-summary'),retry=$('explore-retry'),tabs=$('explore-tabs');
 let index=null,records=[],generation=0,ready=false;
+let visibleRows=[],selectedId=null,activeGroup=null,liveMap=null,liveLayer=null,liveLoading=false;
+const mapPins=$('map-pins'),mapSelection=$('map-selection'),mapPlot=$('map-plot'),mapOnline=$('map-online');
 function el(tag,content,cls){const node=document.createElement(tag);if(content!==undefined)node.textContent=content;if(cls)node.className=cls;return node}
 function option(value,label){const node=el('option',label);node.value=value;return node}
 function message(text,error=false){state.textContent=text;state.dataset.error=String(error);retry.hidden=!error}
 function districtOptions(){district.replaceChildren(option('','Tüm ilçeler'));const d=new Map();for(const r of records)d.set(r.district_id??'unknown',r.district_name??'İlçesi bilinmiyor');for(const [id,name] of [...d].sort((a,b)=>a[1].localeCompare(b[1],'tr')))district.append(option(id,name))}
+function groups(rows){
+ const grouped=new Map();
+ for(const row of rows){const key=row.lat+','+row.lon;if(!grouped.has(key))grouped.set(key,{key,lat:row.lat,lon:row.lon,rows:[]});grouped.get(key).rows.push(row)}
+ return [...grouped.values()];
+}
+function focusRow(id,scroll){
+ if(!visibleRows.some(r=>r.id===id))return;
+ selectedId=id;const row=visibleRows.find(r=>r.id===id);activeGroup=row.lat+','+row.lon;
+ updateSelection();
+ if(scroll){const card=[...cards.children].find(c=>c.dataset.recordId===id);card?.scrollIntoView({block:'nearest'});card?.querySelector('button')?.focus({preventScroll:true})}
+}
+function chooseGroup(g){
+ activeGroup=g.key;selectedId=g.rows.length===1?g.rows[0].id:null;updateSelection();
+}
+function updateSelection(){
+ for(const card of cards.children)card.dataset.selected=String(card.dataset.recordId===selectedId);
+ for(const pin of mapPins.querySelectorAll('button'))pin.setAttribute('aria-pressed',String(pin.dataset.group===activeGroup));
+ mapSelection.replaceChildren();const g=groups(visibleRows).find(g=>g.key===activeGroup);
+ if(!g)return;
+ mapSelection.append(el('p',g.rows.length===1?'Seçili örnek kayıt':'Aynı koordinattaki '+g.rows.length+' ayrı örnek kayıt'));
+ for(const r of g.rows){const b=el('button',r.name);b.type='button';b.setAttribute('aria-pressed',String(r.id===selectedId));b.addEventListener('click',()=>focusRow(r.id,true));mapSelection.append(b)}
+}
+function mapBounds(gs){
+ const lat0=gs.reduce((n,g)=>n+g.lat,0)/gs.length,lon0=gs.reduce((n,g)=>n+g.lon,0)/gs.length;
+ const xy=g=>[(g.lon-lon0)*111320*Math.cos(lat0*Math.PI/180),(g.lat-lat0)*111320];
+ const points=gs.map(xy),xs=points.map(p=>p[0]),ys=points.map(p=>p[1]),minx=Math.min(...xs),maxx=Math.max(...xs),miny=Math.min(...ys),maxy=Math.max(...ys);
+ const w=mapPlot.clientWidth||300,h=mapPlot.clientHeight||260;
+ const scale=Math.min(Math.max(w-80,50)/Math.max(maxx-minx,100),Math.max(h-80,50)/Math.max(maxy-miny,100));
+ return {scale,project:g=>{const [x,y]=xy(g);return [50+(x-(minx+maxx)/2)*scale/w*100,50-(y-(miny+maxy)/2)*scale/h*100]}};
+}
+function drawMap(rows){
+ visibleRows=rows;const gs=groups(rows);
+ if(!rows.some(r=>r.id===selectedId))selectedId=null;
+ if(!gs.some(g=>g.key===activeGroup))activeGroup=null;
+ $('map-count').textContent=rows.length+' kayıt · '+gs.length+' konum';mapPins.replaceChildren();$('map-scale').textContent='';
+ if(!gs.length)mapPins.append(el('span','Gösterilecek örnek konum yok.','map-empty'));
+ else{
+  const bounds=mapBounds(gs);
+  $('map-scale').textContent='≈ '+Math.round(80/bounds.scale)+' m / 80 px';
+  for(const g of gs){const b=el('button',g.rows.length===1?'●':String(g.rows.length),'map-pin');b.type='button';b.dataset.group=g.key;b.dataset.kind=g.rows[0].type;
+   b.setAttribute('aria-label',g.rows.map(r=>r.name).join(', '));const [x,y]=bounds.project(g);b.style.left=x+'%';b.style.top=y+'%';b.addEventListener('click',()=>chooseGroup(g));mapPins.append(b)}
+ }
+ updateSelection();refreshLive();
+}
+function refreshLive(){
+ if(!liveMap)return;liveLayer.clearLayers();const gs=groups(visibleRows);
+ for(const g of gs){const marker=L.circleMarker([g.lat,g.lon],{radius:11,color:'#fff',weight:2,fillColor:({gezi:'#166345',lezzet:'#9a4b12',akaryakit:'#2455a7',sarj:'#6944a9'})[g.rows[0].type],fillOpacity:1}).addTo(liveLayer);marker.on('click',()=>chooseGroup(g));const popup=el('div');for(const r of g.rows){const b=el('button',r.name);b.type='button';b.addEventListener('click',()=>focusRow(r.id,true));popup.append(b)}marker.bindPopup(popup)}
+ if(gs.length)liveMap.fitBounds(gs.map(g=>[g.lat,g.lon]),{padding:[35,35],maxZoom:15});
+}
+function loadResource(tag,props){return new Promise((resolve,reject)=>{const n=document.createElement(tag);Object.assign(n,props);n.onload=resolve;n.onerror=reject;document.head.append(n)})}
+mapOnline.addEventListener('click',async()=>{
+ if(liveLoading||liveMap)return;
+ // Local files retain the offline diagram; no tile requests from opaque file origins.
+ if(!['http:','https:'].includes(location.protocol)){$('map-note').textContent='Yerel HTML sürümünde çevrimdışı şema kullanılır. Sokak haritası HTTP(S) üzerinden açılan web sürümünde kullanılabilir.';return}
+ liveLoading=true;mapOnline.disabled=true;$('map-note').textContent='Sokak haritası yükleniyor…';
+ try{
+  await Promise.all([loadResource('link',{rel:'stylesheet',href:'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',integrity:'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=',crossOrigin:'anonymous'}),loadResource('script',{src:'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',integrity:'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=',crossOrigin:'anonymous'})]);
+  $('map-live').hidden=false;liveMap=L.map('map-live').setView([40.7,30.1],9);liveLayer=L.layerGroup().addTo(liveMap);
+  const tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(liveMap);
+  $('map-note').textContent='OpenStreetMap zemini · pinler sentetiktir, gerçek yol tarifi değildir.';tiles.on('tileerror',()=>{$('map-note').textContent='Harita zemini yüklenemedi. Çevrimdışı şema kullanılabilir.'});
+  refreshLive();liveMap.invalidateSize();
+ }catch(e){if(liveMap){liveMap.remove();liveMap=null;liveLayer=null}$('map-live').hidden=true;$('map-note').textContent='Çevrimiçi harita yüklenemedi. Çevrimdışı şema kullanılabilir.';mapOnline.disabled=false}finally{liveLoading=false}
+});
+$('map-toggle').addEventListener('click',()=>{const body=$('map-body'),hide=!body.hidden;body.hidden=hide;$('map-toggle').textContent=hide?'Haritayı göster':'Haritayı gizle';$('map-toggle').setAttribute('aria-expanded',String(!hide));if(!hide){drawMap(visibleRows);liveMap?.invalidateSize()}});
+$('map-reset').addEventListener('click',()=>{selectedId=activeGroup=null;drawMap(visibleRows)});
+window.addEventListener('resize',()=>{if(!$('map-body').hidden)drawMap(visibleRows)});
 function render(){
  if(!ready)return;
  const needle=query.value.toLocaleLowerCase('tr').trim();
  const visible=records.filter(r=>(!district.value||(r.district_id??'unknown')===district.value)&&[r.name,r.category,r.brand,r.district_name].filter(Boolean).join(' ').toLocaleLowerCase('tr').includes(needle));
  cards.replaceChildren();summary.textContent=visible.length+' / '+records.length+' kayıt';
  for(const r of visible){
-  const article=el('article',undefined,'explore-card');article.append(el('small',LABELS[r.type]+' · '+PROVINCES[r.province_code]+' · '+(r.district_name??'İlçe bilinmiyor'),'explore-meta'),el('h2',r.name));
+  const article=el('article',undefined,'explore-card');article.dataset.recordId=r.id;article.append(el('small',LABELS[r.type]+' · '+PROVINCES[r.province_code]+' · '+(r.district_name??'İlçe bilinmiyor'),'explore-meta'),el('h2',r.name));
   const info=[r.category,r.brand,r.muzekart===true?'Müzekart (örnek)':null,r.donem,r.charge_kw!=null?r.charge_kw+' kW':null,r.charge_type].filter(Boolean);
   if(info.length)article.append(el('p',info.join(' · ')));
-  article.append(el('small','Sentetik kayıt · Gerçek konum / yol tarifi değildir','explore-meta'));cards.append(article);
+  article.append(el('small','Sentetik kayıt · Gerçek konum / yol tarifi değildir','explore-meta'));const b=el('button','Haritada göster','map-card-button');b.type='button';b.addEventListener('click',()=>{if($('map-body').hidden)$('map-toggle').click();focusRow(r.id,false);$('map-plot').scrollIntoView({block:'nearest'});[...mapPins.querySelectorAll('button')].find(p=>p.dataset.group===activeGroup)?.focus({preventScroll:true});if(liveMap)liveMap.panTo([r.lat,r.lon])});article.append(b);cards.append(article);
  }
+ drawMap(visible);
  message(visible.length?'':records.length?'Aramana uyan kayıt yok.':'Bu il ve kategoride örnek veri yok. Diğer kategorileri seçebilirsin.');
 }
 function updateTabs(){for(const b of tabs.querySelectorAll('button')){const c=index?.provinces.find(p=>p.code===province.value)?.categories.find(c=>c.type===b.dataset.kind);b.setAttribute('aria-pressed',String(kind.value===b.dataset.kind));b.textContent=LABELS[b.dataset.kind]+(c?' · '+c.count:'')}}
 async function select(){
- const ticket=++generation;ready=false;records=[];cards.replaceChildren();summary.textContent='';districtOptions();updateTabs();message('Veri yükleniyor…');
+ const ticket=++generation;ready=false;records=[];cards.replaceChildren();drawMap([]);summary.textContent='';districtOptions();updateTabs();message('Veri yükleniyor…');
  try{
   const p=index.provinces.find(p=>p.code===province.value),c=p?.categories.find(c=>c.type===kind.value);check(c,'selection');
   let rows=[];
@@ -112,7 +181,7 @@ async function select(){
  }catch(e){if(ticket!==generation)return;message('Veri doğrulanamadı. Kayıt gösterilmiyor. ('+e.message+')',true)}
 }
 async function boot(){
- const ticket=++generation;index=null;ready=false;cards.replaceChildren();records=[];summary.textContent='';districtOptions();province.disabled=kind.disabled=district.disabled=query.disabled=true;for(const b of tabs.querySelectorAll('button'))b.disabled=true;message('Veri dizini yükleniyor…');
+ const ticket=++generation;index=null;ready=false;cards.replaceChildren();records=[];drawMap([]);summary.textContent='';districtOptions();province.disabled=kind.disabled=district.disabled=query.disabled=true;for(const b of tabs.querySelectorAll('button'))b.disabled=true;message('Veri dizini yükleniyor…');
  try{
   const x=await validateIndex(parse(await read('index.json',128*1024)));if(ticket!==generation)return;index=x;
   province.replaceChildren(...x.provinces.map(p=>option(p.code,p.name)));kind.replaceChildren(...KINDS.map(k=>option(k,LABELS[k])));
