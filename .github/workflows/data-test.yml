@@ -1,0 +1,27 @@
+name: Veri ve Python testleri
+on:
+  push:
+    branches: [asama-1-mobil, main]
+    paths:
+      - 'scripts/**'
+      - 'tests/test_*.py'
+      - 'docs/contracts/**'
+      - 'data/**'
+      - '.github/workflows/data-test.yml'
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+concurrency:
+  group: data-test-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'push' && github.ref == 'refs/heads/asama-1-mobil' }}
+permissions:
+  contents: read
+jobs:
+  python:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tests -p 'test_*.py'
