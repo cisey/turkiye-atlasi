@@ -263,7 +263,7 @@ def review_snapshot(dataset,path,expected_revision,reference,ref_rev,bindings,bi
         spatial_status="not_checked"
         if spatial is not None:
             try:
-                spatial_status=spatial.check(record,lineage,reference)
+                spatial_status=spatial.check(record,lineage,reference,ref_rev)
             except ValueError as exc:
                 rejected.append({"row_index":i,"reason":str(exc)})
                 continue
