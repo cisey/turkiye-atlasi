@@ -102,3 +102,16 @@ class IngestionTests(unittest.TestCase):
         p,rev=self.write("duplicates",[row,row])
         with self.assertRaisesRegex(ValueError,"binding_duplicate"):
             load_bindings(p,rev)
+
+    def test_blank_lezzet_category_preserved(self):
+        doc={"schema_version":2,"il":"Sakarya","I":[dict(FIXTURE["lezzet"]["I"][0],t="")]}
+        r=self.review("lezzet",self.write("blank_category",doc))
+        self.assertEqual(r["rejected"],[])
+        self.assertIsNone(r["review_candidates"][0]["record"]["category"])
+        self.assertFalse(r["review_candidates"][0]["publication_approved"])
+
+    def test_nontext_lezzet_category_rejected(self):
+        for category in (None,123,[]):
+            doc={"schema_version":2,"il":"Sakarya","I":[dict(FIXTURE["lezzet"]["I"][0],t=category)]}
+            r=self.review("lezzet",self.write("bad_category",doc))
+            self.assertEqual(r["rejected"][0]["reason"],"invalid_text")
