@@ -115,7 +115,8 @@ def convert(dataset,row,root_province,index,source_rev,reference,ref_rev,station
         name,province=clean(row.get("n")),root_province
         district=row.get("c")
         lat,lon=coordinates(row.get("e"),row.get("b"))
-        category=clean(row.get("t"))
+        raw_category=row.get("t")
+        category=None if isinstance(raw_category,str) and not raw_category.strip() else clean(raw_category)
     else:
         if row.get("tur")!=("yakit" if dataset=="fuel" else "sarj"):
             raise ValueError("station_source_type")
@@ -174,7 +175,7 @@ def load_bindings(path,rev):
         result[key]=row
     return result
 
-def review_snapshot(dataset,path,expected_revision,reference,ref_rev,bindings,bindings_rev,policy,*,as_of):
+def review_snapshot(dataset,path,expected_revision,reference,ref_rev,bindings,bindings_rev,policy,*,as_of,spatial=None):
     """Return in-memory review candidates, never publishable records."""
     validate_policy(policy)
     root,rows=rows_for(dataset,read_snapshot(path,expected_revision))
@@ -188,10 +189,18 @@ def review_snapshot(dataset,path,expected_revision,reference,ref_rev,bindings,bi
             # Controlled errors contain no row values.
             rejected.append({"row_index":i,"reason":str(exc)})
             continue
+        # A missing spatial checker is explicit, never a successful location check.
+        spatial_status="not_checked"
+        if spatial is not None:
+            try:
+                spatial_status=spatial.check(record,lineage,reference)
+            except ValueError as exc:
+                rejected.append({"row_index":i,"reason":str(exc)})
+                continue
         result=assess(policy,lineage,as_of=as_of)
         candidates.append({"record":record,"lineage":lineage,
             "row_origin":{"dataset":dataset,"revision":expected_revision,"row_index":i},
-            "raw_field_map":raw_fields,"district_status":location_status,"permission":result,"publication_approved":False})
+            "raw_field_map":raw_fields,"district_status":location_status,"spatial_status":spatial_status,"permission":result,"publication_approved":False})
     return {"dataset":dataset,"revision":expected_revision,"total":len(rows),"review_candidates":candidates,
             "rejected":rejected,"identity_keys":identity_keys,"publication_approved":False}
 
