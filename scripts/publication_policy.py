@@ -19,6 +19,7 @@ DEPENDENCY_FIELDS=FIELDS | {"raw.id","raw.name","raw.city","raw.district","raw.l
     "raw.il","raw.ic","raw.m","raw.muzekart","raw.donem","raw.donem_kaynagi","raw.kw","raw.tip",
     "raw.root.guncelleme","raw.root.schema_version","raw.root.I","raw.snapshot","raw.station_id","raw.dataset","raw.revision","raw.row_index",
     "raw.province_code","raw.province_name","raw.district_id","raw.district_name",
+    "raw.il_kodu","raw.il_adi","raw.ilceler.ilce_kodu","raw.ilceler.ilce_adi",
     "rule.adapter","rule.source_commit","rule.updated_at"}
 STATUSES={"pending","blocked","approved"}
 
