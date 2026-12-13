@@ -5,6 +5,7 @@ import math
 import re
 import unicodedata
 from collections import Counter
+from datetime import datetime
 from pathlib import Path
 from scripts.district_index import DistrictIndex
 from scripts.publication_policy import assess, unique, REVISION, validate_policy
@@ -16,6 +17,36 @@ KINDS={"gezi_main":"gezi","gezi_other":"gezi","lezzet":"lezzet","fuel":"akaryaki
 
 def revision(raw):
     return "sha256:"+hashlib.sha256(raw).hexdigest()
+
+ADAPTER_REV=revision(Path(__file__).read_bytes())
+
+def optional_text(value):
+    return None if value is None or value=="" else clean(value)
+
+def power(value):
+    if value is None:
+        return None
+    if type(value) not in (int,float) or not 0<=value<=100000 or not math.isfinite(value):
+        raise ValueError("invalid_charge_kw")
+    return value if value>0 else None
+
+def charging_type(value):
+    if value is None or value=="":
+        return None
+    v=clean(value).upper()
+    if v not in ("AC","DC","AC/DC","DC/AC"):
+        raise ValueError("unknown_charge_type")
+    return "AC/DC" if "/" in v else v
+
+def declared_update(value):
+    if value is None or value=="":
+        return None
+    if not isinstance(value,str) or not re.fullmatch(r"[0-9]{2}\.[0-9]{2}\.[0-9]{4}",value):
+        raise ValueError("invalid_source_update")
+    try:
+        return datetime.strptime(value,"%d.%m.%Y").date().isoformat()
+    except ValueError as exc:
+        raise ValueError("invalid_source_update") from exc
 
 def reject_constant(value):
     raise ValueError("nonfinite_json")
@@ -94,7 +125,7 @@ def candidate_identity(dataset,row,index,source_rev,station_bindings):
     except ValueError:
         return None
 
-def convert(dataset,row,root_province,index,source_rev,reference,ref_rev,station_bindings,bindings_rev):
+def convert(dataset,row,root_province,index,source_rev,reference,ref_rev,station_bindings,bindings_rev,*,root_update=None):
     if not isinstance(row,dict):
         raise ValueError("row_shape")
     source=SOURCES[dataset]
@@ -143,17 +174,54 @@ def convert(dataset,row,root_province,index,source_rev,reference,ref_rev,station
             "district_name":location["district_name"],"lat":lat,"lon":lon,"type":kind,"category":category}
     if dataset in ("fuel","charge"):
         record["brand"]=clean(row.get("m"))
-    lineage={k:[dep(source,source_rev,k)] for k in record}
-    for k in ("province_code","district_id","district_name"):
-        lineage[k].append(dep("tga_district",ref_rev,k))
-    if dataset in ("fuel","charge"):
-        for k in ("id","source_id"):
-            lineage[k].append(dep("atlas_derived",bindings_rev,"id"))
-    # Policy fields are normalized vocabulary; raw JSON paths remain separate.
-    # All emitted fields have declared dependencies; selection logic remains adapter metadata.
+    # Flat optional fields allow separate permission decisions, without granting a whole attributes object.
     raw_fields = ({"source_id":"id","name":"name","province_code":"city","district_name":"district","lat":"lat","lon":"lon","category":"tur"} if dataset.startswith("gezi_") else
                   {"source_id":"id","name":"n","province_code":"$root.il","district_name":"c","lat":"e","lon":"b","category":"t"} if dataset=="lezzet" else
                   {"source_id":"$binding.station_id","name":"n","province_code":"il","district_name":"ic","lat":"e","lon":"b","category":"tur","brand":"m"})
+    if dataset.startswith("gezi_"):
+        museum=optional_text(row.get("muzekart"))
+        record["muzekart"]=True if museum=="evet" else None
+        record["donem"]=optional_text(row.get("donem"))
+        record["donem_kaynagi"]=optional_text(row.get("donem_kaynagi"))
+        raw_fields.update(muzekart="muzekart",donem="donem",donem_kaynagi="donem_kaynagi")
+    elif dataset=="charge":
+        record["charge_kw"]=power(row.get("kw"))
+        record["charge_type"]=charging_type(row.get("tip"))
+        raw_fields.update(charge_kw="kw",charge_type="tip")
+    elif dataset=="lezzet":
+        record["updated_at"]=declared_update(root_update)
+        raw_fields["updated_at"]="$root.guncelleme"
+    # No inferred git commit: the caller supplied a file digest, not verified git metadata.
+    adapter=dep("atlas_derived",ADAPTER_REV,"rule.adapter")
+    def raw(key):
+        return dep(source,source_rev,"raw."+key.replace("$root.","root."))
+    lineage={k:[raw(v)] for k,v in raw_fields.items() if not v.startswith("$binding.")}
+    if dataset in ("fuel","charge"):
+        lineage["source_id"]=[dep("demo_binding",bindings_rev,"raw."+k)
+                              for k in ("station_id","dataset","revision","row_index")]
+        lineage["source_id"].append(raw("snapshot"))
+    lineage["id"]=lineage["source_id"].copy()+[adapter]
+    lineage["source"]=[raw("snapshot"),adapter]
+    lineage["type"]=[raw("tur") if dataset in ("fuel","charge") else raw("snapshot"),adapter]
+    # Fixture reference, explicitly not the TGA raw document.
+    p_input=lineage["province_code"].copy()
+    lineage["province_code"]+= [dep("demo_reference",ref_rev,"raw.province_name"),
+                               dep("demo_reference",ref_rev,"raw.province_code"),adapter]
+    district_input=lineage["district_name"].copy()
+    for k in ("district_id","district_name"):
+        lineage[k]=p_input+district_input
+        if location["district_id"] is not None:
+            lineage[k]+=[dep("demo_reference",ref_rev,"raw."+field)
+                         for field in ("province_code","district_name","district_id")]
+        lineage[k].append(adapter)
+    # Include the actual record selection fields in every lineage; not invented normalized source columns.
+    selection=[raw(k) for k in ("gizli","onem")] if dataset.startswith("gezi_") else ([raw("root.schema_version"),raw("root.I")] if dataset=="lezzet" else [raw("tur")])
+    for k in record:
+        for dependency in selection:
+            if dependency not in lineage[k]:
+                lineage[k].append(dependency)
+    if set(record)!=set(lineage):
+        raise ValueError("lineage_coverage")
     return record,lineage,location["status"],raw_fields
 
 def load_bindings(path,rev):
@@ -178,13 +246,15 @@ def load_bindings(path,rev):
 def review_snapshot(dataset,path,expected_revision,reference,ref_rev,bindings,bindings_rev,policy,*,as_of,spatial=None):
     """Return in-memory review candidates, never publishable records."""
     validate_policy(policy)
-    root,rows=rows_for(dataset,read_snapshot(path,expected_revision))
+    doc=read_snapshot(path,expected_revision)
+    root,rows=rows_for(dataset,doc)
+    root_update=doc.get("guncelleme") if dataset=="lezzet" else None
     candidates,rejected=[],[]
     identity_keys=[]
     for i,row in enumerate(rows):
         identity_keys.append(candidate_identity(dataset,row,i,expected_revision,bindings))
         try:
-            record,lineage,location_status,raw_fields=convert(dataset,row,root,i,expected_revision,reference,ref_rev,bindings,bindings_rev)
+            record,lineage,location_status,raw_fields=convert(dataset,row,root,i,expected_revision,reference,ref_rev,bindings,bindings_rev,root_update=root_update)
         except ValueError as exc:
             # Controlled errors contain no row values.
             rejected.append({"row_index":i,"reason":str(exc)})
