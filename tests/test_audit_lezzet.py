@@ -71,3 +71,21 @@ class LezzetAuditTests(unittest.TestCase):
         r = audit(self.root)
         self.assertEqual(len(r["errors"]), 2)
         self.assertTrue(failed(r, 1))
+
+    def test_case_insensitive_hex_duplicates(self):
+        self.write("Gaziantep", [row("0x1a:0x2b")])
+        self.write("Kilis", [row("0X1A:0X2B")])
+        r = audit(self.root)
+        self.assertEqual(r["duplicate_ids"], 1)
+        self.assertTrue(failed(r, 2))
+
+    def test_invalid_names(self):
+        self.write("Sakarya", [row(f"0x{i:x}:0x2", n=v)
+                               for i,v in enumerate(["", "   ", None, 123])])
+        r = audit(self.root)
+        self.assertEqual(len(r["errors"]), 4)
+        self.assertTrue(failed(r, 1))
+
+    def test_hex_length_limit(self):
+        self.write("Sakarya", [row("0x" + "a"*17 + ":0x2")])
+        self.assertTrue(failed(audit(self.root), 1))
