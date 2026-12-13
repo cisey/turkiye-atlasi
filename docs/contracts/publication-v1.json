@@ -850,6 +850,26 @@
           "status": "pending",
           "reason": "Resmi kod ve yeniden kullanım izni doğrulanmadı.",
           "approval": null
+        },
+        "raw.il_kodu": {
+          "status": "pending",
+          "reason": "Sabit TGA referansı; kodun resmî kapsamı ve kullanım izni doğrulanmadı.",
+          "approval": null
+        },
+        "raw.il_adi": {
+          "status": "pending",
+          "reason": "Sabit TGA referansı; kodun resmî kapsamı ve kullanım izni doğrulanmadı.",
+          "approval": null
+        },
+        "raw.ilceler.ilce_kodu": {
+          "status": "pending",
+          "reason": "Sabit TGA referansı; kodun resmî kapsamı ve kullanım izni doğrulanmadı.",
+          "approval": null
+        },
+        "raw.ilceler.ilce_adi": {
+          "status": "pending",
+          "reason": "Sabit TGA referansı; kodun resmî kapsamı ve kullanım izni doğrulanmadı.",
+          "approval": null
         }
       }
     },
