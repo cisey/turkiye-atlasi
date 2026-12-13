@@ -14,10 +14,11 @@ async function pick(page,selector,name){
    await page.goto(base+'kesfet.html?il=54&tur=sarj');
    await page.waitForFunction(()=>document.querySelectorAll('.favorite-toggle').length===2);
    for(const b of await page.locator('.favorite-toggle').all())await b.click();
+   await page.waitForFunction(()=>document.querySelectorAll('.favorite-toggle[aria-pressed=true]').length===2);
    await page.goto(base+'yolculuk.html');const before=requests.length;
    assert.equal(await page.locator('#trip-controls').isVisible(),false);
    await page.locator('#trip-load').click();await page.locator('#trip-controls').waitFor();
-   assert.equal(requests.length-before,6,'one index and five packages');
+   assert.equal(requests.length-before,5,'pinned index and five packages');
    await pick(page,'#trip-start','Sentetik Müze');await pick(page,'#trip-end','Sentetik Kale');
    assert.match(await page.locator('#trip-distance').textContent(),/kuş uçuşu/);
    assert.equal(await page.locator('#trip-stops li').count(),2);
