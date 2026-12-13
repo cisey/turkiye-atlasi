@@ -5,7 +5,7 @@ from scripts.veri_dogrula import partition
 def g():
     return dict(_synthetic=True, id="demo-1", name="Sentetik Gezi",
                 city="Sakarya", district="Adapazarı", lat=40.7, lon=30.4,
-                gizli=False, google_puan=4.9)
+                gizli="", onem="", google_puan=4.9)
 def l():
     return dict(_synthetic=True, id="demo-1", n="Sentetik Lezzet",
                 c="İzmit", e=40.8, b=29.9, p="4,8", y=200)
@@ -30,7 +30,7 @@ class AdapterTests(unittest.TestCase):
         for r in (a.gezi(g()), a.lezzet(doc(), l())):
             self.assertTrue(set(r).isdisjoint({"google_puan","p","y","rating","review_count","maps_url","place_id"}))
     def test_hidden(self):
-        for v in (True, None, 0):
+        for v in ("evet", True, False, None, 0, "hayir"):
             with self.assertRaisesRegex(ValueError, "hidden"):
                 a.gezi(dict(g(), gizli=v))
     def test_unknown_mapping(self):
@@ -62,3 +62,15 @@ class AdapterTests(unittest.TestCase):
         good, bad = partition([a.gezi(g()), a.gezi(g()), a.lezzet(doc(), l())])
         self.assertEqual(len(good), 1)
         self.assertEqual(len(bad), 2)
+    def test_gezi_visibility_contract(self):
+        self.assertEqual(a.gezi(g())["type"], "gezi")
+        for value in ("dusuk", None, False, "unknown"):
+            with self.assertRaisesRegex(ValueError, "priority"):
+                a.gezi(dict(g(), onem=value))
+        for key in ("gizli", "onem"):
+            row = g()
+            del row[key]
+            with self.assertRaises(ValueError):
+                a.gezi(row)
+        with self.assertRaisesRegex(ValueError, "hidden"):
+            a.gezi(dict(g(), gizli="evet", onem="dusuk"))
