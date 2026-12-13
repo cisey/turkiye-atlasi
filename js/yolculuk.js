@@ -5,7 +5,7 @@ const $=id=>document.getElementById(id);
 if(!$('journey-panel'))return;
 const names={gezi:'Gezi',lezzet:'Lezzet',akaryakit:'Akaryakıt',sarj:'Şarj'};
 const provinces={'41':'Kocaeli','54':'Sakarya'};
-let rows=[],byId=new Map(),stops=[],loading=false,release=null,stale=false;
+let rows=[],byId=new Map(),stops=[],loading=false,release=null,stale=false,attempted=false;
 const MAX_STOPS=10;
 const start=$('trip-start'),end=$('trip-end'),stop=$('trip-stop'),status=$('trip-status');
 const rad=v=>v*Math.PI/180,R=6371.0088;
@@ -95,10 +95,11 @@ async function load(){
  if((start.value||end.value||stops.length)&&!confirm('Mevcut örnek plan yenilemede sıfırlanacak. Devam edilsin mi?'))return;
  loading=true;$('trip-load').disabled=true;$('trip-controls').hidden=true;status.textContent='Örnek paketler doğrulanıyor…';
  try{
-  const data=await AtlasPreviewData.all();rows=data.rows;release=data.release;stale=false;byId=new Map(rows.map(r=>[r.id,r]));stops=[];
+  const refresh=attempted;attempted=true;
+  const data=await AtlasPreviewData.all(refresh);rows=data.rows;release=data.release;stale=false;byId=new Map(rows.map(r=>[r.id,r]));stops=[];
   fill(start,rows,'Başlangıç seç');fill(end,rows,'Varış seç');start.value='';end.value='';
   $('trip-controls').hidden=false;status.textContent=rows.length+' doğrulanmış sentetik kayıt. Gerçek yolculuk için kullanma.';$('trip-load').textContent='Örnek veriyi yenile';render();
- }catch(e){status.textContent='Veri doğrulanamadı; önceki plan varsa bellekte korunuyor. ('+e.message+')'}
+ }catch(e){stale=true;status.textContent='Veri doğrulanamadı; önceki plan varsa bellekte korunuyor. ('+e.message+')'}
  finally{loading=false;$('trip-load').disabled=false}
 }
 for(const s of [start,end])s.addEventListener('change',()=>{stops=stops.filter(id=>id!==start.value&&id!==end.value);render()});
