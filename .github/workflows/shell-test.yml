@@ -10,6 +10,7 @@ on:
       - 'vendor/**'
       - 'tests/browser.cjs'
       - 'tests/discovery-browser.cjs'
+      - 'tests/favorites-browser.cjs'
       - 'scripts/preview_package.py'
       - 'scripts/standalone_preview.py'
       - 'scripts/source_ingestion.py'
@@ -39,7 +40,7 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -m unittest discover -s tests -p 'test_shell.py'
-      - run: node --check js/tema.js && node --check js/kesfet.js
+      - run: node --check js/tema.js && node --check js/kesfet.js && node --check js/favoriler.js
   browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -59,6 +60,7 @@ jobs:
           for i in {1..20}; do curl -fsS http://127.0.0.1:8000/turkiye-atlasi/index.html >/dev/null && break; sleep 1; done
           node tests/browser.cjs
           node tests/discovery-browser.cjs
+          node tests/favorites-browser.cjs
   preview:
     needs: [test, browser]
     runs-on: ubuntu-24.04
