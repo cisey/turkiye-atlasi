@@ -16,7 +16,7 @@ on:
       - 'js/ornek-yol-agi.js'
       - 'tests/route-contract.cjs'
       - 'tests/test_*.py'
-      - 'tests/fixtures/preview-v2.json'
+      - 'tests/fixtures/**'
       - 'docs/contracts/**'
       - 'data/**'
       - '.github/workflows/data-test.yml'
@@ -41,7 +41,7 @@ jobs:
       - name: Build synthetic static preview packages
         if: github.ref == 'refs/heads/asama-1-mobil'
         run: python3 -m scripts.preview_package "$RUNNER_TEMP/preview-data"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: github.ref == 'refs/heads/asama-1-mobil'
         with:
           name: synthetic-preview-data
