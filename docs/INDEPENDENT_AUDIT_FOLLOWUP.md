@@ -1,0 +1,17 @@
+# Bağımsız denetim sonrası iş listesi — 13 Aralık 2026
+
+Denetim tabanı 9156dad8e4072c4ce1432123c9c3493fc9d801e9. Gemini rapor üzerinden ön denetim yaptı; Claude kendi raporunda depoyu ve gerçek kaynakları çalıştırdığını bildiriyor. Claude'un ek ölçümleri bağımsız rapor bulgusu olarak işaretlenir, yeni yerel kaynak ölçümü gibi sunulmaz.
+
+## Kanıtlar ve öncelikler
+- Actions 49122637186: test 151107874219 logunda 31 test, browser 151107874398 logunda 10 PASS (2 motor x 5 genişlik x 4 sayfa), preview başarı. Test edilen b69a0e6c05441af5f8425ba65382b082a5b34e5e; rapor tabanı 9156dad belge değişiklikleri içeriyor. 49122336450 iptal edilmiş.
+- B-01/B-02 (Gemini F-07): eski audit_lezzet.py kodunda isfinite aralık kontrolünden önce ve satır tipi koruması yok. Düzeltme c4439dbea447ae467c05c8bc0dbbf7c6c4986f2f; 7 kalıcı test 1be805e4dba794c9dc5f0a295b9fb0bc5de43be4. Yeni CI ve gerçek 81 il koşusu bekleniyor. B-03 kısmen ele alındı: alan tip/boşluk profili, dosya-il, kimlik biçimi, kayıt sayıları; makine sözleşmesi ve anormal düşüş kapısı henüz yok.
+- Claude A-02/A-03: 2381 ilçesiz Gezi ana kaydı, 987 birleşik il/ilçe etiketi çifti, Merkez 51 ilde. Bunlar Claude'un ölçümleri; yeni kaynak denetiminde tekrar doğrulanacak. İlçesiz kaydı sessiz silme, izinli sınırdan türetilemezse il düzeyi/karantina ayrımı.
+- Claude A-04/A-05: 7 Gaziantep/Kilis tekrar çifti aynı ad/konum/puan/oy; 6 koordinat sorunu çift null. Hangi ilçenin doğru olduğu henüz belirlenmedi. Yeni betik null çiftleri sayıyor. Çapraz dosya denetimi mevcut; üretim toplu adaptörü için küresel kimlik indeksi henüz yok.
+- Claude A-07: 853 aynı koordinatlı farklı operatör şarj grubu (5 basamak); 10 yakıt marka kodu. Gerçek istasyon kayıt kimliği araştır, yoksa kalıcı iç ID/eşleme/tombstone; koordinat yakınlığı tek başına birleşme nedeni değil.
+- P0: A-01/A-06/A-08, Gemini F-01/F-03/F-04: gerçek adaptör, dış köken/izin manifesti, idari sınırlar ve lisans kapıları açık. Sentetik etiket izin kanıtı değil. Gerçek veri yayını kapalı.
+- P1/P2: kaynak sözleşmeleri, global tekrar, beklenmedik iç hata, CI maliyeti, main/PR kontrolü, bağımlılık kilidi, kontrol/bidi karakterleri, type/source_id uyumu, erişilebilirlik, CSP, güvenli textContent. Üretim arayüzü henüz veri göstermiyor. Dal koruması ve Pages ücret/plan koşulları ayrıca teyit edilmeli; zorunlu kontrol kurulduğu varsayılmasın.
+
+## Önerilen iş sırası (Aşama 2 alt işleri)
+2A teknik altyapı: 1) denetim sağlamlığı + test, 2) makine okunur kaynak sözleşmeleri ve tüm 81 il profili, 3) il/ilçe resmi kodları, alias ve boş ilçe politikası, 4) izinli sınır ve nokta-poligon, 5) dış kaynak manifesti ve alan izin matrisi, 6) ayrı gerçek şema adaptörleri + altın dosya, 7) istasyon kimlik sicili, 8) global tekrar ve atomik çıktı, 9) CI ve güvenlik. 2B yalnız doğrulanmış izinli küçük gerçek pilot, kabul/ret/karantina toplamı, kullanıcı kararı. Aşama 3 öncesi her iki alt işin kabulü gerekir. Bu bölüm iş sırası önerisi, üretim/yayın yetkisi değil; ROADMAP ana aşamaları korunuyor.
+
+Google kökenli kayıtların toplu yeniden yayınlanmasına izin verildiği varsayılmayacak; sadece puanı kaldırmak yeterli değil. Kullanıcı için doğru mekân bağlantısı ve puan hedefi korunacak; bağımsız açık veri + Google Maps arama bağlantısı, şartlara uygun anlık Places çözümü veya yazılı izin seçenekleri resmî koşullar/maliyet/kalite ile karşılaştırılacak. Ücretli API, sağlayıcı değişikliği, kaynak depo düzenleme veya public yapma yok.
