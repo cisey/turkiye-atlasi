@@ -76,3 +76,39 @@ class GeometryTests(unittest.TestCase):
             BoundaryIndex([])
         with self.assertRaises(ValueError):
             BoundaryIndex([row("a",box(29,40,30,41)),row("a",box(30,40,31,41))])
+
+    def test_malformed_boundary_rows(self):
+        for bad in (None, [], {}, {"id":"a"}):
+            with self.subTest(bad=bad), self.assertRaisesRegex(ValueError,"boundary_row_shape"):
+                BoundaryIndex([bad])
+
+    def test_near_outer_boundary_review_only(self):
+        r=validate_location(self.p,self.d,41,28.999,"p1","d1",review_distance_m=150)
+        self.assertEqual(r["status"],"province_near_boundary_review")
+        self.assertGreater(r["distance_m_approx"],0)
+        self.assertLess(r["distance_m_approx"],150)
+        self.assertIsNone(r["province"]["id"])
+        self.assertFalse(r["publication_approved"])
+        self.assertEqual(self.check(41,28.999)["status"],"province_outside")
+
+    def test_near_district_gap_review_only(self):
+        d=BoundaryIndex([row("d1",box(29,40,30,42),"p1")])
+        r=validate_location(self.p,d,41,30.001,"p1","d1",review_distance_m=150)
+        self.assertEqual(r["status"],"district_near_boundary_review")
+        self.assertFalse(r["publication_approved"])
+        self.assertIsNone(r["district"]["id"])
+
+    def test_wrong_neighbor_not_review(self):
+        r=validate_location(self.p,self.d,41,30.001,"p1","d1",review_distance_m=500)
+        self.assertEqual(r["status"],"district_mismatch")
+
+    def test_far_unknown_and_invalid_parent_not_review(self):
+        for lon,p in ((28.9,"p1"),(28.999,"unknown")):
+            self.assertEqual(validate_location(self.p,self.d,41,lon,p,"d1",review_distance_m=500)["status"],"province_outside")
+        d=BoundaryIndex([row("d1",box(29,40,30,42),"p2")])
+        self.assertEqual(validate_location(self.p,d,41,30.001,"p1","d1",review_distance_m=500)["status"],"district_outside")
+
+    def test_review_distance_limits(self):
+        for bad in (-1,501,True,float("nan"),"100"):
+            with self.assertRaisesRegex(ValueError,"review_distance_m"):
+                validate_location(self.p,self.d,41,29.5,"p1","d1",review_distance_m=bad)
