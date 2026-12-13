@@ -28,3 +28,29 @@ class DataTests(unittest.TestCase):
         self.assertTrue(all("duplicate_id" in x["errors"] for x in bad))
     def test_identity(self):
         self.assertIn("identity", validate(dict(sample(), id="wrong")))
+    def test_malformed_records(self):
+        for v in (None, [], 3, "bad"):
+            self.assertEqual(validate(v), ["record_type"])
+        good, bad = partition([None, sample(), []])
+        self.assertEqual(len(good), 1)
+        self.assertEqual([x["index"] for x in bad], [0, 2])
+    def test_malformed_fields(self):
+        for v in ([], {}, None, True):
+            self.assertIn("type", validate(dict(sample(), type=v)))
+        self.assertIn("lat", validate(dict(sample(), lat=10**1000)))
+        self.assertIn("identity", validate(dict(sample(), source_id="1 ", id="synthetic:1 ")))
+    def test_unapproved_fields(self):
+        for key in ("google_puan", "attributes", "source_commit", "source_url"):
+            self.assertTrue(validate(dict(sample(), **{key: "blocked"})))
+    def test_invalid_batch(self):
+        for v in (None, {}, "abc", iter([sample()])):
+            with self.assertRaises(ValueError):
+                partition(v)
+    def test_copy_and_duplicate_invalid(self):
+        r = sample()
+        good, bad = partition([r])
+        good[0]["name"] = "changed"
+        self.assertEqual(r["name"], "Sentetik örnek")
+        good, bad = partition([r, dict(r, lat=None)])
+        self.assertEqual(good, [])
+        self.assertEqual(len(bad), 2)
