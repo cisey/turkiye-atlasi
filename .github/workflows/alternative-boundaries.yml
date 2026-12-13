@@ -4,6 +4,8 @@ on:
     branches: [asama-1-mobil]
     paths:
       - 'scripts/audit_topografya.py'
+      - 'scripts/topografya_review.py'
+      - 'geo_tests/test_topografya_review.py'
       - 'scripts/audit_overture_divisions.py'
       - 'geo_tests/test_audit_topografya.py'
       - '.github/workflows/alternative-boundaries.yml'
@@ -37,6 +39,7 @@ jobs:
           fetch "$tmp/41" "$base/ilce/41.topo.json"
           fetch "$tmp/54" "$base/ilce/54.topo.json"
           "$RUNNER_TEMP/geo/bin/python" -m scripts.audit_topografya "$tmp/tga" "$tmp/il" "$tmp/41" "$tmp/54"
+          "$RUNNER_TEMP/geo/bin/python" -m scripts.topografya_review "$tmp/tga" "$tmp/il" "$tmp/41" "$tmp/54" docs/contracts/publication-v1.json
   overture:
     runs-on: ubuntu-24.04
     timeout-minutes: 6
