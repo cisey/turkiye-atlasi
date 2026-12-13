@@ -98,7 +98,7 @@ async function load(){
   const data=await AtlasPreviewData.all();rows=data.rows;release=data.release;stale=false;byId=new Map(rows.map(r=>[r.id,r]));stops=[];
   fill(start,rows,'Başlangıç seç');fill(end,rows,'Varış seç');start.value='';end.value='';
   $('trip-controls').hidden=false;status.textContent=rows.length+' doğrulanmış sentetik kayıt. Gerçek yolculuk için kullanma.';$('trip-load').textContent='Örnek veriyi yenile';render();
- }catch(e){rows=[];byId.clear();stops=[];status.textContent='Veri doğrulanamadı; yolculuk oluşturulmadı. ('+e.message+')'}
+ }catch(e){status.textContent='Veri doğrulanamadı; önceki plan varsa bellekte korunuyor. ('+e.message+')'}
  finally{loading=false;$('trip-load').disabled=false}
 }
 for(const s of [start,end])s.addEventListener('change',()=>{stops=stops.filter(id=>id!==start.value&&id!==end.value);render()});
