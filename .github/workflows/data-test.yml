@@ -35,3 +35,13 @@ jobs:
           path: ${{ runner.temp }}/preview-data/
           if-no-files-found: error
           retention-days: 7
+      - name: Build standalone discovery demo
+        if: github.ref == 'refs/heads/asama-1-mobil'
+        run: python3 -m scripts.standalone_preview "$RUNNER_TEMP/kesfet-demo.html"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: github.ref == 'refs/heads/asama-1-mobil'
+        with:
+          name: synthetic-discovery-demo
+          path: ${{ runner.temp }}/kesfet-demo.html
+          if-no-files-found: error
+          retention-days: 7
