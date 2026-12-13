@@ -14,3 +14,5 @@ Engeller: Google kaynaklı alanların yeniden kullanım kısıtları, istasyonla
 Sıradaki tek iş: sabit commit üzerinden JSON byte/kayıt ölçümü, il sayımı ve istasyon kimlik/tekrar denetimi. Kullanıcıdan şimdilik işlem gerekmiyor.
 
 Üçüncü alt adım commit: 0b6eda468facaceb9baca420f1bc6b1cae4873d6. Beş sabit ref/blob eşleşmesi ve UTF-8 boyutu doğrulandı; 37.994 kayıt, yakıtta 1 tam tekrar, gezi çapraz id çakışması 0. Kalıcı istasyon kimliği yaklaşımı belgelendi. 81 il bağımsız sayımı ve köken izinleri açık. Sonraki tek iş (önceki sıradaki işin yerine): özet üreten kaynak denetim betiği ile il sayımı ve köken kapılarını tamamla. Kaynaklara yazılmadı.
+
+Dördüncü alt adım: 76415df14affdb050863154701c350079b6aacd3. scripts/audit_lezzet.py eklendi; yerel sentetik testler (geçerli veri, tekrar ve hatalı koordinat, bozuk JSON) 3/3 geçti. GitHub dosyası içerik eşitliği doğrulandı. Gerçek 81 il üzerinde çalıştırılmadı; il adlarının resmi listeyle eşleşmesi ayrıca gerekli. Kaynaklara yazılmadı. Sıradaki tek iş: sabit kaynak commit'i salt okunur checkout eden manuel Actions denetimi oluştur ve gerçek raporu al. Lisans kapısı açık; yayın yok.
