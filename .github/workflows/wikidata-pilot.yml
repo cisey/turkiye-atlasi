@@ -1,0 +1,48 @@
+name: Wikidata küçük Gezi pilotu
+on:
+  push:
+    branches: [asama-1-mobil]
+    paths:
+      - '.github/workflows/wikidata-pilot.yml'
+      - 'scripts/wikidata_pilot.py'
+      - 'geo_tests/test_wikidata_pilot.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: wikidata-pilot-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Isolated test environment
+        run: |
+          python3 -m venv "$RUNNER_TEMP/geo"
+          "$RUNNER_TEMP/geo/bin/python" -m pip install --only-binary=:all: numpy==2.2.6 shapely==2.1.2 pyproj==3.7.2
+          "$RUNNER_TEMP/geo/bin/python" -m unittest discover -s geo_tests -p 'test_wikidata_pilot.py'
+      - name: Local read-only review, no raw artifacts
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          base='https://raw.githubusercontent.com/topografya/veri/v2026.10.0/sinirlar'
+          fetch() { curl -fsS --proto '=https' --connect-timeout 15 --max-time 60 --max-filesize 10485760 -o "$1" "$2"; }
+          fetch "$tmp/tga" 'https://cdn.tga.net.tr/tga-prod/document_pool/2026/5/18/il_ilce_kodlari.json'
+          fetch "$tmp/il" "$base/il.topo.json"
+          fetch "$tmp/41" "$base/ilce/41.topo.json"
+          fetch "$tmp/54" "$base/ilce/54.topo.json"
+          ids="$("$RUNNER_TEMP/geo/bin/python" -c 'from scripts.wikidata_pilot import EXPECTED; print("|".join(EXPECTED))')"
+          curl -fsS --proto '=https' --connect-timeout 15 --max-time 60 --max-filesize 8388608 \
+            -A 'TurkiyeAtlasiPilot/0.1 (https://github.com/cisey/turkiye-atlasi)' \
+            --get 'https://www.wikidata.org/w/api.php' \
+            --data-urlencode 'action=wbgetentities' \
+            --data-urlencode "ids=$ids" \
+            --data-urlencode 'props=info|labels|claims' \
+            --data-urlencode 'languages=tr' \
+            --data-urlencode 'format=json' -o "$tmp/entities"
+          "$RUNNER_TEMP/geo/bin/python" -m scripts.wikidata_pilot "$tmp/tga" "$tmp/il" "$tmp/41" "$tmp/54" "$tmp/entities"
