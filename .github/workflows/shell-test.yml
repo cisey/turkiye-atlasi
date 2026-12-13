@@ -12,6 +12,7 @@ on:
       - 'tests/discovery-browser.cjs'
       - 'tests/favorites-browser.cjs'
       - 'tests/journey-browser.cjs'
+      - 'tests/route-contract.cjs'
       - 'scripts/preview_package.py'
       - 'scripts/standalone_preview.py'
       - 'scripts/source_ingestion.py'
@@ -41,7 +42,8 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -m unittest discover -s tests -p 'test_shell.py'
-      - run: node --check js/tema.js && node --check js/kesfet.js && node --check js/favoriler.js && node --check js/yolculuk.js
+      - run: node --check js/tema.js && node --check js/kesfet.js && node --check js/favoriler.js && node --check js/yolculuk.js && node --check js/rota-sozlesmesi.js && node --check js/ornek-yol-agi.js
+      - run: node tests/route-contract.cjs
   browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
