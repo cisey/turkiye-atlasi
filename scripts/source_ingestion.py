@@ -73,6 +73,27 @@ def rows_for(dataset,doc):
         raise ValueError("root_rows")
     return None,doc
 
+def candidate_identity(dataset,row,index,source_rev,station_bindings):
+    """Extract identity before other validation, including from rejected rows."""
+    if not isinstance(row,dict):
+        return None
+    try:
+        if dataset.startswith("gezi_"):
+            sid=identifier(row.get("id"))
+        elif dataset=="lezzet":
+            sid=identifier(row.get("id"))
+            if not re.fullmatch(r"0[xX][0-9a-fA-F]{1,16}:0[xX][0-9a-fA-F]{1,16}",sid):
+                return None
+            sid=":".join(hex(int(v,16)) for v in sid.split(":"))
+        else:
+            binding=station_bindings.get((dataset,source_rev,index))
+            if binding is None:
+                return None
+            sid=binding["station_id"]
+        return SOURCES[dataset]+":"+sid
+    except ValueError:
+        return None
+
 def convert(dataset,row,root_province,index,source_rev,reference,ref_rev,station_bindings,bindings_rev):
     if not isinstance(row,dict):
         raise ValueError("row_shape")
@@ -158,7 +179,9 @@ def review_snapshot(dataset,path,expected_revision,reference,ref_rev,bindings,bi
     validate_policy(policy)
     root,rows=rows_for(dataset,read_snapshot(path,expected_revision))
     candidates,rejected=[],[]
+    identity_keys=[]
     for i,row in enumerate(rows):
+        identity_keys.append(candidate_identity(dataset,row,i,expected_revision,bindings))
         try:
             record,lineage,location_status,raw_fields=convert(dataset,row,root,i,expected_revision,reference,ref_rev,bindings,bindings_rev)
         except ValueError as exc:
@@ -169,8 +192,8 @@ def review_snapshot(dataset,path,expected_revision,reference,ref_rev,bindings,bi
         candidates.append({"record":record,"lineage":lineage,
             "row_origin":{"dataset":dataset,"revision":expected_revision,"row_index":i},
             "raw_field_map":raw_fields,"district_status":location_status,"permission":result,"publication_approved":False})
-    return {"dataset":dataset,"total":len(rows),"review_candidates":candidates,
-            "rejected":rejected,"publication_approved":False}
+    return {"dataset":dataset,"revision":expected_revision,"total":len(rows),"review_candidates":candidates,
+            "rejected":rejected,"identity_keys":identity_keys,"publication_approved":False}
 
 def summarize(result):
     return {"dataset":result["dataset"],"total":result["total"],
