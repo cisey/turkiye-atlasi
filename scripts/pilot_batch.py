@@ -11,9 +11,18 @@ def candidate(item):
     kind, row = item.get("kind"), item.get("row")
     if kind not in KINDS or not isinstance(row, dict):
         return None
+    # Exclude obviously foreign fixture entries; this is not provenance authentication.
+    # Invalid coordinates in otherwise eligible fixtures still count as collisions.
+    name = row.get("name" if kind == "gezi" else "n")
+    if row.get("_synthetic") is not True or not isinstance(name, str) or not name.startswith("Sentetik "):
+        return None
+    if kind == "lezzet":
+        document = item.get("document")
+        if not isinstance(document, dict) or document.get("_synthetic") is not True or type(document.get("schema_version")) is not int or document["schema_version"] != 2:
+            return None
     sid = row.get("id") if kind in ("gezi", "lezzet") else item.get("fixture_id")
     if isinstance(sid, str) and re.fullmatch(r"demo-[A-Za-z0-9._-]{1,80}", sid):
-        return kind + "-" + sid
+        return (kind + "-" + sid).casefold()
     return None
 
 def convert(item):
