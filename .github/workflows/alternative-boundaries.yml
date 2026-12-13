@@ -3,6 +3,15 @@ on:
   push:
     branches: [asama-1-mobil]
     paths:
+      - 'scripts/source_ingestion.py'
+      - 'scripts/spatial_review.py'
+      - 'scripts/geo_validation.py'
+      - 'scripts/district_index.py'
+      - 'scripts/audit_district_reference.py'
+      - 'scripts/audit_boundary_overlap.py'
+      - 'scripts/publication_policy.py'
+      - 'scripts/review_batch.py'
+      - 'docs/contracts/publication-v1.json'
       - 'scripts/audit_topografya.py'
       - 'scripts/topografya_review.py'
       - 'geo_tests/test_topografya_review.py'
@@ -41,6 +50,7 @@ jobs:
           "$RUNNER_TEMP/geo/bin/python" -m scripts.audit_topografya "$tmp/tga" "$tmp/il" "$tmp/41" "$tmp/54"
           "$RUNNER_TEMP/geo/bin/python" -m scripts.topografya_review "$tmp/tga" "$tmp/il" "$tmp/41" "$tmp/54" docs/contracts/publication-v1.json
   overture:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 6
     steps:
