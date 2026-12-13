@@ -17,7 +17,7 @@ BLOBS={"41":"5846297376d5d313b8ce6885d371e0b9ced4f040",
 def blob(raw):
     return hashlib.sha1(f"blob {len(raw)}\0".encode()+raw).hexdigest()
 
-def decode(raw, key):
+def decode(raw, key, codes=None):
     doc=json.loads(raw.decode("utf-8"),object_pairs_hook=unique_object)
     if doc.get("type")!="Topology":
         raise ValueError("topology_type")
@@ -55,13 +55,19 @@ def decode(raw, key):
         raise ValueError("collection")
     rows=[]
     for g in collection["geometries"]:
+        if codes is not None and g["properties"]["il_kodu"] not in codes:
+            continue
         if g["type"]=="Polygon":
             coords=[ring(r) for r in g["arcs"]]
         elif g["type"]=="MultiPolygon":
             coords=[[ring(r) for r in p] for p in g["arcs"]]
         else:
             raise ValueError("polygon_type")
-        rows.append((g["properties"],polygon({"type":g["type"],"coordinates":coords})))
+        try:
+            geom=polygon({"type":g["type"],"coordinates":coords})
+        except ValueError as exc:
+            raise ValueError(f"invalid_shape:{key}:{g['properties'].get('osm_id')}:{exc}") from exc
+        rows.append((g["properties"],geom))
     return rows
 
 def audit(province, districts, reference, code):
@@ -112,7 +118,7 @@ def main():
     for k,v in raw.items():
         if blob(v)!=BLOBS[k]:
             raise ValueError("boundary_revision_changed:"+k)
-    provinces=[r for r in decode(raw["il"],"il") if r[0]["il_kodu"] in CODES]
+    provinces=decode(raw["il"],"il",CODES)
     if sorted(p["il_kodu"] for p,g in provinces)!=list(CODES):
         raise ValueError("province_scope")
     out={p["il_kodu"]:audit((p,g),decode(raw[p["il_kodu"]],"ilce"),ref,p["il_kodu"]) for p,g in provinces}
