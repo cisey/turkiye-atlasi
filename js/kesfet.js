@@ -254,15 +254,15 @@ window.addEventListener('atlas-favorite-open',e=>{
 });
 function openFavorite(id){
  const item=AtlasFavorites.read().items.find(x=>x.id===id);
- if(!item){pendingFavorite=null;$('favorite-feedback').textContent='Kayıtlı favori bulunamadı.';return}
- if(!index.provinces.some(p=>p.code===item.province_code)){pendingFavorite=null; $('favorite-feedback').textContent='Favorinin ili bu sürümde yok. Kayıt korunuyor.';return}
+ if(!item){pendingFavorite=null;message('Kayıtlı favori bulunamadı.');return}
+ if(!index.provinces.some(p=>p.code===item.province_code)){pendingFavorite=null;message('Favorinin ili bu sürümde yok. Kayıt korunuyor.');return}
  province.value=item.province_code;kind.value=item.type;query.value='';pendingFavorite=id;select();
 }
 function render(){
  if(!ready)return;
  const needle=query.value.toLocaleLowerCase('tr').trim();
  const visible=records.filter(r=>advancedMatch(r)&&(!district.value||(r.district_id??'unknown')===district.value)&&[r.name,r.category,r.brand,r.district_name].filter(Boolean).join(' ').toLocaleLowerCase('tr').includes(needle));
- cards.replaceChildren();summary.textContent=visible.length+' / '+records.length+' kayıt';
+ cards.replaceChildren();summary.textContent=visible.length+' / '+records.length+' kayıt'+(index.quarantine.rows?' · '+index.quarantine.rows+' karantina':'');
  for(const r of visible){
   const article=el('article',undefined,'explore-card');article.dataset.recordId=r.id;article.append(el('small',LABELS[r.type]+' · '+PROVINCES[r.province_code]+' · '+(r.district_name??'İlçe bilinmiyor'),'explore-meta'),el('h2',r.name));
   const info=[r.category,r.brand,r.muzekart===true?'Müzekart (örnek)':null,r.donem,r.charge_kw!=null?r.charge_kw+' kW':null,r.charge_type].filter(Boolean);
