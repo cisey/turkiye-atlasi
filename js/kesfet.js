@@ -155,10 +155,55 @@ mapOnline.addEventListener('click',async()=>{
 $('map-toggle').addEventListener('click',()=>{const body=$('map-body'),hide=!body.hidden;body.hidden=hide;$('map-toggle').textContent=hide?'Haritayı göster':'Haritayı gizle';$('map-toggle').setAttribute('aria-expanded',String(!hide));if(!hide){drawMap(visibleRows);liveMap?.invalidateSize()}});
 $('map-reset').addEventListener('click',()=>{selectedId=activeGroup=null;drawMap(visibleRows)});
 window.addEventListener('resize',()=>{if(!$('map-body').hidden)drawMap(visibleRows)});
+const advanced=$('advanced-filters'),advancedFields=$('advanced-fields');
+function clearAdvanced(){advanced.hidden=true;advancedFields.replaceChildren();$('advanced-note').textContent=''}
+function valuesFor(field){return [...new Set(records.map(r=>r[field]).filter(v=>typeof v==='string'&&v.length))].sort((a,b)=>a.localeCompare(b,'tr'))}
+function addFilter(id,label,choices){
+ const wrap=el('label',label),select=el('select');select.id='filter-'+id;select.append(option('','Tümü'));
+ for(const [value,label] of choices)select.append(option(value,label));
+ select.addEventListener('change',render);wrap.append(select);advancedFields.append(wrap);
+}
+function attributeFilter(field,label,unknown){
+ const choices=valuesFor(field).map(v=>['v:'+v,v]);
+ if(records.some(r=>r[field]==null))choices.push(['missing',unknown]);
+ addFilter(field,label,choices);
+}
+function setupAdvanced(){
+ clearAdvanced();if(!records.length)return;
+ const type=kind.value;
+ if(type==='gezi'){
+  attributeFilter('category','Mekân türü','Türü bilinmiyor');
+  addFilter('muzekart','Müzekart',[['yes','Geçerli olarak işaretli'],['unknown','Bilgi yok'],['no','Geçersiz olarak işaretli']]);
+  attributeFilter('donem','Tarihî dönem','Dönemi bilinmiyor');
+  $('advanced-note').textContent='Müzekart bilgisi yoksa geçersiz sayılmaz.';
+ }else if(type==='lezzet'){
+  attributeFilter('category','Mekân / yemek kategorisi','Kategorisi bilinmiyor');
+  $('advanced-note').textContent='Yalnız kaynakta bulunan kategori adları kullanılır.';
+ }else{
+  attributeFilter('brand',type==='sarj'?'Şarj ağı':'Akaryakıt markası','Markası bilinmiyor');
+  if(type==='sarj'){
+   addFilter('charge_type','Şarj türü',[['AC','AC (AC/DC dahil)'],['DC','DC (AC/DC dahil)'],['AC/DC','AC ve DC'],['unknown','Türü bilinmiyor']]);
+   addFilter('charge_kw','Şarj gücü',[['22','En az 22 kW'],['50','En az 50 kW'],['100','En az 100 kW'],['150','En az 150 kW'],['unknown','Gücü bilinmiyor']]);
+   $('advanced-note').textContent='AC/DC iki türü de içerir. Bilinmeyen güç, minimum kW filtresini geçmez.';
+  }
+ }
+ advanced.hidden=false;
+}
+function advancedMatch(r){
+ const value=id=>$('filter-'+id)?.value||'';
+ for(const field of ['category','brand','donem']){
+  const v=value(field);if(v&&(v==='missing'?r[field]!=null:'v:'+r[field]!==v))return false;
+ }
+ const m=value('muzekart');if(m&&(m==='unknown'?r.muzekart!=null:m==='yes'?r.muzekart!==true:r.muzekart!==false))return false;
+ const t=value('charge_type');if(t&&(t==='unknown'?r.charge_type!=null:t==='AC/DC'?r.charge_type!=='AC/DC':r.charge_type!==t&&r.charge_type!=='AC/DC'))return false;
+ const kw=value('charge_kw');if(kw&&(kw==='unknown'?r.charge_kw!=null:!Number.isFinite(r.charge_kw)||r.charge_kw<Number(kw)))return false;
+ return true;
+}
+$('advanced-reset').addEventListener('click',()=>{for(const s of advancedFields.querySelectorAll('select'))s.value='';render()});
 function render(){
  if(!ready)return;
  const needle=query.value.toLocaleLowerCase('tr').trim();
- const visible=records.filter(r=>(!district.value||(r.district_id??'unknown')===district.value)&&[r.name,r.category,r.brand,r.district_name].filter(Boolean).join(' ').toLocaleLowerCase('tr').includes(needle));
+ const visible=records.filter(r=>advancedMatch(r)&&(!district.value||(r.district_id??'unknown')===district.value)&&[r.name,r.category,r.brand,r.district_name].filter(Boolean).join(' ').toLocaleLowerCase('tr').includes(needle));
  cards.replaceChildren();summary.textContent=visible.length+' / '+records.length+' kayıt';
  for(const r of visible){
   const article=el('article',undefined,'explore-card');article.dataset.recordId=r.id;article.append(el('small',LABELS[r.type]+' · '+PROVINCES[r.province_code]+' · '+(r.district_name??'İlçe bilinmiyor'),'explore-meta'),el('h2',r.name));
@@ -167,21 +212,21 @@ function render(){
   article.append(el('small','Sentetik kayıt · Gerçek konum / yol tarifi değildir','explore-meta'));const b=el('button','Haritada göster','map-card-button');b.type='button';b.addEventListener('click',()=>{if($('map-body').hidden)$('map-toggle').click();focusRow(r.id,false);$('map-plot').scrollIntoView({block:'nearest'});[...mapPins.querySelectorAll('button')].find(p=>p.dataset.group===activeGroup)?.focus({preventScroll:true});if(liveMap)liveMap.panTo([r.lat,r.lon])});article.append(b);cards.append(article);
  }
  drawMap(visible);
- message(visible.length?'':records.length?'Aramana uyan kayıt yok.':'Bu il ve kategoride örnek veri yok. Diğer kategorileri seçebilirsin.');
+ message(visible.length?'':records.length?'Filtrelerine uyan kayıt yok.':'Bu il ve kategoride örnek veri yok. Diğer kategorileri seçebilirsin.');
 }
 function updateTabs(){for(const b of tabs.querySelectorAll('button')){const c=index?.provinces.find(p=>p.code===province.value)?.categories.find(c=>c.type===b.dataset.kind);b.setAttribute('aria-pressed',String(kind.value===b.dataset.kind));b.textContent=LABELS[b.dataset.kind]+(c?' · '+c.count:'')}}
 async function select(){
- const ticket=++generation;ready=false;records=[];cards.replaceChildren();drawMap([]);summary.textContent='';districtOptions();updateTabs();message('Veri yükleniyor…');
+ const ticket=++generation;ready=false;records=[];clearAdvanced();cards.replaceChildren();drawMap([]);summary.textContent='';districtOptions();updateTabs();message('Veri yükleniyor…');
  try{
   const p=index.provinces.find(p=>p.code===province.value),c=p?.categories.find(c=>c.type===kind.value);check(c,'selection');
   let rows=[];
   if(c.count){const bytes=await read('releases/'+index.release+'/'+c.path,2*1024*1024);check(await hash(bytes)===c.sha256,'package_digest');rows=validatePackage(parse(bytes),p.code,c.type,c.count)}
   if(ticket!==generation)return;
-  records=rows;ready=true;districtOptions();render();
+  records=rows;ready=true;districtOptions();setupAdvanced();render();
  }catch(e){if(ticket!==generation)return;message('Veri doğrulanamadı. Kayıt gösterilmiyor. ('+e.message+')',true)}
 }
 async function boot(){
- const ticket=++generation;index=null;ready=false;cards.replaceChildren();records=[];drawMap([]);summary.textContent='';districtOptions();province.disabled=kind.disabled=district.disabled=query.disabled=true;for(const b of tabs.querySelectorAll('button'))b.disabled=true;message('Veri dizini yükleniyor…');
+ const ticket=++generation;index=null;ready=false;clearAdvanced();cards.replaceChildren();records=[];drawMap([]);summary.textContent='';districtOptions();province.disabled=kind.disabled=district.disabled=query.disabled=true;for(const b of tabs.querySelectorAll('button'))b.disabled=true;message('Veri dizini yükleniyor…');
  try{
   const x=await validateIndex(parse(await read('index.json',128*1024)));if(ticket!==generation)return;index=x;
   province.replaceChildren(...x.provinces.map(p=>option(p.code,p.name)));kind.replaceChildren(...KINDS.map(k=>option(k,LABELS[k])));
