@@ -84,7 +84,8 @@ class TopografyaReview(SpatialReview):
 
     def boundary_dependencies(self):
         # All three snapshots participate in uniqueness / ambiguity decisions.
-        return [dep(self.source,self.revisions[key],"geometry") for key in ("il","41","54")]
+        return [dict(dep(self.source,self.revisions[key],"geometry"),file=file_id)
+                for key,file_id in (("il","il"),("41","kocaeli"),("54","sakarya"))]
 
     def check(self, record, lineage, reference, ref_rev):
         if reference is not self.reference or ref_rev!=self.reference_revision:
