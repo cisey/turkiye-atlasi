@@ -10,6 +10,8 @@ on:
       - 'js/kesfet.js'
       - 'js/favoriler.js'
       - 'favoriler.html'
+      - 'yolculuk.html'
+      - 'js/yolculuk.js'
       - 'tests/test_*.py'
       - 'tests/fixtures/preview-v2.json'
       - 'docs/contracts/**'
