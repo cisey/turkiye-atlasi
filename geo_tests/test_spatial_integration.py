@@ -62,3 +62,13 @@ class SpatialIntegrationTests(unittest.TestCase):
         self.doc["districts"][1]["id"]="demo-unknown"
         self.spatial=SpatialReview(*self.write("changed_boundary",self.doc))
         self.assertEqual(self.review([FIX["gezi_main"][1]])["rejected"][0]["reason"],"spatial_reference_unverified")
+
+    def test_batch_keeps_spatial_rejection(self):
+        from scripts.review_batch import build_review
+        p,rev=self.write("outside_batch",[dict(FIX["gezi_main"][0],lon=29.3)])
+        r=build_review([{"dataset":"gezi_main","path":p,"revision":rev}],
+                       self.ref,self.ref_rev,{},"sha256:"+"a"*64,self.policy,
+                       as_of="2026-12-13",spatial=self.spatial)
+        self.assertEqual(r["rejected"],1)
+        self.assertEqual(r["snapshots"][0]["rejection_reasons"],{"province_outside":1})
+        self.assertEqual(r["published_records"],0)
