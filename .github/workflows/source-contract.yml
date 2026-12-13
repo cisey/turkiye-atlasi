@@ -1,0 +1,68 @@
+name: Kaynak şema sözleşmeleri
+on:
+  workflow_dispatch:
+  push:
+    branches: [asama-1-mobil]
+    paths:
+      - 'docs/contracts/**'
+      - 'scripts/source_contract.py'
+      - '.github/workflows/source-contract.yml'
+permissions:
+  contents: read
+jobs:
+  contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: cisey/gezi-atlasi
+          ref: d90b364b24e48ebd95fa5eae4718d1604f92a2c4
+          path: source-gezi
+          sparse-checkout: data
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: cisey/lezzet-atlasi
+          ref: a629c9246a48df354c86900022d386e0ae09292c
+          path: source-lezzet
+          sparse-checkout: data/iller
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: cisey/yakit-sarj-atlasi
+          ref: c55d6785cf69e244ede102bfd54510e965788d51
+          path: source-station
+          sparse-checkout: |
+            istasyonlar_yakit.json
+            istasyonlar_sarj.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Verify pinned revisions and inspect all five datasets
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 - <<'PY'
+          import json
+          import subprocess
+          from pathlib import Path
+          specs = json.loads(Path("docs/contracts/source-v1.json").read_text())["datasets"]
+          roots = {"gezi_main":"source-gezi","gezi_other":"source-gezi","lezzet":"source-lezzet","fuel":"source-station","charge":"source-station"}
+          for key, directory in roots.items():
+              actual = subprocess.check_output(["git","-C",directory,"rev-parse","HEAD"],text=True).strip()
+              if actual != specs[key]["ref"]:
+                  raise SystemExit("Source revision mismatch: " + key)
+          PY
+          failure=0
+          for pair in gezi_main:source-gezi gezi_other:source-gezi lezzet:source-lezzet fuel:source-station charge:source-station; do
+            kind="${pair%%:*}"
+            root="${pair#*:}"
+            echo "Dataset: $kind" | tee -a "$GITHUB_STEP_SUMMARY"
+            if ! python3 scripts/source_contract.py "$kind" "$root" | tee -a "$GITHUB_STEP_SUMMARY"; then
+              failure=1
+            fi
+          done
+          exit "$failure"
