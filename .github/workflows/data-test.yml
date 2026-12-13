@@ -4,6 +4,10 @@ on:
     branches: [asama-1-mobil, main]
     paths:
       - 'scripts/**'
+      - 'kesfet.html'
+      - 'css/ortak.css'
+      - 'js/tema.js'
+      - 'js/kesfet.js'
       - 'tests/test_*.py'
       - 'docs/contracts/**'
       - 'data/**'
