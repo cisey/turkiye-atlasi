@@ -62,6 +62,10 @@ def collect():
     return results,{"fixture":revision(raw),"policy":revision(policy_raw),"reference":ref_rev,
                     "bindings":br,"snapshots":{k:v[1] for k,v in snapshots.items()}}
 
+def duplicate_quarantine(results):
+    counts=Counter(k for result in results for k in result["identity_keys"] if k is not None)
+    return {"groups":sum(n>1 for n in counts.values()),"rows":sum(n for n in counts.values() if n>1)}
+
 def preview_records(results):
     # Quarantine every occurrence, including identities on rejected rows.
     counts=Counter(k for result in results for k in result["identity_keys"] if k is not None)
@@ -101,19 +105,20 @@ def assemble():
         for kind in KINDS:
             rows=grouped[code,kind]
             if not rows:
-                categories.append({"type":kind,"count":0,"path":None,"sha256":None})
+                categories.append({"type":kind,"count":0,"path":None,"sha256":None,"ids":[]})
                 continue
             path=f"iller/{code}/{kind}.json"
             data=encode({"format":FORMAT,"province":code,"type":kind,"synthetic":True,
                          "publication_approved":False,"records":rows})
             payload[path]=data
-            categories.append({"type":kind,"count":len(rows),"path":path,"sha256":sha(data)})
+            categories.append({"type":kind,"count":len(rows),"path":path,"sha256":sha(data),"ids":[r["id"] for r in rows]})
         provinces.append({"code":code,"name":name,"categories":categories})
     versions={"format":FORMAT,"synthetic":True,"publication_approved":False,"revisions":revisions}
     payload["veri-surumleri.json"]=encode(versions)
     # Release ID binds manifest metadata and every exact payload hash.
     manifest={"format":FORMAT,"synthetic":True,"publication_approved":False,
               "published_records":0,"count":len(records),"provinces":provinces,
+              "quarantine":duplicate_quarantine(results),
               "versions":{"path":"veri-surumleri.json","sha256":sha(payload["veri-surumleri.json"])}}
     release=sha(encode(manifest))
     return dict(manifest,release=release),payload
@@ -181,7 +186,7 @@ def main():
     report=build(a.output)
     print(json.dumps({"release":report["release"],"records":report["count"],
                       "packages":sum(x["count"]>0 for p in report["provinces"] for x in p["categories"]),
-                      "synthetic":True,"published_records":0},sort_keys=True))
+                      "synthetic":True,"published_records":0,"quarantine":report["quarantine"]},sort_keys=True))
     return 0
 if __name__=="__main__":
     raise SystemExit(main())
