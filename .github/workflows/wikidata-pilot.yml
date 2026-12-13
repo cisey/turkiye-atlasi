@@ -33,6 +33,7 @@ jobs:
           "$RUNNER_TEMP/geo/bin/python" -m unittest discover -s geo_tests -p 'test_museum_review.py'
           "$RUNNER_TEMP/geo/bin/python" -m unittest discover -s geo_tests -p 'test_museum_location_review.py'
       - name: Local read-only review, no raw artifacts
+        if: github.event.repository.private == true && github.event_name == 'workflow_dispatch'
         run: |
           set -euo pipefail
           tmp="$(mktemp -d)"
@@ -58,9 +59,3 @@ jobs:
           done
           mkdir -p "$RUNNER_TEMP/private-review"
           "$RUNNER_TEMP/geo/bin/python" -m scripts.museum_review "$tmp/tga" "$tmp/il" "$tmp/41" "$tmp/54" "$tmp/entities" docs/contracts/museum-review-v1.json "$RUNNER_TEMP/private-review/pilot-review.html" --osm-dir "$tmp"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: private-museum-review
-          path: ${{ runner.temp }}/private-review/pilot-review.html
-          if-no-files-found: error
-          retention-days: 7
