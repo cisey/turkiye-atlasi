@@ -1,17 +1,17 @@
 import unittest
 from scripts.veri_dogrula import validate, partition
 
-def sample():
-    return dict(id="synthetic:1", source="synthetic", source_id="1",
+def sample(kind="gezi"):
+    return dict(id="synthetic:" + kind + "-demo-1", source="synthetic", source_id=kind + "-demo-1",
                 name="Sentetik örnek", district_id="demo", district_name="Örnek",
-                province_code="54", lat=40.7, lon=30.4, type="gezi")
+                province_code="54", lat=40.7, lon=30.4, type=kind)
 
 class DataTests(unittest.TestCase):
     def test_valid(self):
         self.assertEqual(validate(sample()), [])
     def test_types(self):
         for t in ("gezi","lezzet","akaryakit","sarj"):
-            self.assertEqual(validate(dict(sample(), type=t)), [])
+            self.assertEqual(validate(sample(t)), [])
     def test_coordinates(self):
         for v in (None, True, "40", float("nan"), float("inf"), 0):
             self.assertIn("lat", validate(dict(sample(), lat=v)))
@@ -54,3 +54,24 @@ class DataTests(unittest.TestCase):
         good, bad = partition([r, dict(r, lat=None)])
         self.assertEqual(good, [])
         self.assertEqual(len(bad), 2)
+
+    def test_type_namespace(self):
+        self.assertIn("identity", validate(dict(sample(), type="lezzet")))
+        self.assertIn("identity", validate(dict(sample(), source_id="demo-1", id="synthetic:demo-1")))
+
+    def test_control_characters(self):
+        for v in ("Sentetik\x00ad", "Sentetik\nAd", "Sentetik\u202ead"):
+            self.assertIn("name", validate(dict(sample(), name=v)))
+
+    def test_case_insensitive_pilot_duplicate(self):
+        first = sample()
+        second = dict(first, source_id="gezi-demo-1".replace("demo", "DEMO"),
+                      id="synthetic:gezi-DEMO-1")
+        good, bad = partition([first, second])
+        self.assertEqual(good, [])
+        self.assertEqual(len(bad), 2)
+
+    def test_non_fixture_cannot_poison_duplicate(self):
+        good, bad = partition([sample(), dict(sample(), source="external")])
+        self.assertEqual(len(good), 1)
+        self.assertEqual(len(bad), 1)
