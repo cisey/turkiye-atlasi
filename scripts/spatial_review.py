@@ -18,7 +18,7 @@ class SpatialReview:
             if not sid.startswith("demo-") or parent not in self.provinces.by_id:
                 raise ValueError("fixture_boundary_identity")
 
-    def check(self, record, lineage, reference):
+    def check(self, record, lineage, reference, ref_rev):
         result=validate_location(self.provinces,self.districts,record["lat"],record["lon"],
                                  record["province_code"],record["district_id"])
         status=result["status"]
@@ -33,6 +33,8 @@ class SpatialReview:
             record["district_name"]=ref[1]
             status="district_derived"
             for field in ("district_id","district_name"):
+                lineage[field].extend(dep("demo_reference",ref_rev,"raw."+key)
+                                      for key in ("province_code","district_name","district_id"))
                 for coord in ("lat","lon"):
                     for dependency in lineage[coord]:
                         if dependency not in lineage[field]:
