@@ -63,39 +63,57 @@ def validate_policy(doc):
     for sid,s in doc["sources"].items():
         if not isinstance(sid,str) or not TOKEN.fullmatch(sid) or not isinstance(s,dict):
             raise ValueError("source_shape")
-        if set(s)!={"revision","reference","fields"} or not url(s["reference"]):
+        keys=set(s)
+        if keys=={"revision","reference","fields"}:
+            validate_file(s)
+        elif keys=={"reference","files"}:
+            if not url(s["reference"]) or not isinstance(s["files"],dict) or not s["files"]:
+                raise ValueError("source_files")
+            for file_id,item in s["files"].items():
+                if not isinstance(file_id,str) or not TOKEN.fullmatch(file_id):
+                    raise ValueError("file_id")
+                validate_file(item,pinned=True)
+        else:
             raise ValueError("source_shape")
-        rev=s["revision"]
-        if rev is not None and (not isinstance(rev,str) or not REVISION.fullmatch(rev)):
-            raise ValueError("source_revision")
-        if not isinstance(s["fields"],dict) or not s["fields"]:
-            raise ValueError("fields_shape")
-        for field,rule in s["fields"].items():
-            if field not in DEPENDENCY_FIELDS or not isinstance(rule,dict) or set(rule)!={"status","reason","approval"}:
-                raise ValueError("field_rule")
-            status=rule["status"]
-            if not isinstance(status,str) or status not in STATUSES or not text(rule["reason"]):
-                raise ValueError("field_status")
-            a=rule["approval"]
-            if status!="approved":
-                if a is not None:
-                    raise ValueError("unexpected_approval")
-                continue
-            if rev is None or not isinstance(a,dict) or set(a)!={"evidence_url","reviewer","reviewed_on","valid_until","license","obligations","scope"}:
-                raise ValueError("approval_shape")
-            if not url(a["evidence_url"]) or not text(a["reviewer"]) or not text(a["license"]) or a["scope"]!="static_publication":
-                raise ValueError("approval_evidence")
-            if not isinstance(a["obligations"],list) or not a["obligations"] or not all(text(x) for x in a["obligations"]):
-                raise ValueError("approval_obligations")
-            if day(a["reviewed_on"])>day(a["valid_until"]):
-                raise ValueError("approval_dates")
     return doc
+
+def validate_file(s, *, pinned=False):
+    if not isinstance(s,dict) or set(s)!={"revision","reference","fields"} or not url(s["reference"]):
+        raise ValueError("source_shape")
+    rev=s["revision"]
+    if (pinned or rev is not None) and (not isinstance(rev,str) or not REVISION.fullmatch(rev)):
+        raise ValueError("source_revision")
+    if not isinstance(s["fields"],dict) or not s["fields"]:
+        raise ValueError("fields_shape")
+    for field,rule in s["fields"].items():
+        if field not in DEPENDENCY_FIELDS or not isinstance(rule,dict) or set(rule)!={"status","reason","approval"}:
+            raise ValueError("field_rule")
+        status=rule["status"]
+        if not isinstance(status,str) or status not in STATUSES or not text(rule["reason"]):
+            raise ValueError("field_status")
+        a=rule["approval"]
+        if status!="approved":
+            if a is not None:
+                raise ValueError("unexpected_approval")
+            continue
+        if rev is None or not isinstance(a,dict) or set(a)!={"evidence_url","reviewer","reviewed_on","valid_until","license","obligations","scope"}:
+            raise ValueError("approval_shape")
+        if not url(a["evidence_url"]) or not text(a["reviewer"]) or not text(a["license"]) or a["scope"]!="static_publication":
+            raise ValueError("approval_evidence")
+        if not isinstance(a["obligations"],list) or not a["obligations"] or not all(text(x) for x in a["obligations"]):
+            raise ValueError("approval_obligations")
+        if day(a["reviewed_on"])>day(a["valid_until"]):
+            raise ValueError("approval_dates")
+
+def file_rules(source):
+    return source["files"].values() if "files" in source else (source,)
+
 
 def assess(policy, lineage, *, as_of):
     """Evaluate declared field lineage, not its truth; no output authorization.
 
     lineage maps each requested output field to nonempty dependency objects
-    {source, revision, field}. The future trusted adapter must provide lineage.
+    {source, revision, field}, plus file for multi-file sources. The future trusted adapter must provide lineage.
     """
     validate_policy(policy)
     today=day(as_of)
@@ -108,11 +126,19 @@ def assess(policy, lineage, *, as_of):
             raise ValueError("lineage_field")
         reasons=set()
         for dep in deps:
-            if not isinstance(dep,dict) or set(dep)!={"source","revision","field"} or not all(isinstance(dep[k],str) for k in dep):
+            if not isinstance(dep,dict) or set(dep) not in ({"source","revision","field"},{"source","revision","field","file"}) or not all(isinstance(dep[k],str) for k in dep):
                 raise ValueError("lineage_dependency")
             s=policy["sources"].get(dep["source"])
             if s is None:
                 reasons.add("unknown_source")
+                continue
+            if "files" in s:
+                if "file" not in dep or dep["file"] not in s["files"]:
+                    reasons.add("unknown_file")
+                    continue
+                s=s["files"][dep["file"]]
+            elif "file" in dep:
+                reasons.add("unknown_file")
                 continue
             if s["revision"] is None or dep["revision"]!=s["revision"]:
                 reasons.add("unverified_revision")
@@ -138,7 +164,7 @@ def main():
     a=p.parse_args()
     with a.policy.open("rb") as f:
         policy=load_policy(f.read(256*1024+1))
-    counts=Counter(r["status"] for s in policy["sources"].values() for r in s["fields"].values())
+    counts=Counter(r["status"] for s in policy["sources"].values() for item in file_rules(s) for r in item["fields"].values())
     print(json.dumps({"sources":len(policy["sources"]),"field_rules":dict(counts),
                       "publication_approved":False,"publication_lock":True},sort_keys=True))
     return 0
