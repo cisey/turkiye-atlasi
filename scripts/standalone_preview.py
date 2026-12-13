@@ -1,0 +1,37 @@
+"""Create a self-contained synthetic discovery HTML for mobile inspection."""
+import argparse
+import json
+from pathlib import Path
+import re
+import tempfile
+from scripts.preview_package import ROOT, build
+
+def standalone(output):
+    output=Path(output)
+    if output.name!="kesfet-demo.html":
+        raise ValueError("standalone_filename")
+    with tempfile.TemporaryDirectory() as tmp:
+        root=Path(tmp)/"preview-data"
+        build(root)
+        data={p.relative_to(root).as_posix():p.read_text(encoding="utf-8")
+              for p in root.rglob("*.json")}
+    # Preserve exact payload text while preventing script closing tags.
+    embedded=json.dumps(data,ensure_ascii=True).replace("<","\\u003c")
+    html=(ROOT/"kesfet.html").read_text(encoding="utf-8")
+    css=(ROOT/"css/ortak.css").read_text(encoding="utf-8")
+    theme=(ROOT/"js/tema.js").read_text(encoding="utf-8")
+    script=(ROOT/"js/kesfet.js").read_text(encoding="utf-8")
+    html=html.replace('<link rel="stylesheet" href="./css/ortak.css">',"<style>"+css+"</style>")
+    html=html.replace('<script defer src="./js/tema.js"></script>','').replace('<script defer src="./js/kesfet.js"></script>','')
+    html=re.sub(r'<nav\b[^>]*>.*?</nav>','',html,flags=re.S)
+    html=html.replace('href="./index.html"','href="#"')
+    html=html.replace('</body>','<script>globalThis.ATLAS_PREVIEW_BYTES='+embedded+';</script><script>'+theme+'</script><script>'+script+'</script></body>')
+    output.write_text(html,encoding="utf-8")
+    return output
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("output",type=Path)
+    a=p.parse_args()
+    standalone(a.output)
+if __name__=="__main__":
+    main()
