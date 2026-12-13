@@ -63,3 +63,40 @@ assert.equal(compare(longBase,shortVia).review_required,true);
 base.distance_m=1;assert.equal(compare(base,via).distance_difference_m,diff.distance_difference_m);
 console.log('ROUTE CONTRACT PASS: context, same endpoints, ordered insertion, leg geometry, null responses, loop ambiguity, signed difference');
 console.log('DIRECTED ROAD PASS',JSON.stringify(scenario));
+
+// Carbon C-006: four previously valid-looking responses rejected by V10/V11.
+const samePlaceBase=route(['A','S','C']),samePlaceVia=route(['A','S','S','C']);
+const ambiguousInsertion=compare(samePlaceBase,samePlaceVia);
+assert.equal(ambiguousInsertion.insertion_ambiguous,true);
+assert.equal(ambiguousInsertion.inserted_index,null);
+assert.equal(ambiguousInsertion.review_required,true);
+assert.equal(compare(samePlaceBase,samePlaceVia,2).inserted_index,2);
+assert.equal(compare(samePlaceBase,samePlaceVia,2).insertion_ambiguous,false);
+assert.throws(()=>compare(samePlaceBase,samePlaceVia,0),/route_via_order/);
+function customRoute(requested,snaps,line,legLengths){
+ const legs=legLengths.map(distance=>({distance,duration:distance/15}));
+ const doc={code:'Ok',waypoints:snaps.map((p,i)=>({location:[p.lon,p.lat],distance:metres(requested[i],p)})),
+ routes:[{distance:legLengths.reduce((n,l)=>n+l,0),duration:legs.reduce((n,l)=>n+l.duration,0),legs,
+ geometry:{type:'LineString',coordinates:line.map(p=>[p.lon,p.lat])}}]};
+ return parse(doc,requested,meta);
+}
+const flatEnd={lat:a.lat,lon:30.1};
+const flat=[a,b,flatEnd];
+const collinear=customRoute(flat,flat,[a,flatEnd],[metres(a,b),metres(b,flatEnd)]);
+assert.equal(collinear.legs.length,2);
+const pass={lat:b.lat+.000018,lon:b.lon},turn={lat:b.lat+.025,lon:b.lon+.02};
+const loopLine=[a,pass,turn,b,c];
+const early=customRoute(points,points,loopLine,[metres(a,pass)+metres(pass,turn)+metres(turn,b),metres(b,c)]);
+assert.equal(early.legs.length,2);
+// A shifted snap is not the same verified access point: signed differences only with a review flag.
+const shifted={lat:a.lat+.00009,lon:a.lon};
+const dividedBase=customRoute([a,c],[a,c],[a,c],[metres(a,c)]);
+const dividedVia=customRoute(points,[shifted,b,c],[shifted,b,c],[metres(shifted,b),metres(b,c)]);
+const divided=compare(dividedBase,dividedVia,1);
+assert.equal(divided.snap_shifted_review,true);
+assert.equal(divided.review_required,true);
+assert.equal(divided.access_verified,false);
+const farShift={lat:a.lat+.0005,lon:a.lon};
+const farVia=customRoute(points,[farShift,b,c],[farShift,b,c],[metres(farShift,b),metres(b,c)]);
+assert.throws(()=>compare(dividedBase,farVia,1),/route_endpoint_mismatch/);
+console.log('CARBON C-006 PASS: coincident stops, segment alignment, early pass, shifted snap review');
