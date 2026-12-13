@@ -80,6 +80,86 @@
           "status": "pending",
           "reason": "Alan bazında köken ve izin kanıtı gerekli.",
           "approval": null
+        },
+        "raw.id": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.name": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.city": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.district": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.lat": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.lon": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.tur": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.gizli": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.onem": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.muzekart": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.donem": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.donem_kaynagi": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.snapshot": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        },
+        "muzekart": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        },
+        "donem": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        },
+        "donem_kaynagi": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
         }
       }
     },
@@ -155,6 +235,66 @@
         "maps_url": {
           "status": "blocked",
           "reason": "Google kökenli statik aktarım kapalı; bağımsız kaynak kanıtı gerekli.",
+          "approval": null
+        },
+        "raw.id": {
+          "status": "blocked",
+          "reason": "Google kökenli kaynak; alan izin ve bağımsız köken kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.n": {
+          "status": "blocked",
+          "reason": "Google kökenli kaynak; alan izin ve bağımsız köken kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.root.il": {
+          "status": "blocked",
+          "reason": "Google kökenli kaynak; alan izin ve bağımsız köken kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.c": {
+          "status": "blocked",
+          "reason": "Google kökenli kaynak; alan izin ve bağımsız köken kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.e": {
+          "status": "blocked",
+          "reason": "Google kökenli kaynak; alan izin ve bağımsız köken kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.b": {
+          "status": "blocked",
+          "reason": "Google kökenli kaynak; alan izin ve bağımsız köken kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.t": {
+          "status": "blocked",
+          "reason": "Google kökenli kaynak; alan izin ve bağımsız köken kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.root.guncelleme": {
+          "status": "blocked",
+          "reason": "Google kökenli kaynak; alan izin ve bağımsız köken kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.root.schema_version": {
+          "status": "blocked",
+          "reason": "Google kökenli kaynak; alan izin ve bağımsız köken kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.root.I": {
+          "status": "blocked",
+          "reason": "Google kökenli kaynak; alan izin ve bağımsız köken kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.snapshot": {
+          "status": "blocked",
+          "reason": "Google kökenli kaynak; alan izin ve bağımsız köken kanıtı bekleniyor.",
+          "approval": null
+        },
+        "updated_at": {
+          "status": "blocked",
+          "reason": "Google kökenli kaynak; alan izin ve bağımsız köken kanıtı bekleniyor.",
           "approval": null
         }
       }
@@ -307,6 +447,66 @@
         "status": {
           "status": "pending",
           "reason": "Operatör kökeni, revizyon ve alan izinleri doğrulanmalı.",
+          "approval": null
+        },
+        "raw.n": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.il": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.ic": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.e": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.b": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.m": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.tur": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.kw": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.tip": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.snapshot": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        },
+        "charge_kw": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        },
+        "charge_type": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
           "approval": null
         }
       }
@@ -736,6 +936,31 @@
         "district_id": {
           "status": "pending",
           "reason": "Türetilen alanlar için tüm girdi kökenleri ve üretim adaptörü doğrulanmalı.",
+          "approval": null
+        },
+        "rule.adapter": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        },
+        "rule.source_commit": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        },
+        "rule.updated_at": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        },
+        "source_commit": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        },
+        "updated_at": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
           "approval": null
         }
       }
