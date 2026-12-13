@@ -15,3 +15,19 @@ jobs:
           persist-credentials: false
       - run: python3 -m unittest discover -s tests -p 'test_*.py'
       - run: node --check js/tema.js
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: npm install --no-save --ignore-scripts playwright@1.51.1
+      - run: npx playwright install --with-deps chromium webkit
+      - run: |
+          mkdir -p /tmp/atlas-preview/turkiye-atlasi
+          cp *.html /tmp/atlas-preview/turkiye-atlasi/
+          cp -r css js /tmp/atlas-preview/turkiye-atlasi/
+          python3 -m http.server 8000 --bind 127.0.0.1 --directory /tmp/atlas-preview &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8000/turkiye-atlasi/index.html >/dev/null && break; sleep 1; done
+          node tests/browser.cjs
