@@ -20,7 +20,10 @@ EXPECTED={qid:code for code,ids in CANDIDATES.items() for qid in ids}
 LICENSE="https://www.wikidata.org/wiki/Wikidata:Licensing"
 
 def best_claims(entity,prop):
-    claims=entity.get("claims",{}).get(prop,[])
+    root=entity.get("claims",{})
+    if not isinstance(root,dict):
+        raise ValueError("claim_shape")
+    claims=root.get(prop,[])
     if not isinstance(claims,list) or any(not isinstance(c,dict) or c.get("rank") not in ("preferred","normal","deprecated") for c in claims):
         raise ValueError("claim_shape")
     preferred=[c for c in claims if c["rank"]=="preferred"]
@@ -44,7 +47,10 @@ def read_entity(qid,e):
     rev=e.get("lastrevid")
     if type(rev) is not int or rev<=0:
         raise ValueError("entity_revision")
-    label=e.get("labels",{}).get("tr",{})
+    labels=e.get("labels",{})
+    if not isinstance(labels,dict):
+        raise ValueError("turkish_label_missing")
+    label=labels.get("tr",{})
     if not isinstance(label,dict) or label.get("language")!="tr":
         raise ValueError("turkish_label_missing")
     name=clean(label.get("value"))
@@ -68,7 +74,9 @@ def read_entity(qid,e):
 def profile(raw, spatial):
     if not isinstance(raw,bytes) or not 0<len(raw)<=8*1024*1024:
         raise ValueError("response_size")
-    doc=json.loads(raw.decode("utf-8"),object_pairs_hook=unique)
+    def reject_constant(value):
+        raise ValueError("nonfinite_json")
+    doc=json.loads(raw.decode("utf-8"),object_pairs_hook=unique,parse_constant=reject_constant)
     if not isinstance(doc,dict) or "error" in doc or not isinstance(doc.get("entities"),dict):
         raise ValueError("response_shape")
     if set(doc["entities"])-set(EXPECTED):
