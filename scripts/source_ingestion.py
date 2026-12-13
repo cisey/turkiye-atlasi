@@ -87,6 +87,13 @@ def coordinates(lat,lon):
 def dep(source,rev,field):
     return {"source":source,"revision":rev,"field":field}
 
+def reference_dependencies(reference, rev, fields):
+    # Plain DistrictIndex is the existing demo fixture. A source adapter can
+    # declare its actual raw reference fields, but never grant publication.
+    if hasattr(reference,"dependencies"):
+        return reference.dependencies(rev,fields)
+    return [dep("demo_reference",rev,"raw."+field) for field in fields]
+
 def prepare_reference(path,rev):
     rows=read_snapshot(path,rev)
     if not isinstance(rows,list) or not rows:
@@ -205,14 +212,12 @@ def convert(dataset,row,root_province,index,source_rev,reference,ref_rev,station
     lineage["type"]=[raw("tur") if dataset in ("fuel","charge") else raw("snapshot"),adapter]
     # Fixture reference, explicitly not the TGA raw document.
     p_input=lineage["province_code"].copy()
-    lineage["province_code"]+= [dep("demo_reference",ref_rev,"raw.province_name"),
-                               dep("demo_reference",ref_rev,"raw.province_code"),adapter]
+    lineage["province_code"]+=reference_dependencies(reference,ref_rev,("province_name","province_code"))+[adapter]
     district_input=lineage["district_name"].copy()
     for k in ("district_id","district_name"):
         lineage[k]=p_input+district_input
         if location["district_id"] is not None:
-            lineage[k]+=[dep("demo_reference",ref_rev,"raw."+field)
-                         for field in ("province_code","district_name","district_id")]
+            lineage[k]+=reference_dependencies(reference,ref_rev,("province_code","district_name","district_id"))
         lineage[k].append(adapter)
     # Include the actual record selection fields in every lineage; not invented normalized source columns.
     selection=[raw(k) for k in ("gizli","onem")] if dataset.startswith("gezi_") else ([raw("root.schema_version"),raw("root.I")] if dataset=="lezzet" else [raw("tur")])
