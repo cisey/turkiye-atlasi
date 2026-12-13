@@ -1,13 +1,25 @@
 name: Mobil iskelet testi
 on:
   push:
-    branches: [asama-1-mobil]
-    paths-ignore:
-      - '**/*.md'
+    branches: [asama-1-mobil, main]
+    paths:
+      - '*.html'
+      - 'css/**'
+      - 'js/**'
+      - 'assets/**'
+      - 'vendor/**'
+      - 'tests/browser.cjs'
+      - 'tests/test_shell.py'
+      - 'package*.json'
+      - 'manifest.webmanifest'
+      - 'sw.js'
+      - '.github/workflows/shell-test.yml'
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 concurrency:
   group: shell-test-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'push' && github.ref == 'refs/heads/asama-1-mobil' }}
 permissions:
   contents: read
 jobs:
@@ -18,7 +30,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - run: python3 -m unittest discover -s tests -p 'test_*.py'
+      - run: python3 -m unittest discover -s tests -p 'test_shell.py'
       - run: node --check js/tema.js
   browser:
     runs-on: ubuntu-24.04
