@@ -1,0 +1,27 @@
+name: Kaynak veri denetimi
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Türkiye Atlası
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Lezzet Atlası sabit kaynak sürümü
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: cisey/lezzet-atlasi
+          ref: a629c9246a48df354c86900022d386e0ae09292c
+          path: source-lezzet
+          persist-credentials: false
+          sparse-checkout: data/iller
+      - name: Denetim
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 scripts/audit_lezzet.py source-lezzet/data/iller | tee -a "$GITHUB_STEP_SUMMARY"
