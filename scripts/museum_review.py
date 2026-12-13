@@ -62,9 +62,22 @@ def render(rows):
         if pin is not None:
             coordinates(*pin)
         mapdata=safe(json.dumps({"id":row["id"],"name":row["name"],"wiki":[lat,lon],"reference":pin},ensure_ascii=False,allow_nan=False))
+        extra=row.get("location_review",{})
+        review_html=""
+        if "outline" in extra:
+            o=extra["outline"]
+            def outline_text(result):
+                if result is None:
+                    return "referans yok"
+                return "çizili alan içinde/sınırında" if result["inside_or_boundary"] else f"çizili alana {result['distance_m']} m"
+            review_html=f'<p class="sub">OSM yapı incelemesi: Wikidata {safe(outline_text(o["wiki"]))}; kurum {safe(outline_text(o["reference"]))}. Ortak QID, bağımsızlık kanıtı değildir. <a href="https://www.openstreetmap.org/way/{safe(o["way"])}" target="_blank" rel="noopener noreferrer">OSM kaydı</a></p>'
+        if "second_pin" in extra:
+            review_html+=f'<p class="sub">İkinci kurum pini: Wikidata ile {safe(extra["second_pin"]["wiki_m"])} m, ilk kurum piniyle {safe(extra["second_pin"]["reference_m"])} m fark. <a href="https://okuldisiogrenme.eba.gov.tr/mekan-detay/sakarya-muzesi-46" target="_blank" rel="noopener noreferrer">MEB kaydı</a></p>'
+        if extra.get("landmark"):
+            review_html+='<p class="sub">İl Kültür ve Turizm Müdürlüğü, müzeyi tarihî II. Bayezit Köprüsü yanında tarif ediyor. <a href="https://sakarya.ktb.gov.tr/TR-340493/ali-fuat-pasa-kavay-i-milliye-muzesi.html" target="_blank" rel="noopener noreferrer">Kurum tarifi</a></p>'
         cards.append(f"""<article data-map="{mapdata}" data-province="{row['province']}" data-name="{safe(row['name']+' '+province+' '+row['district'])}">
         <small>{province} · {safe(row['district'])}</small><h2>{safe(row['name'])}</h2>
-        <p class="tag">{status} · {safe(distance)}</p><p class="sub">Sınır: {safe(row['spatial_status'])} · {safe(row['id'])}</p>
+        <p class="tag">{status} · {safe(distance)}</p>{review_html}<p class="sub">Sınır: {safe(row['spatial_status'])} · {safe(row['id'])}</p>
         <div class="links"><button class="focus-map" type="button">Haritada karşılaştır</button><a href="{safe(row['evidence_url'])}" target="_blank" rel="noopener noreferrer">Kurum kaydı</a>
         <a href="https://www.wikidata.org/wiki/{safe(row['id'])}" target="_blank" rel="noopener noreferrer">Wikidata</a></div>
         </article>""")
@@ -147,6 +160,7 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     for k in ("tga","il","kocaeli","sakarya","response","evidence","output"):
         parser.add_argument(k,type=Path)
+    parser.add_argument("--osm-dir",type=Path)
     a=parser.parse_args()
     spatial=TopografyaReview(a.tga,a.il,a.kocaeli,a.sakarya)
     raw=bounded(a.response,8*1024*1024)
@@ -154,10 +168,23 @@ def main():
     doc=json.loads(raw.decode("utf-8"),object_pairs_hook=unique)
     evidence=json.loads(bounded(a.evidence,64*1024).decode("utf-8"),object_pairs_hook=unique)
     rows=evidence_rows(doc,evidence,spatial)
+    from scripts.museum_location_review import WAYS, review
+    for row in rows:
+        extra={}
+        qid=row["id"]
+        if a.osm_dir is not None and qid in WAYS:
+            extra["outline"]=review(row,bounded(a.osm_dir/(str(WAYS[qid])+".json"),2*1024*1024))
+        if qid=="Q28136525":
+            second=[40.77440723,30.40064514]
+            extra["second_pin"]={"wiki_m":compare(row,second)[0],
+                "reference_m":compare({"lat":row["reference_pin"][0],"lon":row["reference_pin"][1]},second)[0]}
+        if qid=="Q20476230":
+            extra["landmark"]=True
+        row["location_review"]=extra
     if a.output.name!="pilot-review.html":
         raise ValueError("review_filename")
     a.output.write_text(render(rows),encoding="utf-8")
-    print(json.dumps({"response_revision":revision(raw),"records":[{k:r[k] for k in ("id","revision","distance_m","pin_comparison","spatial_status","publication_approved")} for r in rows],"publication_approved":False},sort_keys=True))
+    print(json.dumps({"response_revision":revision(raw),"records":[{k:r[k] for k in ("id","revision","distance_m","pin_comparison","spatial_status","publication_approved","location_review")} for r in rows],"publication_approved":False},sort_keys=True))
     return 0
 if __name__=="__main__":
     raise SystemExit(main())
