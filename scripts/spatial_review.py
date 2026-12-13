@@ -1,6 +1,6 @@
 """Synthetic spatial integration, not a production boundary adapter or permission grant."""
 from scripts.geo_validation import BoundaryIndex, validate_location
-from scripts.source_ingestion import read_snapshot, dep
+from scripts.source_ingestion import read_snapshot, dep, reference_dependencies
 
 class SpatialReview:
     def __init__(self, path, revision):
@@ -18,6 +18,9 @@ class SpatialReview:
             if not sid.startswith("demo-") or parent not in self.provinces.by_id:
                 raise ValueError("fixture_boundary_identity")
 
+    def boundary_dependencies(self):
+        return [dep(self.source,self.revision,"geometry")]
+
     def check(self, record, lineage, reference, ref_rev):
         result=validate_location(self.provinces,self.districts,record["lat"],record["lon"],
                                  record["province_code"],record["district_id"])
@@ -33,13 +36,12 @@ class SpatialReview:
             record["district_name"]=ref[1]
             status="district_derived"
             for field in ("district_id","district_name"):
-                lineage[field].extend(dep("demo_reference",ref_rev,"raw."+key)
-                                      for key in ("province_code","district_name","district_id"))
+                lineage[field].extend(reference_dependencies(reference,ref_rev,("province_code","district_name","district_id")))
                 for coord in ("lat","lon"):
                     for dependency in lineage[coord]:
                         if dependency not in lineage[field]:
                             lineage[field].append(dependency.copy())
         # Boundary is an additional dependency, not proof of venue identity.
         for field in ("province_code","district_id","district_name","lat","lon"):
-            lineage[field].append(dep(self.source,self.revision,"geometry"))
+            lineage[field].extend(self.boundary_dependencies())
         return status
