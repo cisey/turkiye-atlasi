@@ -2,7 +2,7 @@ import unittest
 from scripts.pilot_batch import process
 
 def entry(kind="gezi", sid="demo-1"):
-    row = dict(_synthetic=True, id=sid, name="Sentetik Gezi", city="Sakarya",
+    row = dict(_synthetic=True, tur="sarj" if kind == "sarj" else "yakit", id=sid, name="Sentetik Gezi", city="Sakarya",
                district="Adapazarı", lat=40.7, lon=30.4, gizli="", onem="",
                n="Sentetik Mekan", c="İzmit", il="Sakarya", ic="Adapazarı", e=40.8, b=29.9)
     return dict(kind=kind, row=row, fixture_id=sid,
