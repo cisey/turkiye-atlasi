@@ -3,8 +3,9 @@
 - [x] Modüler birleşim kararı ve başlangıç planı.
 - [x] Yeni özel GitHub deposu ve yazma yetkisi doğrulandı.
 - [x] Altı başlangıç dosyası depoda okunarak doğrulandı; yeniden yükleme gereksiz.
-- [ ] Aşama 0: ilk alt adım tamamlandı, tam denetim sürüyor.
-- [ ] Aşama 1–9: ROADMAP.md.
+- [x] Aşama 0: kaynak envanteri tamamlandı; açık doğrulama ve yayın engelleri raporda.
+- [ ] Aşama 1: boş/sentetik mobil iskelet.
+- [ ] Aşama 2–9: ROADMAP.md.
 
 Denetim commit: 1c97d9af599fa8962a27ca442ef2115f4e5beee7.
 Değişen dosyalar: docs/SOURCE_AUDIT.md ve STATUS.md.
@@ -24,3 +25,5 @@ Altıncı alt adım: b17077af70f5c77c86c82ca71c798a32eb5c6a41. Actions run 49116
 Yedinci alt adım: e6b874d426ab334793e896324d506750f8674d4f. Denetim betiği tekrarların ilk ve sonraki dosya/0 tabanlı I dizisi indeksini, koordinat sorunlarının dosya/indeksini raporlar. Kaynak içerik loglanmaz. Yeni sürüm gerçek Actions testi bekliyor; resmi il listesi kontrolü henüz eklenmedi. Kullanıcı yeni main üzerinden Run workflow başlatmalı (eski run rerun değil). Kaynaklar değişmedi.
 
 Sekizinci alt adım: 42f06631cecbe03655ecafb6effc95b71e9d73c9. Run 49116866400 gerçek loglarından tanı modu doğrulandı; 7 tekrar Gaziantep/Kilis arasında, 6 koordinat sorunu Antalya, Bitlis, Gaziantep, Sakarya, Şanlıurfa, Van. Dosya/indeksler raporda. Exit 1 beklenen kalite sonucu; kaynaklara yazılmadı. Sonraki tek iş: resmi il etiketi karşılaştırması ve Aşama 0 kabul koşulları/izin kapılarının değerlendirilmesi. Tekrar çalıştırma gerekmiyor.
+
+Dokuzuncu alt adım: 91e4c3db668c391e2432bd3a63758ed0f66c2464 (il etiketi kontrolü), 058f24cde5ddc0d4e55b578d0417f349fdfca599 (envanter kapanışı). Yeni il kontrolü gerçek koşuda denenmedi; resmi liste bağımsız doğrulanmadı. İzin ve doğruluk kapıları kapalı. Aşama 0 envanteri tamamlandı; Aşama 1 yalnız boş/sentetik veriyle başlayabilir. Sonraki tek iş: mobil HTML/CSS kabuğu ve test altyapısı. Kaynaklar değişmedi; yayın yok.
