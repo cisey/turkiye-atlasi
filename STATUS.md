@@ -4,7 +4,7 @@
 - [x] Yeni özel GitHub deposu ve yazma yetkisi doğrulandı.
 - [x] Altı başlangıç dosyası depoda okunarak doğrulandı; yeniden yükleme gereksiz.
 - [x] Aşama 0: kaynak envanteri tamamlandı; açık doğrulama ve yayın engelleri raporda.
-- [ ] Aşama 1: boş/sentetik mobil iskelet.
+- [x] Aşama 1: boş/sentetik mobil iskelet.
 - [ ] Aşama 2–9: ROADMAP.md.
 
 Denetim commit: 1c97d9af599fa8962a27ca442ef2115f4e5beee7.
@@ -45,3 +45,5 @@ Aşama 1 ortak görünüm: 1ff08734af5a7b15111f5bb497ced8c0efc7fdda, 1c5ea4df47e
 13 Aralık 2026 — Actions 49118897414, commit 3d16331479db2f8ee5980da4e968f1b66ff7e0fe: test ve browser job başarılı. Chromium/WebKit 5 genişlik x 4 sayfa = 40 kombinasyon geçti. Ubuntu 24.04 düzeltmesi doğrulandı. Fiziksel cihaz ve kullanıcı önizlemesi henüz yok; Node 20 bakım uyarısı sürüyor. Sıradaki iş: ayrı kullanıcı önizlemesi. Kaynaklar değişmedi.
 
 13 Aralık 2026 — Önizleme paketi: b4ecff4dd7ad6af951cc1fc5f43948d45be4a7d0. Test ve browser job başarılı olursa yalnız dört HTML, CSS, JS ve commit sürüm bilgisi içeren 7 günlük Actions artifact üretilecek. Kamuya yayın veya repo görünürlüğü değişikliği yok; Pages yönetim aracı mevcut değil. Paket üretimi henüz doğrulanmadı. Sıradaki iş: artifact sonucunu doğrula ve kullanıcı önizlemesi. Kaynaklar değişmedi.
+
+13 Aralık 2026 — Actions 49120394101: test, browser, preview başarılı. Artifact 16678194477, 6939 byte, SHA256 a012b310c8ec06602ff115ec7763bffef2e9f3d33b14d34ad8a437c46005e984, 20 Aralık'a kadar geçerli. Ayrı indirilebilir önizleme üretildi; fiziksel cihaz ve canlı Pages henüz doğrulanmadı. Aşama 1 teknik iskelet kabulü tamam; kullanıcı görsel kabulü açık. Aşama 2 yalnız sentetik veriyle başlayabilir. Kaynaklar değişmedi.
