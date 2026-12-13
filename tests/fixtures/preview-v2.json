@@ -1,0 +1,170 @@
+{
+  "reference": [
+    {
+      "province_code": "41",
+      "province_name": "Kocaeli",
+      "district_id": "demo-41-izmit",
+      "district_name": "İzmit"
+    },
+    {
+      "province_code": "54",
+      "province_name": "Sakarya",
+      "district_id": "demo-54-adapazari",
+      "district_name": "Adapazarı"
+    }
+  ],
+  "gezi_main": [
+    {
+      "id": "demo-gez-1",
+      "name": "Sentetik Müze",
+      "city": "Kocaeli",
+      "district": "İzmit",
+      "lat": 40.76,
+      "lon": 29.94,
+      "tur": "Müze",
+      "gizli": "",
+      "onem": "",
+      "google_puan": 4.9,
+      "muzekart": "evet",
+      "donem": "Osmanlı"
+    },
+    {
+      "id": "demo-gez-2",
+      "name": "Sentetik Kale",
+      "city": "Sakarya",
+      "district": "",
+      "lat": 40.78,
+      "lon": 30.4,
+      "tur": "Kale",
+      "gizli": "",
+      "onem": ""
+    },
+    {
+      "id": "demo-gez-3",
+      "name": "Sentetik Gizli",
+      "city": "Kocaeli",
+      "district": "İzmit",
+      "lat": 40.76,
+      "lon": 29.94,
+      "tur": "Müze",
+      "gizli": "evet",
+      "onem": ""
+    }
+  ],
+  "gezi_other": [
+    {
+      "id": "demo-other-1",
+      "name": "Sentetik Düşük",
+      "city": "Kocaeli",
+      "district": "İzmit",
+      "lat": 40.76,
+      "lon": 29.94,
+      "tur": "Müze",
+      "gizli": "",
+      "onem": "dusuk"
+    }
+  ],
+  "lezzet": {
+    "schema_version": 2,
+    "il": "Sakarya",
+    "I": [
+      {
+        "id": "0X000A:0x00B",
+        "n": "Sentetik Lokanta",
+        "c": "Adapazarı",
+        "e": 40.78,
+        "b": 30.4,
+        "t": "Restoran",
+        "s": 4.8,
+        "y": 99
+      },
+      {
+        "id": "0x1:0x2",
+        "n": "Sentetik Kafe",
+        "c": "İzmit",
+        "e": 40.78,
+        "b": 30.4,
+        "t": "Kafe"
+      },
+      {
+        "id": "0x3:0x4",
+        "n": "Sentetik Eksik",
+        "c": "Adapazarı",
+        "e": null,
+        "b": null,
+        "t": "Kafe"
+      }
+    ]
+  },
+  "fuel": [
+    {
+      "tur": "yakit",
+      "m": "Sentetik Marka",
+      "n": "Sentetik Yakıt",
+      "il": "Kocaeli",
+      "ic": "İzmit",
+      "e": 40.76,
+      "b": 29.94
+    }
+  ],
+  "charge": [
+    {
+      "tur": "sarj",
+      "m": "Sentetik A",
+      "n": "Sentetik Şarj A",
+      "il": "Sakarya",
+      "ic": "Adapazarı",
+      "e": 40.78,
+      "b": 30.4,
+      "kw": 22,
+      "tip": "AC"
+    },
+    {
+      "tur": "sarj",
+      "m": "Sentetik B",
+      "n": "Sentetik Şarj B",
+      "il": "Sakarya",
+      "ic": "Adapazarı",
+      "e": 40.78,
+      "b": 30.4,
+      "kw": 150,
+      "tip": "DC/AC"
+    },
+    {
+      "tur": "sarj",
+      "m": "Sentetik C",
+      "n": "Sentetik Eşleşmemiş",
+      "il": "Sakarya",
+      "ic": "Adapazarı",
+      "e": 40.78,
+      "b": 30.4
+    }
+  ],
+  "expected": {
+    "gezi_main": {
+      "total": 3,
+      "review_candidates": 2,
+      "rejected": 1
+    },
+    "gezi_other": {
+      "total": 1,
+      "review_candidates": 0,
+      "rejected": 1
+    },
+    "lezzet": {
+      "total": 3,
+      "review_candidates": 1,
+      "rejected": 2
+    },
+    "fuel": {
+      "total": 1,
+      "review_candidates": 1,
+      "rejected": 0
+    },
+    "charge": {
+      "total": 3,
+      "review_candidates": 2,
+      "rejected": 1
+    }
+  }
+}
