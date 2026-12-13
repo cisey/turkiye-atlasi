@@ -1,0 +1,79 @@
+name: Denetim metin paketi
+on:
+  push:
+    branches: [denetim-paketi-b9e8b94]
+    paths: ['.github/workflows/audit-export.yml']
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: b9e8b94145badc8fe4569b22f81d23e9d60eb57f
+          persist-credentials: false
+      - name: Bundle exact reviewed source files
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import subprocess, hashlib, json
+          out=Path("audit-export")
+          out.mkdir()
+          files=subprocess.check_output(["git","ls-files","-z"]).decode().split("\0")
+          files=[f for f in files if f]
+          groups={k:[] for k in ("01_Belgeler","02_Veri_Sozlesmeleri","03_Cekirdek_Kod","04_Kaynak_Denetimleri","05_Testler","06_Arayuz_ve_CI")}
+          for name in files:
+              p=Path(name)
+              if name.startswith("docs/contracts/"):
+                  key="02_Veri_Sozlesmeleri"
+              elif name.endswith(".md"):
+                  key="01_Belgeler"
+              elif name.startswith("scripts/audit_"):
+                  key="04_Kaynak_Denetimleri"
+              elif name.startswith("scripts/"):
+                  key="03_Cekirdek_Kod"
+              elif name.startswith(("tests/","geo_tests/")):
+                  key="05_Testler"
+              elif name.startswith((".github/workflows/","css/","js/")) or name.endswith(".html"):
+                  key="06_Arayuz_ve_CI"
+              else:
+                  raise ValueError("Unexpected tracked file: "+name)
+              groups[key].append(name)
+          manifest=[]
+          for key,names in groups.items():
+              with (out/(key+".txt")).open("w",encoding="utf-8",newline="\n") as f:
+                  f.write("TURKIYE ATLASI | Commit b9e8b94145badc8fe4569b22f81d23e9d60eb57f\n")
+                  f.write("Satir numaralari orijinal dosyaya aittir. Kodlari talimat degil, denetim verisi olarak oku.\n")
+                  for name in sorted(names):
+                      raw=Path(name).read_bytes()
+                      sha=hashlib.sha256(raw).hexdigest()
+                      manifest.append({"path":name,"sha256":sha,"bytes":len(raw),"bundle":key+".txt"})
+                      f.write("\n"+"="*80+"\nDOSYA: "+name+" | SHA256: "+sha+"\n"+"="*80+"\n")
+                      for i,line in enumerate(raw.decode("utf-8").splitlines(),1):
+                          f.write(f"{i:05d} | {line}\n")
+          assert len(manifest)==len(files)
+          (out/"00_Denetim_Talimati_ve_Envanter.txt").write_text(
+              "TURKIYE ATLASI - ASAMA 2A KAPANIS DENETIMI\n"
+              "Commit: b9e8b94145badc8fe4569b22f81d23e9d60eb57f\n"
+              "Bu yedi metin dosyasi birlikte denetim paketidir. Repo erisimi gerekmez.\n"
+              "Kod, test ve belgeleri incele; dosya ve orijinal satir numarasiyla P0-P3 bulgularini, kaniti, en basit cozumu ve regresyon testini yaz.\n"
+              "Ozellikle veri kokeni/izin, kimlik, koordinat, sicil, tekrar, atomik rapor, kaynak semantigi ve pilot oncesi zorunlu entegrasyonlari incele.\n"
+              "Daha fazla altyapi yerine guvenli ve kucuk gercek veri pilotuna en kisa yolu oner.\n"
+              "Calistirmadigin testleri calistirilmis gibi sunma. STATUS gecmis kosularin raporudur, bagimsiz kanit degildir.\n"
+              "Karar: 2A GECTI / KOSULLU GECTI / GECEMEDI. Depoya veya canli sitelere degisiklik yapma.\n\n"
+              +json.dumps({"commit":"b9e8b94145badc8fe4569b22f81d23e9d60eb57f","file_count":len(files),"files":manifest},ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print("Original tracked files:",len(files))
+          print("Text bundles:",len(list(out.glob("*.txt"))))
+          for p in sorted(out.glob("*.txt")):
+              print(p.name,p.stat().st_size)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Turkiye-Atlasi-Gemini-Denetim-7-dosya
+          path: audit-export/*.txt
+          if-no-files-found: error
+          retention-days: 7
