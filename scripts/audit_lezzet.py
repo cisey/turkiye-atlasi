@@ -15,7 +15,7 @@ def normalize(value):
 
 
 PROFILE_FIELDS = ("id", "n", "c", "e", "b", "p", "y", "s", "l", "t", "A", "S", "a", "m", "f", "u", "w")
-ID_PATTERN = re.compile(r"0x[0-9a-f]+:0x[0-9a-f]+", re.I)
+ID_PATTERN = re.compile(r"0x[0-9a-f]{1,16}:0x[0-9a-f]{1,16}", re.I)
 
 def coordinate_ok(value, low, high):
     return type(value) in (int, float) and low <= value <= high and math.isfinite(value)
@@ -71,14 +71,19 @@ def audit(root):
                 profiles[key][field_type(row, key)] += 1
                 if row.get(key) == "":
                     empty_fields[key] += 1
+            name = row.get("n")
+            if not isinstance(name, str) or not name.strip():
+                report["errors"].append(f"{path.name}:{index}: invalid name")
             ident = row.get("id")
             if not isinstance(ident, str) or not ID_PATTERN.fullmatch(ident):
                 report["errors"].append(f"{path.name}:{index}: invalid id")
-            elif ident in seen:
-                report["duplicate_ids"] += 1
-                report["duplicate_locations"].append({"first": seen[ident], "repeat": location})
             else:
-                seen[ident] = location
+                ident_key = ident.casefold()
+                if ident_key in seen:
+                    report["duplicate_ids"] += 1
+                    report["duplicate_locations"].append({"first": seen[ident_key], "repeat": location})
+                else:
+                    seen[ident_key] = location
             x, y = row.get("e"), row.get("b")
             if "e" in row and "b" in row and x is None and y is None:
                 report["null_coordinate_pairs"] += 1
