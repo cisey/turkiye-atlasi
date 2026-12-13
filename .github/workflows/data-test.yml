@@ -12,6 +12,9 @@ on:
       - 'favoriler.html'
       - 'yolculuk.html'
       - 'js/yolculuk.js'
+      - 'js/rota-sozlesmesi.js'
+      - 'js/ornek-yol-agi.js'
+      - 'tests/route-contract.cjs'
       - 'tests/test_*.py'
       - 'tests/fixtures/preview-v2.json'
       - 'docs/contracts/**'
@@ -34,6 +37,7 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -m unittest discover -s tests -p 'test_*.py'
+      - run: node tests/route-contract.cjs
       - name: Build synthetic static preview packages
         if: github.ref == 'refs/heads/asama-1-mobil'
         run: python3 -m scripts.preview_package "$RUNNER_TEMP/preview-data"
