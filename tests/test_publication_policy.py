@@ -89,6 +89,15 @@ class PublicationPolicyTests(unittest.TestCase):
         for source,s in d["sources"].items():
             for field,r in s["fields"].items():
                 self.assertNotEqual(r["status"],"approved")
-                result=self.check({field:[dep(field,source,s["revision"] or REV)]},d)
+                result=self.check({"name":[dep(field,source,s["revision"] or REV)]},d)
+                self.assertNotIn("unknown_field",result["denied_fields"]["name"])
                 self.assertFalse(result["declared_permissions_pass"])
                 self.assertFalse(result["publication_approved"])
+
+    def test_raw_dependency_is_not_output_field(self):
+        d=policy()
+        d["sources"]["demo"]["fields"]["raw.city"]={"status":"pending","reason":"Sentetik","approval":None}
+        r=self.check({"province_code":[dep("raw.city")]},d)
+        self.assertEqual(r["denied_fields"]["province_code"],["pending"])
+        with self.assertRaisesRegex(ValueError,"lineage_field"):
+            self.check({"raw.city":[dep("raw.city")]},d)
