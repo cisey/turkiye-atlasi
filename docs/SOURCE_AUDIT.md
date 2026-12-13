@@ -22,3 +22,27 @@ Google Places politikası: https://developers.google.com/maps/documentation/plac
 Nominatim: https://operations.osmfoundation.org/policies/nominatim/ — toplam uygulama trafiği en fazla 1 istek/sn, autocomplete yasak, atıf ve tanımlama gerekli; üretimde varsayılan servis olarak seçilmedi. OSRM demo, tile, ODbL ve kaynak lisansları henüz tam denetlenmedi.
 ## Bekleyen
 Kaynak commit SHA, byte boyutu, 81 il sayımı, lisans/köken matrisi, istasyon kararlı kimlik ve tekrar denetimi, OSRM/tile koşulları. Aşama 0 açık; üretim aktarımı ve yayın yok.
+
+## İkinci alt adım — kaynak sürümleri ve lisans matrisi
+13 Aralık 2026 tarihinde main uçları GitHub commit API ile doğrulandı:
+- gezi-atlasi: d90b364b24e48ebd95fa5eae4718d1604f92a2c4
+- lezzet-atlasi: a629c9246a48df354c86900022d386e0ae09292c
+- yakit-sarj-atlasi: c55d6785cf69e244ede102bfd54510e965788d51
+- local-radar: 9e1060acb63f55b2192964ff9ca3899102e90881
+Bunlar bugünkü dal uçlarıdır; önceki blob ölçümlerinin bu commitlerle aynı olduğu henüz sabit ref üzerinden doğrulanmadı.
+
+| Kaynak/alan | Köken | Yayın kararı |
+|---|---|---|
+| Gezi ad/koordinat/kategori | Karma ana kaynak, OSM, diğer kaynaklar | Kayıt bazlı köken doğrulanana kadar beklet |
+| Gezi Google puan/oy/skor | Google | Statik yeniden yayın yok; uygun lisanslı yöntem araştır |
+| Gezi Google place_id | Google | Saklama istisnası var; kullanım ve eşleşme doğrulaması gerekli |
+| Gezi görsel/Müzekart/Kültür Portalı | Çeşitli | Görsel ve alan bazlı izin bekliyor |
+| Lezzet mekan verisi | Local Radar README açıkça Google Maps scraping belirtiyor | Toplu aktarım kapalı; bağımsız izinli veri veya uygun API çözümü |
+| İlçe sınırları | geoBoundaries, README CC BY 4.0 belirtiyor | Sürüm ve atıf doğrulamasıyla aday |
+| Yakıt/şarj ad, koordinat, özellik | Operatör/veri kökeni tam belgelenmemiş | İzin ve köken doğrulanana kadar beklet |
+| OSM verisi | ODbL | Atıf ve türetilmiş veri yükümlülükleriyle aday |
+
+LICENSE dosyası Gezi ve Lezzet kökünde 404; başka lisans dosyası bulunmadığı anlamına gelmez. Yakıt ve Local Radar kök LICENSE MIT; yazılım lisansı üçüncü taraf verisine otomatik izin sağlamaz.
+Resmi kaynaklar kontrol edildi: https://cloud.google.com/maps-platform/terms ; https://www.openstreetmap.org/copyright ; https://operations.osmfoundation.org/policies/tiles/ ; https://github.com/Project-OSRM/osrm-backend/wiki/Api-usage-policy .
+OSM tile: görünür atıf, referer, HTTP cache kuralları; toplu indirme ve çevrimdışı tile paketi yok. PWA yalnız kabuk ve izinli mekan verisini saklayacak. OSRM wiki mevcut demo için FOSSGIS koşullarına yönlendiriyor; eski kurallar güncel kota garantisi değil. Üretim rota sağlayıcısı seçilmedi.
+Sonraki alt adım: sabit commit üzerinden JSON ölçümü, il sayımı ve istasyon kimlik/tekrar denetimi. Aşama 0 henüz açık.
