@@ -44,3 +44,22 @@ class BatchTests(unittest.TestCase):
         self.assertEqual(len(result["accepted"]), 1)
         self.assertEqual(result["error_counts"],
                          {"hidden_or_unknown":1, "low_or_unknown_priority":1})
+
+    def test_foreign_fixture_does_not_poison_candidate(self):
+        foreign = entry()
+        foreign["row"]["_synthetic"] = False
+        result = process([entry(), foreign])
+        self.assertEqual(len(result["accepted"]), 1)
+        self.assertEqual(result["error_counts"], {"fixture_required":1})
+
+    def test_invalid_document_does_not_poison_candidate(self):
+        foreign = entry("lezzet")
+        foreign["document"]["schema_version"] = 1
+        result = process([entry("lezzet"), foreign])
+        self.assertEqual(len(result["accepted"]), 1)
+        self.assertEqual(result["error_counts"], {"schema_version_or_fixture":1})
+
+    def test_case_insensitive_collision(self):
+        result = process([entry(sid="demo-a"), entry(sid="demo-A")])
+        self.assertEqual(result["accepted"], [])
+        self.assertEqual(result["error_counts"], {"duplicate_id":2})
