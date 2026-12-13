@@ -30,6 +30,8 @@ class DistrictIndex:
         self.names = defaultdict(set)
         self.aliases = defaultdict(set)
         for row in rows:
+            if not isinstance(row, dict) or not {"province_code", "province_name", "district_id", "district_name"} <= row.keys():
+                raise ValueError("district_row_shape")
             code, province = row["province_code"], label(row["province_name"])
             did, district = row["district_id"], label(row["district_name"])
             if not isinstance(code, str) or not re.fullmatch(r"[0-9]{2}", code) or not 1 <= int(code) <= 81:
@@ -45,8 +47,10 @@ class DistrictIndex:
             self.districts[did] = (code, row["district_name"])
             self.names[code, district].add(did)
         for row in aliases:
+            if not isinstance(row, dict) or not {"source", "province_code", "district_id", "alias"} <= row.keys():
+                raise ValueError("alias_row_shape")
             source, code, did = row["source"], row["province_code"], row["district_id"]
-            if not isinstance(source, str) or not source.strip() or did not in self.districts or self.districts[did][0] != code:
+            if not isinstance(source, str) or not source.strip() or not isinstance(code, str) or not isinstance(did, str) or did not in self.districts or self.districts[did][0] != code:
                 raise ValueError("invalid_alias_target")
             self.aliases[source, code, label(row["alias"])].add(did)
 
