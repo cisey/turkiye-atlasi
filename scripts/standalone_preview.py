@@ -21,11 +21,15 @@ def standalone(output):
     css=(ROOT/"css/ortak.css").read_text(encoding="utf-8")
     theme=(ROOT/"js/tema.js").read_text(encoding="utf-8")
     script=(ROOT/"js/kesfet.js").read_text(encoding="utf-8")
+    favorites=(ROOT/"js/favoriler.js").read_text(encoding="utf-8")
+    favorite_page=(ROOT/"favoriler.html").read_text(encoding="utf-8")
+    panel=re.search(r'<section id="favorites-panel".*?</section>',favorite_page,re.S).group(0)
     html=html.replace('<link rel="stylesheet" href="./css/ortak.css">',"<style>"+css+"</style>")
-    html=html.replace('<script defer src="./js/tema.js"></script>','').replace('<script defer src="./js/kesfet.js"></script>','')
+    html=html.replace('<script defer src="./js/tema.js"></script>','').replace('<script defer src="./js/kesfet.js"></script>','').replace('<script defer src="./js/favoriler.js"></script>','')
     html=re.sub(r'<nav\b[^>]*>.*?</nav>','',html,flags=re.S)
-    html=html.replace('href="./index.html"','href="#"')
-    html=html.replace('</body>','<script>globalThis.ATLAS_PREVIEW_BYTES='+embedded+';</script><script>'+theme+'</script><script>'+script+'</script></body>')
+    html=html.replace('href="./index.html"','href="#"').replace('href="./favoriler.html"','href="#favorites-panel"')
+    html=html.replace('</main>',panel+'</main>')
+    html=html.replace('</body>','<script>globalThis.ATLAS_PREVIEW_BYTES='+embedded+';</script><script>'+theme+'</script><script>'+favorites+'</script><script>'+script+'</script></body>')
     output.write_text(html,encoding="utf-8")
     return output
 def main():
