@@ -5,6 +5,7 @@ on:
     paths:
       - 'scripts/geo_validation.py'
       - 'scripts/audit_geo_boundaries.py'
+      - 'scripts/audit_boundary_overlap.py'
       - 'geo_tests/**'
       - '.github/workflows/geo-audit.yml'
   workflow_dispatch:
@@ -21,7 +22,7 @@ jobs:
       - name: Install pinned isolated spatial dependencies
         run: |
           python3 -m venv "$RUNNER_TEMP/geo-venv"
-          "$RUNNER_TEMP/geo-venv/bin/python" -m pip install --only-binary=:all: numpy==2.2.6 shapely==2.1.2
+          "$RUNNER_TEMP/geo-venv/bin/python" -m pip install --only-binary=:all: numpy==2.2.6 shapely==2.1.2 pyproj==3.7.2
       - name: Geometry tests
         run: |
           "$RUNNER_TEMP/geo-venv/bin/python" -m unittest discover -s geo_tests -p 'test_*.py'
@@ -38,3 +39,4 @@ jobs:
           fetch "$tmp/adm2" "$base/ADM2/geoBoundaries-TUR-ADM2.geojson" 104857600
           fetch "$tmp/simplified" "$base/ADM2/geoBoundaries-TUR-ADM2_simplified.geojson" 52428800
           "$RUNNER_TEMP/geo-venv/bin/python" -m scripts.audit_geo_boundaries "$tmp/tga" "$tmp/adm1" "$tmp/adm2" "$tmp/simplified"
+          "$RUNNER_TEMP/geo-venv/bin/python" -m scripts.audit_boundary_overlap "$tmp/tga" "$tmp/adm1" "$tmp/adm2"
