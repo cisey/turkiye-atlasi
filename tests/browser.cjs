@@ -8,20 +8,25 @@ const assert = require('node:assert/strict');
     const page = await browser.newPage({viewport:{width,height:800},colorScheme:'light'});
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
+    page.on('requestfailed', req => errors.push(req.url()+' '+req.failure()?.errorText));
+    page.on('response', res => { if (res.status()>=400) errors.push(res.url()+' '+res.status()); });
     for (const name of ['index','kesfet','yolculuk','favoriler']) {
      const response = await page.goto('http://127.0.0.1:8000/turkiye-atlasi/'+name+'.html');
      assert.equal(response.status(),200);
      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+' overflow '+width);
      assert.equal(await page.locator('nav a[aria-current=page]').getAttribute('href'),'./'+name+'.html');
+     const before = await page.evaluate(()=>document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
      await page.locator('#tema').click();
      const theme = await page.locator('html').getAttribute('data-theme');
-     assert.ok(['dark','light'].includes(theme));
+     assert.equal(theme,before==='dark'?'light':'dark');
      await page.reload();
      assert.equal(await page.locator('html').getAttribute('data-theme'),theme);
      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     }
-    await page.locator('nav a[href="./index.html"]').click();
-    assert.ok(page.url().endsWith('/index.html'));
+    for (const target of ['index','kesfet','yolculuk','favoriler','index']) {
+     await page.locator('nav a[href="./'+target+'.html"]').click();
+     assert.ok(page.url().endsWith('/'+target+'.html'));
+    }
     assert.deepEqual(errors,[]);
     await page.close();
     console.log(engine.name(),width,'PASS');
