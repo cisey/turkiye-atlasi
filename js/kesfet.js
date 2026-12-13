@@ -88,20 +88,19 @@ const SESSION='turkiye-atlasi:synthetic-index:v2';
 let pinnedIndex=null;
 async function loadIndex(refresh=false){
  if(!refresh&&pinnedIndex)return pinnedIndex;
- if(!refresh&&!globalThis.ATLAS_PREVIEW_BYTES){
+ let previous=pinnedIndex?.release;
+ if(!globalThis.ATLAS_PREVIEW_BYTES){
   let cached=null;try{cached=sessionStorage.getItem(SESSION)}catch{}
-  if(cached&&cached.length<=128*1024){try{pinnedIndex=await validateIndex(JSON.parse(cached));return pinnedIndex}catch{}}
+  if(cached&&cached.length<=128*1024){try{const valid=await validateIndex(JSON.parse(cached));previous=previous||valid.release;if(!refresh){pinnedIndex=valid;return pinnedIndex}}catch{}}
  }
  const next=await validateIndex(parse(await read('index.json',128*1024)));
- const previous=pinnedIndex?.release;pinnedIndex=next;
+ pinnedIndex=next;
  if(!globalThis.ATLAS_PREVIEW_BYTES)try{sessionStorage.setItem(SESSION,JSON.stringify(next))}catch{}
  if(previous&&previous!==next.release)window.dispatchEvent(new CustomEvent('atlas-release-change',{detail:next.release}));
  return next;
 }
 // Journey explicitly loads the small synthetic pilot; discovery still lazy-loads a single package.
-globalThis.AtlasPreviewData=Object.freeze({
- async all(){
-  const index=await loadIndex();
+async function fetchAll(index){
   const rows=[],seen=new Set();
   for(const p of index.provinces)for(const c of p.categories){
    if(!c.count)continue;
@@ -113,6 +112,16 @@ globalThis.AtlasPreviewData=Object.freeze({
   }
   check(rows.length===index.count,'index_total');
   return {release:index.release,rows};
+}
+globalThis.AtlasPreviewData=Object.freeze({
+ async all(refresh=false){
+  const index=await loadIndex(refresh);
+  try{return await fetchAll(index)}catch(e){
+   if(refresh||globalThis.ATLAS_PREVIEW_BYTES||!['http_404','package_digest'].includes(e.message))throw e;
+   const next=await loadIndex(true);
+   if(next.release===index.release)throw e;
+   return fetchAll(next);
+  }
  }
 });
 if(!document.getElementById('explore-province'))return;
