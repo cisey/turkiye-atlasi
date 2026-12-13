@@ -80,6 +80,24 @@ async function read(path,max){
  try{while(true){const {done,value}=await reader.read();if(done)break;length+=value.length;check(length<=max,'file_size');chunks.push(value)}}finally{await reader.cancel().catch(()=>{});}
  const bytes=new Uint8Array(length);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.length}return bytes;
 }
+// Journey explicitly loads the small synthetic pilot; discovery still lazy-loads a single package.
+globalThis.AtlasPreviewData=Object.freeze({
+ async all(){
+  const index=await validateIndex(parse(await read('index.json',128*1024)));
+  const rows=[],seen=new Set();
+  for(const p of index.provinces)for(const c of p.categories){
+   if(!c.count)continue;
+   const bytes=await read('releases/'+index.release+'/'+c.path,2*1024*1024);
+   check(await hash(bytes)===c.sha256,'package_digest');
+   for(const row of validatePackage(parse(bytes),p.code,c.type,c.count)){
+    check(!seen.has(row.id),'global_duplicate');seen.add(row.id);rows.push(row);
+   }
+  }
+  check(rows.length===index.count,'index_total');
+  return {release:index.release,rows};
+ }
+});
+if(!document.getElementById('explore-province'))return;
 const $=id=>document.getElementById(id);
 const province=$('explore-province'),kind=$('explore-kind'),district=$('explore-district'),query=$('explore-query'),cards=$('explore-cards'),state=$('explore-state'),summary=$('explore-summary'),retry=$('explore-retry'),tabs=$('explore-tabs');
 let index=null,records=[],generation=0,ready=false,pendingFavorite=null;
