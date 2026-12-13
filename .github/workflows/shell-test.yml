@@ -31,3 +31,22 @@ jobs:
           python3 -m http.server 8000 --bind 127.0.0.1 --directory /tmp/atlas-preview &
           for i in {1..20}; do curl -fsS http://127.0.0.1:8000/turkiye-atlasi/index.html >/dev/null && break; sleep 1; done
           node tests/browser.cjs
+  preview:
+    needs: [test, browser]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          mkdir -p preview
+          cp index.html kesfet.html yolculuk.html favoriler.html preview/
+          cp -r css js preview/
+          printf '%s\n' "$GITHUB_SHA" > preview/SURUM.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: turkiye-atlasi-onizleme
+          path: preview/
+          retention-days: 7
+          if-no-files-found: error
