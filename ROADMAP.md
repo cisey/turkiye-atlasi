@@ -1,0 +1,19 @@
+# Yol haritası
+
+Her aşama kabul koşulları sağlanmadan bir sonrakine geçilmez. İlk prototipte gerçek veri yerine açıkça etiketlenmiş örnek veri kullanılabilir.
+
+| Aşama | İş | Kabul koşulu |
+|---|---|---|
+| 0 | Kaynak denetimi | Her deponun commit SHA, JSON örneği/şeması, boyutu, kayıt sayısı, lisans ve alan bazlı yeniden kullanım durumu; rota, tema, konum, SW, build yolları belgelenmiş; bilinmeyenler işaretlenmiş. |
+| 1 | Yeni depo ve temel iskelet | Ayrı turkiye-atlasi deposu, mobil kabuk, göreli yollar, test altyapısı, ayrı önizleme; mevcut siteler değişmemiş. |
+| 2 | Veri dönüştürücüler | Üç kaynak için adaptörler; küçük izinli örnek veri, kararlı kaynak kimlikleri, koordinat ve alan doğrulama, il/ilçe eşleme, tekrar raporu; testler geçiyor. |
+| 3 | Veri paketleme | İl ve tür bazlı JSON, küçük dizin, kaynak sürüm bilgisi; bozuk veri yayınlanmaz, eksik kategori diğerlerini engellemez. |
+| 4 | Ortak keşif | Harita/liste, kategori filtreleri, il/ilçe, ad araması, mesafe, kartlar, doğru orijinal mekan bağlantıları. Mobil 360–430 px ve masaüstü testleri. |
+| 5 | Yolculuk | Yakıt projesindeki rota kodu denetlenip modüler uyarlanır; başlangıç/varış, koridor filtresi, rota boyunca sıralama; kuş uçuşu sapma gerçek sürüş sapması diye sunulmaz; karşı şerit tahmini açıkça belirtilir. |
+| 6 | Favoriler ve paylaşım | Yerel kaydetme, sürümlü depolama, paylaşılabilir URL, veri kaybı/bozuk URL testleri. |
+| 7 | Otomatik güncelleme | Actions ile sabit SHA üzerinden aktarım, doğrulama, başarısızlıkta son iyi yayın korunur; manuel çalıştırma ve güncellik etiketi. |
+| 8 | PWA | Yeni depoya özel scope/cache, shell çevrimdışı, isteğe bağlı veri saklama, kota ve sürüm temizliği; eski sitelerin cache'lerine dokunulmaz. |
+| 9 | Yayın denetimi | Gerçek Pages alt yolunda 404/link/test, telefon performansı, erişilebilirlik, veri lisansı, gizlilik, rota servisi limitleri; kullanıcı kabulü ve geri dönüş prosedürü. |
+
+## MVP sınırı
+Ortak keşif ve yolculuk: gezi, yemek, akaryakıt, şarj. Önce 1–2 il pilot; ardından doğrulanmış izinli verilerle Türkiye kapsamı. Hava, yol kapanması, ücret, kamp, hesap sistemi ve native Android sonraki sürümlere bırakılır. Doğrulanmamış canlı bilgi sunulmaz.
