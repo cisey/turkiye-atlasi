@@ -56,6 +56,9 @@ def istasyon(row, kind, fixture_id):
     _fixture(row, "n")
     if kind not in ("akaryakit", "sarj"):
         raise ValueError("station_type")
+    expected = "yakit" if kind == "akaryakit" else "sarj"
+    if row.get("tur") != expected:
+        raise ValueError("station_source_type")
     # Sentetik fixture kimliği dışarıdan gelir; ad/koordinattan türetilmez.
     # Gerçek istasyonların kalıcı eşleme tablosu henüz yok.
     return _common(kind, fixture_id, row.get("n"), row.get("il"),
