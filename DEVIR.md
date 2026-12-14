@@ -15,3 +15,5 @@ Dal asama-1-mobil; hedef v0.1, üretim kilidi kapalı.
 - İlk gerçek [sicil](docs/contracts/atlas-identity-v1.json): 10 kurum UUID, 7 Wikidata alias (doğrudan öğe kontrolü), 3 bekleyen QID, 0 eski Gezi alias/pin/giriş/yayın. Derleyici düzeltmesi a6fc71f7 data CI success, shell in_progress. Yeni test katmanı yok; sonraki gerçek alan onayları ve çok kategorili adaylar.
 
 - [Müze dışı inceleme](docs/contracts/place-review-kocaeli-sakarya-2026-12-14.json): 16 aday, 7 yeni kimlik ve 9 bekletme/dışlama. Toplam 17 UUID/14 Wikidata alias/0 Gezi alias; fiziksel pin/giriş/yayın 0. Önceki CI: Veri ve Python testleri 49342931111 completed/success; Mobil iskelet testi 49342931096 completed/success. Yeni test yok. Sıradaki gerçek tier1 alan provenance ve yerel ürün kartı, ardından doğrulanmış konumlar ve diğer atlas tohumları.
+
+- Yerel ürün önizleme: `node scripts/atlas-review-preview.cjs <repo dışı yeni HTML>`; 17 gerçek yer, aynı kart motoru, il/kategori/ad filtresi ve geçici favoriler. Yayın/pin/kalıcı favori yok. Tarayıcı/telefon doğrulanmadı. Sıradaki fiziksel konum ve alan izinleri, ardından gerçek paket.
