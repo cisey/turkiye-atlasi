@@ -122,7 +122,7 @@ async function open(signal,{expectedRelease,expectedDataRelease}={}){
       s.rows=await page(mode,group,s.pages[s.p],signal);requests++;
      }
      while(s.i<s.rows.length&&results.length<50&&examined<1000){
-      const e=s.rows[s.i++];examined++;if(match(e))results.push(e);
+      const e=s.rows[s.i++];examined++;const hit=match(e);if(hit)results.push(hit===true?e:hit);
      }
      if(s.i===s.rows.length){s.p++;s.rows=null;s.i=0}
     }
@@ -148,6 +148,14 @@ async function open(signal,{expectedRelease,expectedDataRelease}={}){
   }
   return cursor('cells',groups,p=>p,r=>s<=r.lat&&r.lat<=n&&w<=r.lon&&r.lon<=e);
  }
+ function corridor(geometry,width){
+  check(globalThis.AtlasCorridor?.plan,'corridor_unavailable');
+  const plan=AtlasCorridor.plan(geometry,width);
+  const groups=plan.groups.filter(group=>Object.hasOwn(root.cells,group));
+  return cursor('cells',groups,p=>p,e=>{
+   const hit=plan.hit(e);return hit?{...e,...hit}:null;
+  });
+ }
  // Index rows are candidates, not current place metadata. Resolve selected
  // ID against the same pinned V3 release before showing actual details.
  async function resolve(candidate,signal){
@@ -158,7 +166,7 @@ async function open(signal,{expectedRelease,expectedDataRelease}={}){
   else check(row.lat===candidate.lat&&row.lon===candidate.lon,'discovery_candidate_mismatch');
   return hit;
  }
- return Object.freeze({index:root,search,bbox,resolve});
+ return Object.freeze({index:root,search,bbox,corridor,resolve});
 }
 globalThis.AtlasDiscoveryReader=Object.freeze({open});
 })();
