@@ -77,6 +77,7 @@ jobs:
             else
               python3 -m scripts.scale_release "$target/scale-preview-data" --count 200000
             fi
+            node tests/corridor-scale.cjs "$target/scale-preview-data" "${scenario#scale-}"
           done
           target="/tmp/atlas-preview/turkiye-atlasi/scale-spatial"
           mkdir -p "$target/js"
@@ -84,6 +85,7 @@ jobs:
           cp experiments/v14-next/scale-view.cjs "$target/scale-view.js"
           cp js/scale-reader.js "$target/js/"
           PYTHONPATH=. python3 experiments/v14-next/spatial_fixture.py "$target/scale-preview-data"
+          node tests/corridor-scale.cjs "$target/scale-preview-data" spatial
           for demo in basic spatial; do
             for mode in paging empty; do
               target="/tmp/atlas-preview/turkiye-atlasi/$mode-$demo"
