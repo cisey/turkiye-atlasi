@@ -10,17 +10,25 @@ const pid=n=>'synthetic:place:'+n.toString(16).padStart(32,'0');
    for(const scenario of ['balanced','skewed']){
     const ctx=await browser.newContext({viewport:{width:390,height:800}}),page=await ctx.newPage();
     try{
-     const requests=[],bodies=[],errors=[];
+     const requests=[],errors=[];
+     let measuring=null;
      page.on('pageerror',e=>errors.push(e.message));
      page.on('request',r=>{if(r.url().includes('/scale-v4-data/'))requests.push(r.url())});
-     page.on('response',r=>{if(r.url().includes('/scale-v4-data/'))bodies.push(r.body().then(b=>b.length))});
+     // Only measure the three lookup responses. Attach rejection handling
+     // immediately; a closed context must never create an unhandled promise.
+     page.on('response',r=>{
+      if(measuring&&r.url().includes('/scale-v4-data/')){
+       measuring.push(r.body().then(b=>({bytes:b.length}),error=>({error})));
+      }
+     });
      await page.goto(base+'v4-'+scenario+'/index.html');
      await page.evaluate(async()=>{window.reader=await AtlasScaleReaderV4.open()});
      assert.equal(await page.evaluate(()=>reader.index.count),200000);
      assert.equal(requests.length,1);
      const samples=[];
      for(const n of [1,100000,200000]){
-      const start=requests.length,bodyStart=bodies.length,t=performance.now();
+      const start=requests.length,t=performance.now();
+      const bodies=[];measuring=bodies;
       const hit=await page.evaluate(id=>reader.resolve(id),pid(n));
       const ms=Math.round(performance.now()-t);
       assert.equal(hit.record.id,pid(n));
@@ -29,7 +37,11 @@ const pid=n=>'synthetic:place:'+n.toString(16).padStart(32,'0');
       assert.equal(selected.length,3);
       assert.ok(selected.every(u=>!u.includes('/provinces/')));
       assert.ok(selected[0].endsWith('/index.json')&&selected[1].includes('/identity/')&&selected[2].includes('/data/'));
-      const bytes=(await Promise.all(bodies.slice(bodyStart))).reduce((s,n)=>s+n,0);
+      measuring=null;
+      assert.equal(bodies.length,3,'measured response count');
+      const measured=await Promise.all(bodies);
+      for(const m of measured)if(m.error)throw m.error;
+      const bytes=measured.reduce((s,m)=>s+m.bytes,0);
       assert.ok(bytes<=3*256*1024);
       samples.push({id:n,ms,bytes,requests:selected.length});
      }
