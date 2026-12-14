@@ -1,0 +1,97 @@
+import copy
+import json
+import unittest
+from scripts.scale_preview import (assemble, verify, generate, encode, digest,
+                                   MAX_ROOT, MAX_PART, PAGE_SIZE)
+
+
+def resign(index):
+    index["release"] = digest(encode({k:v for k,v in index.items() if k != "release"}))
+
+
+class ScalePreviewTests(unittest.TestCase):
+    def test_10000_records_all_provinces(self):
+        index, payload = assemble(generate(10_000))
+        self.assertEqual(verify(index, payload), 10_000)
+        self.assertEqual(len(index["provinces"]), 81)
+        self.assertEqual(len(index["identity"]), 256)
+        self.assertLessEqual(len(encode(index)), MAX_ROOT)
+        self.assertLessEqual(max(map(len, payload.values())), MAX_PART)
+        self.assertNotIn(b"synthetic:place:", encode(index))
+        self.assertEqual(index["published_records"], 0)
+        # Three reads for a first data page, with exact byte budget.
+        p = index["provinces"]["41"]
+        directory = json.loads(payload[p["path"]])
+        first = directory["groups"][0]["pages"][0]
+        self.assertLessEqual(len(encode(index))+len(payload[p["path"]])+len(payload[first["path"]]), 512*1024)
+
+    def test_deterministic_order(self):
+        rows = list(generate(500))
+        a = assemble(rows)
+        self.assertEqual(a, assemble(reversed(rows)))
+        self.assertEqual(verify(*a), 500)
+
+    def test_duplicate_even_across_provinces(self):
+        rows = list(generate(2))
+        rows[1]["id"] = rows[0]["id"]
+        with self.assertRaisesRegex(ValueError, "duplicate_id"):
+            assemble(rows)
+
+    def test_invalid_and_real_data_rejected(self):
+        row = next(generate(1))
+        for k, value in (("synthetic", False), ("publication_approved", True),
+                         ("province_code", "99"), ("lat", float("nan")),
+                         ("name", "Real place"), ("district_id", "unknown")):
+            with self.subTest(k=k), self.assertRaises(ValueError):
+                assemble([dict(row, **{k:value})])
+
+    def test_skew_is_split_and_all_ids_distinct(self):
+        index, payload = assemble(generate(10_000, skew=True))
+        self.assertEqual(verify(index, payload), 10_000)
+        directory = json.loads(payload[index["provinces"]["41"]["path"]])
+        group = next(g for g in directory["groups"] if g["kind"]=="sarj" and g["district"]=="demo-41-1")
+        self.assertGreaterEqual(len(group["pages"]), 36)
+        self.assertTrue(all(0 < p["count"] <= PAGE_SIZE for p in group["pages"]))
+
+    def test_corrupt_missing_or_extra_file_rejected(self):
+        index, payload = assemble(generate(20))
+        path = next(iter(payload))
+        for altered in ({**payload, path:b"bad"},
+                        {k:v for k,v in payload.items() if k != path},
+                        {**payload, "extra.json":b"{}"}):
+            with self.assertRaises(ValueError):
+                verify(index, altered)
+
+    def test_resigned_wrong_identity_target_rejected(self):
+        index, payload = assemble(generate(20))
+        prefix, desc = next(iter(index["identity"].items()))
+        directory = json.loads(payload[desc["path"]])
+        part = directory["parts"][0]
+        data = json.loads(payload[part["path"]])
+        data["entries"][0]["page"] = "data/99/gezi/unknown/0000.json"
+        payload[part["path"]] = encode(data)
+        part["sha256"] = digest(payload[part["path"]])
+        payload[desc["path"]] = encode(directory)
+        desc["sha256"] = digest(payload[desc["path"]])
+        resign(index)
+        with self.assertRaisesRegex(ValueError, "entry_target"):
+            verify(index, payload)
+
+    def test_resigned_traversal_descriptor_rejected(self):
+        index, payload = assemble(generate(20))
+        desc = next(iter(index["provinces"].values()))
+        desc["path"] = "../outside.json"
+        resign(index)
+        with self.assertRaisesRegex(ValueError, "descriptor_path"):
+            verify(index, payload)
+
+    def test_resigned_missing_identity_rejected(self):
+        index, payload = assemble(generate(20))
+        prefix = next(iter(index["identity"]))
+        desc = index["identity"].pop(prefix)
+        directory = json.loads(payload.pop(desc["path"]))
+        for part in directory["parts"]:
+            del payload[part["path"]]
+        resign(index)
+        with self.assertRaisesRegex(ValueError, "coverage"):
+            verify(index, payload)
