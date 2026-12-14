@@ -95,3 +95,26 @@ class ScalePreviewTests(unittest.TestCase):
         resign(index)
         with self.assertRaisesRegex(ValueError, "coverage"):
             verify(index, payload)
+
+    def test_long_utf8_names_split_by_bytes_without_loss(self):
+        rows = [dict(row, province_code="41", type="sarj", district_id="demo-41-1",
+                     name="Sentetik " + "ğ" * 503) for row in generate(500)]
+        index, payload = assemble(rows)
+        self.assertEqual(verify(index, payload), 500)
+        self.assertEqual((index, payload), assemble(reversed(rows)))
+        group = json.loads(payload["provinces/41.json"])["groups"][0]
+        self.assertGreater(len(group["pages"]), 2)
+        self.assertLessEqual(len(group["pages"]), 4)
+        self.assertEqual(sum(p["count"] for p in group["pages"]), 500)
+        self.assertTrue(all(0 < p["count"] <= PAGE_SIZE and
+                            len(payload[p["path"]]) <= MAX_PART for p in group["pages"]))
+        self.assertLess(group["pages"][0]["count"], PAGE_SIZE)
+        self.assertEqual([r["id"] for p in group["pages"]
+                          for r in json.loads(payload[p["path"]])["records"]],
+                         [r["id"] for r in rows])
+
+    def test_empty_release(self):
+        index, payload = assemble([])
+        self.assertEqual(verify(index, payload), 0)
+        self.assertEqual(index["provinces"], {})
+        self.assertEqual(payload, {})
