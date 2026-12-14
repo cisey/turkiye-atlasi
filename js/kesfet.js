@@ -7,7 +7,7 @@ const HEX=/^[a-f0-9]{64}$/, LEGACY=/^synthetic:(gezi|lezzet|akaryakit|sarj):[a-f
 const validId=(id,kind,format)=>typeof id==='string'&&(format===V2?STABLE.test(id):LEGACY.test(id)&&id.startsWith('synthetic:'+kind+':'));
 function check(ok,code){if(!ok)throw Error(code)}
 function object(x){return x!==null&&typeof x==='object'&&!Array.isArray(x)}
-function keys(x,list){return object(x)&&Object.keys(x).sort().join('|')===list.slice().sort().join('|')}
+function keys(x,list){return object(x)&&Object.keys(x).length===list.length&&list.every(k=>Object.hasOwn(x,k))}
 function locked(x){return object(x)&&[FORMAT,V2].includes(x.format)&&x.synthetic===true&&x.publication_approved===false}
 function canonical(x){if(Array.isArray(x))return '['+x.map(canonical).join(',')+']';if(object(x))return '{'+Object.keys(x).sort().map(k=>JSON.stringify(k)+':'+canonical(x[k])).join(',')+'}';return JSON.stringify(x)}
 // Self-contained preview only: some Android file viewers have no secure WebCrypto context.
