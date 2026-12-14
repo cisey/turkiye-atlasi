@@ -24,13 +24,12 @@ def git(root, *args):
         raise ValueError("git_object_unavailable") from exc
 
 
-def inspect_pin(root, contract, dataset, path, digest, policy, file_id,
-                fields, *, as_of):
+def read_pinned_blob(root, contract, dataset, path, digest):
     """Inspect a trusted local clone against externally reviewed pins.
 
     Neither the contract nor policy is authenticated here. The caller must
     protect both inputs. No worktree bytes, network, write, or publication.
-    Requested raw fields are a preflight subset, NOT complete output lineage.
+    Returns verified bytes in memory and metadata; no publication authorization.
     """
     if dataset not in SOURCES or dataset not in contract["datasets"]:
         raise ValueError("unknown_dataset")
@@ -59,6 +58,21 @@ def inspect_pin(root, contract, dataset, path, digest, policy, file_id,
     raw = git(root, "cat-file", "blob", blob)
     if len(raw) != size or "sha256:" + hashlib.sha256(raw).hexdigest() != digest:
         raise ValueError("snapshot_revision_mismatch")
+    return raw, {"dataset": dataset, "commit": commit, "path": path, "blob": blob,
+                 "revision": digest, "bytes": size, "repo": repo}
+
+
+def policy_file_bound(policy, pin, file_id):
+    validate_policy(policy)
+    source_policy = policy["sources"].get(SOURCES[pin["dataset"]], {})
+    item = source_policy.get("files", {}).get(file_id) if isinstance(file_id, str) else None
+    reference = "https://github.com/" + pin["repo"] + "/blob/" + pin["commit"] + "/" + pin["path"]
+    return bool(item and item["revision"] == pin["revision"] and item["reference"] == reference)
+
+
+def inspect_pin(root, contract, dataset, path, digest, policy, file_id, fields, *, as_of):
+    """Declared field subset preflight; never authenticates permission evidence."""
+    raw, pin = read_pinned_blob(root, contract, dataset, path, digest)
     try:
         doc = json.loads(raw.decode("utf-8"), object_pairs_hook=unique,
                          parse_constant=reject_constant)
@@ -68,13 +82,8 @@ def inspect_pin(root, contract, dataset, path, digest, policy, file_id,
     collections = {"I": len(doc["I"]), "ek": len(doc.get("ek", []))} if dataset == "lezzet" else {"rows": len(rows)}
     malformed = sum(not isinstance(row, dict) for row in rows)
 
-    validate_policy(policy)
     source = SOURCES[dataset]
-    # Source-wide declarations cannot stand in for exact per-file evidence.
-    source_policy = policy["sources"].get(source, {})
-    item = source_policy.get("files", {}).get(file_id) if isinstance(file_id, str) else None
-    reference = "https://github.com/" + repo + "/blob/" + commit + "/" + path
-    bound = bool(item and item["revision"] == digest and item["reference"] == reference)
+    bound = policy_file_bound(policy, pin, file_id)
     if (not isinstance(fields, dict) or not fields or
             any(not isinstance(v, str) or not v.startswith("raw.") for v in fields.values())):
         raise ValueError("requested_raw_fields")
@@ -91,8 +100,8 @@ def inspect_pin(root, contract, dataset, path, digest, policy, file_id,
                   "denied_fields": {k: ["file_pin_not_bound"] for k in fields},
                   "declared_obligations": []}
     # No row values, IDs or arbitrary input keys in this summary.
-    return {"dataset": dataset, "commit": commit, "path": path, "blob": blob,
-            "revision": digest, "bytes": size, "source_collection_counts": collections,
+    return {"dataset": dataset, "commit": pin["commit"], "path": path, "blob": pin["blob"],
+            "revision": digest, "bytes": pin["bytes"], "source_collection_counts": collections,
             "total": len(rows), "malformed_rows": malformed,
             "file_bytes_match_pin": True, "permission_file_bound": bound,
             "declared_permissions_pass": result["declared_permissions_pass"],
