@@ -113,15 +113,13 @@ async function open(signal){
    check((await hash(encoder.encode(e.id))).slice(0,2)===prefix,'identity_bucket');previous=e.id;if(e.id===id)found=e;
   }
   check(shard.entries[0].id===chosen.first&&previous===chosen.last,'identity_range');if(!found)return null;
-  // Three authenticated reads after root. If a province directory is already
-  // cached, additionally compare its descriptor without another request.
-  check(Object.prototype.hasOwnProperty.call(index.provinces,found.province),'identity_target');
-  const target={path:found.page,sha256:found.page_sha256,count:found.page_count};
-  if(cachedCode===found.province&&cachedDirectory){
-   const group=cachedDirectory.groups.find(g=>g.kind===found.kind&&g.district===found.district);
-   const d=group?.pages.find(p=>p.path===found.page);
-   check(d&&d.sha256===target.sha256&&d.count===target.count,'identity_descriptor_mismatch');
-  }
+  // The province tree is authoritative in every cache state. The V4
+  // descriptor is a redundant assertion, not permission to bypass it.
+  const directory=await getProvince(found.province,signal);
+  const group=directory?.groups.find(g=>g.kind===found.kind&&g.district===found.district);
+  const d=group?.pages.find(p=>p.path===found.page);
+  check(d&&d.sha256===found.page_sha256&&d.count===found.page_count,'identity_descriptor_mismatch');
+  const target=d;
   const rows=await dataPage(target,found.province,found.kind,found.district,signal);
   const row=rows.find(r=>r.id===id);check(row,'identity_target');
   return freeze({release:index.release,record:row});
