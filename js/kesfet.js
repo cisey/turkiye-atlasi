@@ -2,11 +2,13 @@
 (() => {
 'use strict';
 const FORMAT='atlas-synthetic-preview-v1', KINDS=['gezi','lezzet','akaryakit','sarj'], LABELS={gezi:'Gezi',lezzet:'Lezzet',akaryakit:'Akaryakıt',sarj:'Şarj'}, PROVINCES={'41':'Kocaeli','54':'Sakarya'};
-const HEX=/^[a-f0-9]{64}$/, ID=/^synthetic:(gezi|lezzet|akaryakit|sarj):[a-f0-9]{24}$/;
+const V2='atlas-synthetic-preview-v2', LEGACY_RELEASE='d616a9badab8857c09d555dfbe273c6de5e8e2d7eb684c6c1adaf7d4e771d61e';
+const HEX=/^[a-f0-9]{64}$/, LEGACY=/^synthetic:(gezi|lezzet|akaryakit|sarj):[a-f0-9]{24}$/, STABLE=/^synthetic:place:[a-f0-9]{32}$/, ID=/^synthetic:(?:(?:gezi|lezzet|akaryakit|sarj):[a-f0-9]{24}|place:[a-f0-9]{32})$/;
+const validId=(id,kind,format)=>typeof id==='string'&&(format===V2?STABLE.test(id):LEGACY.test(id)&&id.startsWith('synthetic:'+kind+':'));
 function check(ok,code){if(!ok)throw Error(code)}
 function object(x){return x!==null&&typeof x==='object'&&!Array.isArray(x)}
 function keys(x,list){return object(x)&&Object.keys(x).sort().join('|')===list.slice().sort().join('|')}
-function locked(x){return object(x)&&x.format===FORMAT&&x.synthetic===true&&x.publication_approved===false}
+function locked(x){return object(x)&&[FORMAT,V2].includes(x.format)&&x.synthetic===true&&x.publication_approved===false}
 function canonical(x){if(Array.isArray(x))return '['+x.map(canonical).join(',')+']';if(object(x))return '{'+Object.keys(x).sort().map(k=>JSON.stringify(k)+':'+canonical(x[k])).join(',')+'}';return JSON.stringify(x)}
 // Self-contained preview only: some Android file viewers have no secure WebCrypto context.
 function offlineHash(bytes){
@@ -33,8 +35,9 @@ async function hash(bytes){
 const encoder=new TextEncoder(),decoder=new TextDecoder('utf-8',{fatal:true});
 function parse(bytes){return JSON.parse(decoder.decode(bytes))}
 async function validateIndex(x){
- check(locked(x)&&keys(x,['format','synthetic','publication_approved','published_records','count','provinces','versions','release','quarantine'])&&x.published_records===0&&HEX.test(x.release),'index_schema');
+ check(locked(x)&&keys(x,['format','synthetic','publication_approved','published_records','count','provinces','versions','release','quarantine',...(x.format===V2?['migration']:[])])&&x.published_records===0&&HEX.test(x.release),'index_schema');
  check(Number.isInteger(x.count)&&x.count>=0&&x.count<=20000&&Array.isArray(x.provinces)&&x.provinces.length===2,'index_count');
+ if(x.format===V2)check(keys(x.migration,['path','sha256','from_release'])&&x.migration.path==='identity-migration.json'&&HEX.test(x.migration.sha256)&&x.migration.from_release===LEGACY_RELEASE,'migration_schema');
  const codes=new Set(),ids=new Set();let total=0;
  check(keys(x.quarantine,['groups','rows'])&&Number.isInteger(x.quarantine.groups)&&Number.isInteger(x.quarantine.rows)&&x.quarantine.groups>=0&&x.quarantine.rows>=2*x.quarantine.groups&&x.quarantine.rows<=20000,'quarantine_schema');
  for(const p of x.provinces){
@@ -44,7 +47,7 @@ async function validateIndex(x){
    check(keys(c,['type','count','path','sha256','ids'])&&KINDS.includes(c.type)&&!types.has(c.type)&&Number.isInteger(c.count)&&c.count>=0&&c.count<=20000,'category_schema');types.add(c.type);
    check(c.count===0?c.path===null&&c.sha256===null:c.path==='iller/'+p.code+'/'+c.type+'.json'&&typeof c.sha256==='string'&&HEX.test(c.sha256),'category_path');total+=c.count;
    check(Array.isArray(c.ids)&&c.ids.length===c.count,'identity_directory');
-   for(const id of c.ids){check(typeof id==='string'&&ID.test(id)&&id.startsWith('synthetic:'+c.type+':')&&!ids.has(id),'global_duplicate');ids.add(id)}
+   for(const id of c.ids){check(validId(id,c.type,x.format)&&!ids.has(id),'global_duplicate');ids.add(id)}
   }
  }
  check(total===x.count&&keys(x.versions,['path','sha256'])&&x.versions.path==='veri-surumleri.json'&&HEX.test(x.versions.sha256),'index_total');
@@ -53,11 +56,11 @@ async function validateIndex(x){
  return x;
 }
 function textOrNull(v){return v===null||typeof v==='string'&&v.length>0&&v.length<=512}
-function validatePackage(x,code,kind,count,expectedIds){
- check(locked(x)&&keys(x,['format','province','type','synthetic','publication_approved','records'])&&x.province===code&&x.type===kind&&Array.isArray(x.records)&&x.records.length===count,'package_schema');
+function validatePackage(x,code,kind,count,expectedIds,format){
+ check(locked(x)&&x.format===format&&keys(x,['format','province','type','synthetic','publication_approved','records'])&&x.province===code&&x.type===kind&&Array.isArray(x.records)&&x.records.length===count,'package_schema');
  const seen=new Set(),required=['id','name','province_code','district_id','district_name','lat','lon','type','category','synthetic','publication_approved'],allowed=new Set([...required,'brand','muzekart','donem','charge_kw','charge_type']);
  for(const r of x.records){
-  check(object(r)&&required.every(k=>Object.hasOwn(r,k))&&Object.keys(r).every(k=>allowed.has(k))&&r.synthetic===true&&r.publication_approved===false&&typeof r.id==='string'&&ID.test(r.id)&&r.id.startsWith('synthetic:'+kind+':')&&!seen.has(r.id),'record_identity');
+  check(object(r)&&required.every(k=>Object.hasOwn(r,k))&&Object.keys(r).every(k=>allowed.has(k))&&r.synthetic===true&&r.publication_approved===false&&validId(r.id,kind,format)&&!seen.has(r.id),'record_identity');
   seen.add(r.id);
   check(r.province_code===code&&r.type===kind&&typeof r.name==='string'&&r.name.startsWith('Sentetik ')&&r.name.length<=512&&textOrNull(r.category),'record_scope');
   check(Number.isFinite(r.lat)&&r.lat>=35&&r.lat<=43&&Number.isFinite(r.lon)&&r.lon>=25&&r.lon<=46,'record_coordinate');
@@ -106,12 +109,33 @@ async function fetchAll(index){
    if(!c.count)continue;
    const bytes=await read('releases/'+index.release+'/'+c.path,2*1024*1024);
    check(await hash(bytes)===c.sha256,'package_digest');
-   for(const row of validatePackage(parse(bytes),p.code,c.type,c.count,c.ids)){
+   for(const row of validatePackage(parse(bytes),p.code,c.type,c.count,c.ids,index.format)){
     check(!seen.has(row.id),'global_duplicate');seen.add(row.id);rows.push(row);
    }
   }
   check(rows.length===index.count,'index_total');
   return {release:index.release,rows};
+}
+async function migrationPlan(index,items){
+ check(index.format===V2,'migration_version');
+ const bytes=await read('releases/'+index.release+'/'+index.migration.path,128*1024);
+ check(await hash(bytes)===index.migration.sha256,'migration_digest');
+ const doc=parse(bytes),fields=['id','type','province_code','name','district_name'];
+ check(keys(doc,['format','synthetic','publication_approved','from_release','entries'])&&doc.format==='atlas-synthetic-migration-v1'&&doc.synthetic===true&&doc.publication_approved===false&&doc.from_release===LEGACY_RELEASE&&Array.isArray(doc.entries)&&doc.entries.length===index.count,'migration_schema');
+ const {rows}=await fetchAll(index),targets=new Map(rows.map(r=>[r.id,r])),mapping=new Map(),used=new Set();
+ for(const e of doc.entries){
+  check(keys(e,['old','new_id'])&&keys(e.old,fields)&&validId(e.old.id,e.old.type,FORMAT)&&KINDS.includes(e.old.type)&&Object.hasOwn(PROVINCES,e.old.province_code)&&STABLE.test(e.new_id)&&!mapping.has(e.old.id)&&!used.has(e.new_id),'migration_entry');
+  const target=targets.get(e.new_id);
+  check(target&&fields.filter(k=>k!=='id').every(k=>e.old[k]===target[k]),'migration_target');
+  mapping.set(e.old.id,e);used.add(e.new_id);
+ }
+ const next=items.map(item=>{
+  if(STABLE.test(item.id)){check(AtlasFavorites.matches(item,targets.get(item.id),index.release),'migration_unresolved');return item}
+  const e=mapping.get(item.id);check(e&&item.release===LEGACY_RELEASE&&fields.every(k=>item[k]===e.old[k]),'migration_unresolved');
+  const row=targets.get(e.new_id);return {...Object.fromEntries(fields.map(k=>[k,row[k]])),release:index.release};
+ });
+ check(new Set(next.map(x=>x.id)).size===next.length,'migration_duplicate');
+ return next;
 }
 globalThis.AtlasPreviewData=Object.freeze({
  async all(refresh=false){
@@ -245,6 +269,22 @@ function advancedMatch(r){
  return true;
 }
 $('advanced-reset').addEventListener('click',()=>{for(const s of advancedFields.querySelectorAll('select'))s.value='';render()});
+let migrationBusy=false;
+const migrationButton=el('button','Eski favorileri yeni kimliklere aktar','favorite-open');migrationButton.type='button';migrationButton.id='favorites-migrate';migrationButton.hidden=true;$('favorite-feedback').after(migrationButton);
+migrationButton.addEventListener('click',async()=>{
+ if(migrationBusy||index?.format!==V2)return;
+ const source=AtlasFavorites.migrationSnapshot(),current=index;
+ if(source.status!=='ok'||!source.items.some(x=>LEGACY.test(x.id)))return;
+ migrationBusy=true;migrationButton.disabled=true;
+ try{
+  const next=await migrationPlan(current,source.items);
+  check(index===current,'migration_release_changed');
+  if(!confirm('Doğrulanan '+next.length+' favori yeni kimliklere aktarılsın mı? Eski listenin ham yedeği cihazında korunacak.'))return;
+  const result=await AtlasFavorites.migrate(source.raw,next);
+  refreshFavorites();$('favorite-feedback').textContent=result.status==='ok'?'Favoriler aktarıldı. Eski liste yedeklendi.':AtlasFavorites.message(result.status);
+ }catch(e){$('favorite-feedback').textContent='Favoriler aktarılmadı. Eski liste korunuyor. ('+e.message+')'}
+ finally{migrationBusy=false;migrationButton.disabled=false}
+});
 function refreshFavorites(){
  const result=AtlasFavorites.read(),saved=new Map(result.items.map(x=>[x.id,x]));
  for(const button of cards.querySelectorAll('.favorite-toggle')){
@@ -253,6 +293,7 @@ function refreshFavorites(){
   button.textContent=active?'♥ Favoride':item?'Favori incele':'♡ Favoriye ekle';
   button.setAttribute('aria-pressed',String(active));
  }
+ migrationButton.hidden=index?.format!==V2||result.status!=='ok'||!result.items.some(x=>LEGACY.test(x.id));
  $('favorites-link').textContent=result.status==='ok'?'♡ Favoriler · '+result.items.length:'♡ Favoriler';
  $('favorite-feedback').textContent=AtlasFavorites.message(result.status);
 }
@@ -287,7 +328,7 @@ async function select(){
  try{
   const p=index.provinces.find(p=>p.code===province.value),c=p?.categories.find(c=>c.type===kind.value);check(c,'selection');
   let rows=[];
-  if(c.count){const bytes=await read('releases/'+index.release+'/'+c.path,2*1024*1024);check(await hash(bytes)===c.sha256,'package_digest');rows=validatePackage(parse(bytes),p.code,c.type,c.count,c.ids)}
+  if(c.count){const bytes=await read('releases/'+index.release+'/'+c.path,2*1024*1024);check(await hash(bytes)===c.sha256,'package_digest');rows=validatePackage(parse(bytes),p.code,c.type,c.count,c.ids,index.format)}
   if(ticket!==generation)return;
   records=rows;ready=true;districtOptions();setupAdvanced();render();
   if(target){const item=AtlasFavorites.read().items.find(x=>x.id===target),row=rows.find(r=>r.id===target);pendingFavorite=null;if(item&&row&&AtlasFavorites.matches(item,row,index.release)){query.value='';render();focusRow(target,true)}else $('favorite-feedback').textContent='Favori bu sürümde doğrulanamadı (kimlik, sürüm veya konum değişmiş olabilir). Kayıt korunuyor.'}
