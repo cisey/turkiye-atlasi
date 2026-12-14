@@ -9,13 +9,14 @@ const vm=require('node:vm');
 const temp=fs.mkdtempSync(path.join(os.tmpdir(),'atlas-v4-'));
 const root=path.join(temp,'scale-v4-data');
 const base='http://127.0.0.1/turkiye-atlasi/scale-v4-data/';
-const requests=[];let corrupt=null,override=null;
+const requests=[];let corrupt=null,override=null,stall=false,fastTimeout=false;
 (async()=>{
  execFileSync('python3',['experiments/v14-identity/reader_fixture.py',root],{stdio:'pipe'});
- const context={crypto:webcrypto,TextEncoder,TextDecoder,Uint8Array,URL,location:{href:'http://127.0.0.1/turkiye-atlasi/scale-demo.html'},
-  fetch:async url=>{
+ const context={crypto:webcrypto,TextEncoder,TextDecoder,Uint8Array,URL,AbortController,clearTimeout,setTimeout:(fn,ms)=>setTimeout(fn,fastTimeout?30:ms),location:{href:'http://127.0.0.1/turkiye-atlasi/scale-demo.html'},
+  fetch:async (url,options)=>{
    assert.ok(url.href.startsWith(base));
    const relative=url.href.slice(base.length);requests.push(relative);
+   if(stall)return new Promise((_,reject)=>options.signal.addEventListener('abort',()=>reject(options.signal.reason),{once:true}));
    const raw=override?override(relative):fs.readFileSync(path.join(root,relative));
    return new Response(corrupt&&relative.includes(corrupt)?Buffer.from('{}'):raw);
   }};
@@ -44,6 +45,19 @@ const requests=[];let corrupt=null,override=null;
  assert.equal((await cold.resolve(id)).record.id,id);
  assert.equal(requests.length-start,4);
  assert.equal(requests.slice(start).filter(p=>p.includes('/provinces/')).length,1);
+ const multiStart=requests.length;
+ const [p54a,p54b]=await Promise.all([cold.province('54'),cold.province('54')]);
+ assert.equal(p54a,p54b);assert.equal(requests.length-multiStart,1);
+ const after54=requests.length;
+ assert.equal((await cold.resolve(id)).record.id,id);assert.equal(requests.length-after54,3);
+ const ac=new AbortController(),cancelled=cold.province('06',ac.signal),survivor=cold.province('06');
+ ac.abort(Error('caller_cancelled'));
+ await assert.rejects(cancelled,/caller_cancelled/);assert.equal((await survivor).province,'06');
+ fastTimeout=true;stall=true;
+ await assert.rejects(cold.province('34'),/network_timeout/);
+ stall=false;fastTimeout=false;
+ assert.equal((await cold.province('34')).province,'34');
+
  corrupt='/data/';await assert.rejects(cold.resolve(id),/part_digest/);corrupt=null;
  const absent=await cold.resolve('synthetic:place:'+'f'.repeat(32));assert.equal(absent,null);
  await assert.rejects(cold.page('../','gezi','demo-41-1'),/province_code/);
@@ -90,5 +104,7 @@ const requests=[];let corrupt=null,override=null;
  };
  await rejectShadow();await forged.province('41');await rejectShadow();
  await forged.province('54');await rejectShadow();
- console.log('SCALE V4 READER PASS: 3 first view, 3 warm/4 cold, independent pin and shadow rejection in every cache state');
+ for(const code of ['01','02','03','04','05','06','07','08'])await forged.province(code);
+ const evicted=requests.length;await rejectShadow();assert.ok(requests.slice(evicted).some(p=>p.includes('/provinces/41.json')));
+ console.log('SCALE V4 READER PASS: 3 first view, 3 warm/4 cold, independent pin, shared LRU, caller abort, timeout and shadow rejection including eviction');
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>fs.rmSync(temp,{recursive:true,force:true}));
