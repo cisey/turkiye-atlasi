@@ -39,3 +39,5 @@ Yerel ekran favorileri kaynak referansı olarak saklar, JSON yedeği alabilir; k
 Tümü seçeneği ile seçili ilde dört tür birlikte okunur; GPX iz veya GeoJSON çizgisiyle 1–20 km yaklaşık koridor filtresi vardır. Rota çizgisi yerelde kalır, sürüş mesafesi değildir; çok il ve otomatik rota üretimi henüz yok.
 
 Yerel ekranda en fazla 8 il seçilebilir; karttan veya koordinatla başlangıç/varış belirlenip yalnız düğmeye basıldığında OSRM demo servisinden araç rotası istenir. Servis ücretsiz, makul kişisel kullanımla sınırlı ve garantisizdir; GPX/GeoJSON alternatifi korunur. Koridor mesafesi sürüş sapması değildir.
+
+Rota sonuçları başlangıçtan yaklaşık geçiş sırasına veya rotaya yakınlığa göre sıralanır. Topografya/OSM il sınırları ile yaklaşık il önerisi (1 km örnekleme, sekiz il sınırı); rota şeması ve tür renkleri. Kısa geçişler ve komşu il koridoru eksik olabilir.

@@ -29,3 +29,5 @@ Dal asama-1-mobil; hedef v0.1, üretim kilidi kapalı.
 - Ortak yerel ekran: Tümü (tek il, dört tür), ortak filtre, eksik kaynak uyarısı. GPX/GeoJSON izini bellekte aç, 1–20 km kuş uçuşu rota koridoru; sürüş sapması/rota üretimi değil. JS syntax ve üç nokta hesap kontrolü PASS; telefon/CORS/gerçek GPX bekliyor. Sıradaki gerçek tarayıcı ve kolay rota seçimi/çok il. Main/üç atlas/yayın korunur.
 
 - Çok il (en fazla 8), karttan başlangıç/varış veya elle koordinat; kullanıcı isteğiyle ücretsiz OSRM demo araç rotası (atıf, timeout, GPX alternatif), rota yakınındaki kayıtlar seçili illerde. JS syntax/uç sırası PASS, canlı OSRM/CORS/telefon bekliyor. Sıradaki gerçek kullanım doğrulaması ve rota boyunca sıralama/şema. Main/üç atlas/yayın korunur.
+
+- Rota sırası/şema: yaklaşık birikimli km, yakınlık sıralaması, B/V çizgisi ve tür renkleri. Topografya sabit 81 il sınırı SHA256 ile, 1 km örneklemeden öneri; <=8 otomatik seçim, uzun rotada manuel grup. JS syntax/sıra kontrolü PASS; gerçek tarayıcı/telefon/OSRM bekliyor. Yeni test yok. Sıradaki gerçek kullanım ve sokak haritası.
