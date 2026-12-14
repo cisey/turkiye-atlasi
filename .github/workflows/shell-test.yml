@@ -36,6 +36,7 @@ jobs:
       - run: python3 -m unittest discover -s tests -p 'test_shell.py'
       - run: node --check js/tema.js && node --check js/kesfet.js && node --check js/favoriler.js && node --check js/yolculuk.js && node --check js/rota-sozlesmesi.js && node --check js/ornek-yol-agi.js
       - run: node tests/route-contract.cjs
+      - run: node --check js/scale-reader.js && node tests/scale-reader.cjs
   browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
