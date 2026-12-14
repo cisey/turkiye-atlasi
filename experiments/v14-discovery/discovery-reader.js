@@ -101,7 +101,7 @@ async function open(signal,{expectedRelease,expectedDataRelease}={}){
   if(mode==='names')check(cut(doc.entries[0].key,16)===d.first&&cut(prev.key,16)===d.last,'discovery_range');
   return freeze(doc.entries);
  }
- function cursor(mode,groups,select,match){
+ function cursor(mode,groups,select,match,limit=50){
   // Only one directory and one page retained. Each explicit next() scans at
   // most 4 new parts (1 MiB), yields at most 50 rows, and is transactional.
   let state={g:0,pages:null,p:0,rows:null,i:0},busy=false;
@@ -109,7 +109,7 @@ async function open(signal,{expectedRelease,expectedDataRelease}={}){
    check(!busy,'discovery_cursor_busy');busy=true;
    const s={...state},results=[];let requests=0,examined=0;
    try{
-    while(s.g<groups.length&&results.length<50&&examined<1000){
+    while(s.g<groups.length&&results.length<limit&&examined<1000){
      if(signal?.aborted)throw signal.reason;
      const group=groups[s.g];
      if(!s.pages){
@@ -121,7 +121,7 @@ async function open(signal,{expectedRelease,expectedDataRelease}={}){
       if(requests===4)break;
       s.rows=await page(mode,group,s.pages[s.p],signal);requests++;
      }
-     while(s.i<s.rows.length&&results.length<50&&examined<1000){
+     while(s.i<s.rows.length&&results.length<limit&&examined<1000){
       const e=s.rows[s.i++];examined++;const hit=match(e);if(hit)results.push(hit===true?e:hit);
      }
      if(s.i===s.rows.length){s.p++;s.rows=null;s.i=0}
@@ -148,13 +148,47 @@ async function open(signal,{expectedRelease,expectedDataRelease}={}){
   }
   return cursor('cells',groups,p=>p,r=>s<=r.lat&&r.lat<=n&&w<=r.lon&&r.lon<=e);
  }
- function corridor(geometry,width){
+ function corridorCursor(geometry,width,limit){
   check(globalThis.AtlasCorridor?.plan,'corridor_unavailable');
   const plan=AtlasCorridor.plan(geometry,width);
   const groups=plan.groups.filter(group=>Object.hasOwn(root.cells,group));
   return cursor('cells',groups,p=>p,e=>{
    const hit=plan.hit(e);return hit?{...e,...hit}:null;
-  });
+  },limit);
+ }
+ function corridor(geometry,width){return corridorCursor(geometry,width,50)}
+ // Exact first 50 by the represented geometry after a complete scan.
+ // Intermediate rankings are explicitly provisional; never auto-drain.
+ function rankedCorridor(geometry,width){
+  const scan=corridorCursor(geometry,width,1000);
+  let best=[],matched=0,examined=0,complete=false,busy=false;
+  const order=(a,b)=>a.along_geometry_m-b.along_geometry_m||a.geometry_offset_m-b.geometry_offset_m||(a.id<b.id?-1:a.id>b.id?1:0);
+  return Object.freeze({async next(signal){
+   check(!busy,'discovery_cursor_busy');busy=true;
+   try{
+    if(complete)return freeze({status:'complete',results:best,matched,examined_total:examined,requests:0,examined:0,ranking:'first50'});
+    const batch=await scan.next(signal);
+    best=[...best,...batch.results].sort(order).slice(0,50);
+    matched+=batch.results.length;examined+=batch.examined;complete=batch.status==='complete';
+    return freeze({status:batch.status,results:best,matched,examined_total:examined,requests:batch.requests,examined:batch.examined,ranking:complete?'first50':'provisional'});
+   }finally{busy=false}
+  }});
+ }
+ // Counts are for complete one-degree cells from the verified root, not
+ // exact counts in a clipped rectangle. No data parts are fetched.
+ function overview(s,w,n,e){
+  check([s,w,n,e].every(Number.isFinite)&&35<=s&&s<=n&&n<=43&&25<=w&&w<=e&&e<=46,'bbox_bounds');
+  const [y0,x0]=cell(s,w).split('-').map(Number),[y1,x1]=cell(n,e).split('-').map(Number);
+  const cells=[];let lower=0,upper=0;
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+   const group=String(y).padStart(2,'0')+'-'+String(x).padStart(2,'0'),d=root.cells[group];
+   if(!d)continue;
+   const south=35+y,west=25+x,north=south+1,east=west+1;
+   const full=s<=south&&w<=west&&n>=north&&e>=east;
+   cells.push({group,south,west,north,east,count:d.count,coverage:full?'full':'partial'});
+   upper+=d.count;if(full)lower+=d.count;
+  }
+  return freeze({cells,lower,upper,exact:lower===upper,scope:'whole-cell-counts'});
  }
  // Index rows are candidates, not current place metadata. Resolve selected
  // ID against the same pinned V3 release before showing actual details.
@@ -166,7 +200,7 @@ async function open(signal,{expectedRelease,expectedDataRelease}={}){
   else check(row.lat===candidate.lat&&row.lon===candidate.lon,'discovery_candidate_mismatch');
   return hit;
  }
- return Object.freeze({index:root,search,bbox,corridor,resolve});
+ return Object.freeze({index:root,search,bbox,corridor,rankedCorridor,overview,resolve});
 }
 globalThis.AtlasDiscoveryReader=Object.freeze({open});
 })();
