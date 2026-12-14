@@ -139,11 +139,15 @@ def verify_release(root,payload):
     if actual!=set(payload) or any((root/k).read_bytes()!=v for k,v in payload.items()):
         raise ValueError("release_content_mismatch")
 
-def build(root):
+def build(root, *, identity_v2=False):
     root=Path(root)
     if root.name!="preview-data" or root.is_symlink():
         raise ValueError("preview_output_directory")
-    index,payload=assemble()
+    if identity_v2:
+        from scripts.identity_preview import assemble_identity_preview
+        index,payload=assemble_identity_preview()
+    else:
+        index,payload=assemble()
     root.mkdir(parents=True,exist_ok=True)
     releases=root/"releases"
     if releases.is_symlink():
@@ -182,8 +186,9 @@ def build(root):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("output",type=Path,help="isolated preview-data directory")
+    p.add_argument("--identity-v2", action="store_true", help="isolated V13 synthetic identity package")
     a=p.parse_args()
-    report=build(a.output)
+    report=build(a.output, identity_v2=a.identity_v2)
     print(json.dumps({"release":report["release"],"records":report["count"],
                       "packages":sum(x["count"]>0 for p in report["provinces"] for x in p["categories"]),
                       "synthetic":True,"published_records":0,"quarantine":report["quarantine"]},sort_keys=True))
