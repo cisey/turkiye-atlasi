@@ -2,6 +2,12 @@
 
 Mobil öncelikli, statik, modüler Türkiye keşif ve yolculuk platformu. Mevcut üç uygulamayı değiştirmeden ortak bir harita, arama ve rota arayüzünde birleştirmek hedeflenir.
 
+## 📚 Proje hafızası ve devir rehberi
+
+**[Kaldığın yerden devam et — DEVIR.md](DEVIR.md)** · **[Tüm ayrıntılı çalışma geçmişi — STATUS.md](STATUS.md)**
+
+Başlangıçtan bugüne yapılan işler, commit ve test kanıtları, kararlar, hatalar, çözüm yolları ve sıradaki görevler burada. Her çalışma grubunda kullanıcı hatırlatmadan güncellenir. Kota dolarsa veya model değişirse önce bu iki belgeyi oku.
+
 ## Kaynak depolar
 - https://github.com/cisey/gezi-atlasi — gezi, kültür, Müzekart
 - https://github.com/cisey/lezzet-atlasi — restoranlar, il bazlı veri
