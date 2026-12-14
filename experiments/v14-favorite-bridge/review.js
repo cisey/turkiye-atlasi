@@ -46,31 +46,37 @@ async function mapping(){
  const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
  check(hash===pins.mappingHash,'mapping_pin');
  const doc=AtlasScaleReader.parseJSON(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
- check(doc.format==='atlas-synthetic-favorite-bridge-v1'&&doc.synthetic===true&&doc.publication_approved===false&&doc.target_release===pins.targetRelease&&hex(doc.v1_release)&&hex(doc.v2_release)&&Array.isArray(doc.entries)&&doc.entries.length===6,'mapping_schema');
+ check(exact(doc,['format','synthetic','publication_approved','ledger_blob','v1_release','v2_release','target_release','entries','coverage'])&&typeof doc.ledger_blob==='string'&&/^[a-f0-9]{40}$/.test(doc.ledger_blob)&&doc.format==='atlas-synthetic-favorite-bridge-v1'&&doc.synthetic===true&&doc.publication_approved===false&&doc.target_release===pins.targetRelease&&hex(doc.v1_release)&&hex(doc.v2_release)&&Array.isArray(doc.entries)&&doc.entries.length===6,'mapping_schema');
  const reader=await AtlasScaleReader.open(undefined,{expectedRelease:pins.targetRelease});
- const v1=new Set(),v2=new Set(),projected=[],unresolved=[];
+ const v1=new Set(),v2=new Set(),projected=[],unresolved=[],verified=new Map();
  for(const e of doc.entries){
-  check(oldValid(e.v1,1)&&oldValid(e.v2,2)&&e.v1.release===doc.v1_release&&e.v2.release===doc.v2_release&&!v1.has(e.v1.id)&&!v2.has(e.v2.id)&&same(e.v1,e.v2,['type','province_code','name','district_name']),'mapping_entry');
+  check(exact(e,['v1','v2','target_id','old_lat','old_lon'])&&Number.isFinite(e.old_lat)&&e.old_lat>=35&&e.old_lat<=43&&Number.isFinite(e.old_lon)&&e.old_lon>=25&&e.old_lon<=46&&oldValid(e.v1,1)&&oldValid(e.v2,2)&&e.v1.release===doc.v1_release&&e.v2.release===doc.v2_release&&!v1.has(e.v1.id)&&!v2.has(e.v2.id)&&same(e.v1,e.v2,['type','province_code','name','district_name']),'mapping_entry');
   v1.add(e.v1.id);v2.add(e.v2.id);
   if(e.target_id===null){check(await reader.resolve(e.v2.id)===null,'unresolved_in_projection');unresolved.push(e.v2.id)}
-  else{check(e.target_id===e.v2.id,'mapping_identity');projected.push(e.target_id)}
+  else{
+   check(e.target_id===e.v2.id,'mapping_identity');
+   const hit=await reader.resolve(e.target_id);check(hit&&hit.release===doc.target_release,'target_missing');
+   const t=snap(hit.record,hit.release);
+   check(targetValid(t)&&t.id===e.v2.id&&same(t,e.v2,['type','province_code','name'])&&t.lat===e.old_lat&&t.lon===e.old_lon,'target_snapshot');
+   projected.push(e.target_id);verified.set(t.id,t);
+  }
  }
  check(exact(doc.coverage,['active_projected','active_unresolved'])&&JSON.stringify(projected.sort())===JSON.stringify(doc.coverage.active_projected)&&JSON.stringify(unresolved.sort())===JSON.stringify(doc.coverage.active_unresolved)&&reader.index.count===projected.length,'mapping_coverage');
- return {doc,reader};
+ return {doc,verified};
 }
 async function prepare(version,raw){
  const key='v'+version;
  const items=readList(raw[version-1],'atlas-synthetic-favorites-v'+version,x=>oldValid(x,version));
  const targets=readList(raw[2],FORMAT,targetValid);
- const {doc,reader}=await mapping(),entries=new Map(doc.entries.map(e=>[e[key].id,e]));
+ const {doc,verified}=await mapping(),entries=new Map(doc.entries.map(e=>[e[key].id,e]));
+ // Every previously copied item must belong to the same pinned projection.
+ for(const t of targets){const expected=verified.get(t.id);check(expected&&same(expected,t,targetFields),'target_conflict')}
  const byID=new Map(targets.map(t=>[t.id,t])),adds=[],lines=[];
  for(const item of items){
   const e=entries.get(item.id);
   if(!e||!same(item,e[key],oldFields)){lines.push({name:item.name,reason:'Eski kayıt/sürüm doğrulanamadı; korunuyor.'});continue}
   if(e.target_id===null){lines.push({name:item.name,reason:'Aktif kimlik korunuyor; ilçe belirsiz, kopyalanmayacak.'});continue}
-  const hit=await reader.resolve(e.target_id);check(hit&&hit.release===doc.target_release,'target_missing');
-  const t=snap(hit.record,hit.release);
-  check(targetValid(t)&&t.id===e.v2.id&&same(t,item,['type','province_code','name'])&&t.lat===e.old_lat&&t.lon===e.old_lon,'target_snapshot');
+  const t=verified.get(e.target_id);check(t,'target_missing');
   const existing=byID.get(t.id);
   if(existing){check(same(existing,t,targetFields),'target_conflict');lines.push({name:item.name,reason:'Aynı doğrulanmış hedef zaten var.'});continue}
   byID.set(t.id,t);adds.push(t);lines.push({name:item.name,reason:'Kopyalama önerisi · '+t.lat+', '+t.lon+' · '+t.district_id});
@@ -99,12 +105,16 @@ $('confirm').onclick=async()=>{
   // Revalidate bytes before locking; CAS and ticket checked again inside locks.
   const fresh=await prepare(p.version,p.raw);
   check(fresh.adds.length&&fresh.next===p.next,'proposal_changed');
-  await navigator.locks.request(OLD[0],{mode:'exclusive'},()=>navigator.locks.request(OLD[1],{mode:'exclusive'},()=>navigator.locks.request(KEY,{mode:'exclusive'},()=>{
+  // Never queue behind another tab indefinitely: refuse if any lock is busy.
+  const locked=(key,fn)=>navigator.locks.request(key,{mode:'exclusive',ifAvailable:true},lock=>{
+   check(lock,'lock_busy');return fn();
+  });
+  await locked(OLD[0],()=>locked(OLD[1],()=>locked(KEY,()=>{
    check(p.ticket===epoch&&proposal===p&&unchanged(p.raw),'storage_conflict');
    localStorage.setItem(KEY,p.next);
   })));
   clear();state('saved','Onaylanan öneriler ayrı deneme listesine kopyalandı.');
- }catch(e){clear();state('error','Kopyalanmadı; eski listeler korunuyor.')}finally{disable(false)}
+ }catch(e){if(p.ticket===epoch){clear();state('error','Kopyalanmadı; eski listeler korunuyor.')}}finally{disable(false)}
 };
 window.addEventListener('storage',e=>{if(e.key===null||[...OLD,KEY].includes(e.key)){clear();state('conflict','Başka sekmede liste değişti; yeniden incele.')}});
 })();
