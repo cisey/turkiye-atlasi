@@ -95,3 +95,5 @@ Kullanıcı talebiyle yerel uygulamanın başlangıç ili Sakarya yerine Gaziant
 - Kullanıcı onayıyla AGENTS.md kota tasarrufu kuralları güncellendi; küçük UI değişiklikleri için tam belge taraması ve tekrarlı denetim yok. Sıradaki: Yolculuk haritası ve rota akışı.
 
 - Android geri bildirimi: Adapazarı–Nizip 1046,9 km OSRM ve 13 il önerisi başarılı; 8 il sınırı listeyi engelledi. Yolculukta rota mevcutken il sınırı kaldırıldı, önerilen iller otomatik yüklenir (sıralı işler), sonuç türü ve temel filtreler yolculuk görünümünde erişilebilir. Rota metinleri kısaltıldı. JS syntax PASS; 13 il canlı yükleme/Android henüz doğrulanmadı. Harita sorunu açık.
+
+- Yolculuk: il listesi artık ilk temas tekil sırası değil, yaklaşık km aralıklarıyla ardışık geçişleri (tekrar giriş dahil) gösterir; veri yükleme için tekil il listesi korunur. OSRM alternatifleri varsa ayrı seçim; seçilen rotaya göre il ve kayıtlar yeniden yüklenir. JS syntax ve A-B-A geçiş kontrolü PASS; canlı OSRM alternatifleri ve Adapazarı–Nizip gerçek geometrisi henüz doğrulanmadı. Harita/GPS açık.
