@@ -19,3 +19,5 @@ Dal asama-1-mobil; hedef v0.1, üretim kilidi kapalı.
 - Yerel ürün önizleme: `node scripts/atlas-review-preview.cjs <repo dışı yeni HTML>`; 17 gerçek yer, aynı kart motoru, il/kategori/ad filtresi ve geçici favoriler. Yayın/pin/kalıcı favori yok. Tarayıcı/telefon doğrulanmadı. Sıradaki fiziksel konum ve alan izinleri, ardından gerçek paket.
 
 - İlk [koordinat incelemesi](docs/contracts/coordinate-review-kocaeli-sakarya-2026-12-14.json): 5 CC0 aday, Justinianus UNESCO ve Wikidata 426 m fark. Yerel kartta etiketli inceleme bağlantıları var; üretim koordinatı/giriş/rota onayı 0. Selim Sırrı Paşa revizyonu eski. Yeni test yok. Sıradaki bağımsız fiziksel kanıt ve diğer atlas kaynak envanteri.
+
+- Kullanıcı mevcut üç atlas verisini kullanmaya izin verdi: öncelik eski veriyi toplu kullanma, tekrar araştırma değil. Gezi build_data.py Google konumuyla bazı lat/lon alanlarını değiştirebiliyor; Google kimlik kontrolü ayrı. Kaynak dosyalar erişilebilir, tüm kayıt kökeni henüz ayrılmadı. İzinli alanlar aktarılır, Google kökenli/belirsiz alanlar yeni public pakete kopyalanmaz; dış bağlantılar, ücretsiz çalışma, main/üç atlas korunur. Sıradaki toplu köken ayrımı.

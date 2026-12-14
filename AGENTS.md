@@ -20,3 +20,6 @@ Bir kullanıcı çıktısı başına kod, ilgili test ve checkpoint; mümkünse 
 
 ## Kullanıcı kararı — test kapsamı
 14 Aralık 2026: Testleri abartma. Yeni sentetik katman/tekrarlı denetim yerine gerçek kayıt, koordinat ve kullanılabilir ürün ilerlemesi; sadece değişikliğin riskine uygun mevcut hedefli test veya basit veri kontrolü. Kritik güvenlik ve yayın kapıları korunur.
+
+## Kullanıcı kararı — mevcut atlas verilerini yeniden kullan (14 Aralık 2026)
+Kullanıcı mevcut üç atlas deposundaki konum verilerini, Google'dan toplanmış olanlar dahil, Türkiye Atlası çalışmasında kullanmaya izin verdi. Eski kayıtlar öncelikli başlangıç noktasıdır; her mekânı baştan araştırma. Depolar salt okunur kalır. Kullanıcı izni kendi verisi ve depo erişimi içindir; üçüncü tarafın lisans/kullanım koşulları yerine geçmez. Kaynağı ve yeniden dağıtım izni açık olan koordinatları toplu aktar; Google kaynaklı veya belirsiz koordinatları onaylı üretim paketine kopyalama, yeni API çağrısı yapma. Gerekirse mevcut kaynak atlasın sayfasına ya da Google Haritalar'ın izinli dış bağlantısına yönlendir. Kimlik ve koordinat kökeni ayrı; Google ile eşleşmiş bir kayıt otomatik olarak Google koordinatı taşımaz. Öncelik mevcut dosyalardan toplu alan-kökeni ayrımı, sadece şüpheli kayıtları ayrıca inceleme. Üretim kilidi, ücretsiz çalışma ve üç mevcut sitenin korunması sürer.
