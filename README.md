@@ -9,7 +9,12 @@ Mobil öncelikli, statik, modüler Türkiye keşif ve yolculuk platformu. Mevcut
 - https://github.com/cisey/local-radar — lezzet veri üreticisi; mevcut işleyiş korunacak.
 
 ## Güncel durum — 14 Aralık 2026
-`asama-1-mobil` geliştirme dalında V12 sentetik keşif, harita, favori, yolculuk ve rota sözleşmesi prototipi bulunur. Gerçek veri yayını kapalıdır; iki ilde 6 sentetik kayıt vardır. Carbon'un bağımsız denetimi V11 için koşullu prototip geçişi, gerçek üretim için kaldı kararı vermiştir. V12 düzeltmeleri sürüm kurtarma, favori onarım yedekleri, rota doğrulaması ve CI kapsamını hedefler. `main` ve mevcut atlaslar değiştirilmemiştir. Depo public; ücretli servis kullanılmaz.
+Geliştirme dalı `asama-1-mobil`: V12 temel sentetik kabuk, V13 kalıcı kimlik ve favori deneyi, V14 200.000 aktif mekân / 400.000 kimlik ölçeği, parçalı veri, ülke çapında prefix araması, coğrafi hücre/rota koridoru ve güvenli yerel sürüm deneyleri. V14 deneyleri henüz mevcut keşif/yolculuk ekranına bütünleşik olarak geçirilmedi. Gerçek veri yayın kilidi kapalı; ana kabuktaki gerçek olmayan kayıtlar ve deney fixture'ları ayrı. Bağımsız denetim ve üretim kabulü tamamlanmadı. `main` ve kaynak atlaslar korunur. Depo public, ücretli servis yok.
+
+Son doğrulanmış kabul durumu: [V14 kabul matrisi](docs/V14_ACCEPTANCE_MATRIX.md).
+Büyük paketlerin toplam boyutunu, kimlik geçmişini ve geri alma işlemini
+birlikte kontrol eden yerel deney `experiments/v14-bundle/` altındadır;
+bu dizin veya üretilen ledger hiçbir zaman canlı yayın paketi değildir.
 
 ## Dosyalar
 - `AGENTS.md`: sonraki kodlama modelinin çalışma kuralları
@@ -18,4 +23,4 @@ Mobil öncelikli, statik, modüler Türkiye keşif ve yolculuk platformu. Mevcut
 - `STATUS.md`: ilerleme kaydı
 - `DEVIR.md`: kullanıcı ve sonraki model için başlangıç talimatı
 
-Sonraki iş: kalıcı kimlik kayıt defteri ve ölçeklenebilir paketleme tasarımı. Kaynak depolara yazma veya izinsiz veri kopyalama yok.
+Sonraki kabul kapısı: birleşik disk ve V4 ağ regresyonlarını doğrulama; ardından ortak sentetik HTTP okuyucu entegrasyonu ve gerçek favori geçişi. Kaynak depolara yazma veya izinsiz veri kopyalama yok.
