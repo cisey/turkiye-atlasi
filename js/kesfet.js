@@ -232,9 +232,9 @@ if(!globalThis.ATLAS_PREVIEW_BYTES&&['http:','https:'].includes(location.protoco
  switchLink.href=scaleMode?'./kesfet.html':'./kesfet.html?veri=v3';$('explore-state').before(switchLink);
 }
 if(scaleMode){
- const notice=el('p','V3 parçalı sentetik önizleme. Arama yalnız yüklenen veri sayfasında; harita yalnız gösterilen 50 kartı kapsar. Favori ve yolculuk aktarımı bu veri evreninde henüz yok.','notice');
+ const notice=el('p','V3 parçalı sentetik önizleme. Arama yalnız yüklenen veri sayfasında; harita yalnız gösterilen 50 kartı kapsar. V3 favorileri ayrı saklanır; eski favoriler otomatik aktarılmaz.','notice');
  $('explore-state').before(notice);
- $('favorites-link').hidden=true;mapOnline.hidden=true;
+ $('favorites-link').href='./favoriler.html?veri=v3';mapOnline.hidden=true;
  $('map-note').textContent='Çevrimdışı şema · yalnız bu kart sayfasındaki sentetik pinler.';
  query.placeholder='Bu veri sayfasında ad ara';query.maxLength=120;
  const pagination=el('div',undefined,'trip-actions'),prev=el('button','Önceki 50'),next=el('button','Sonraki 50');
@@ -246,6 +246,17 @@ if(scaleMode){
  function begin(){controller?.abort();controller=new AbortController();const ticket=++token;result=null;chunk=0;query.value='';lock();message('Parçalı veri doğrulanıyor…');return {ticket,signal:controller.signal}}
  function fail(e,ticket){if(ticket!==token)return;lock();message('V3 veri doğrulanamadı. Örnek kayıt gösterilmiyor. ('+e.message+')',true)}
  function matches(){const q=normalize(query.value);return result.records.filter(r=>normalize(r.name).includes(q))}
+ function refreshScaleFavorites(){
+  const saved=AtlasFavorites.read();
+  $('favorites-link').textContent='♡ V3 Favoriler · '+saved.items.length;
+  $('favorite-feedback').textContent=AtlasFavorites.message(saved.status);
+  for(const b of cards.querySelectorAll('.favorite-toggle')){
+   const row=result?.records.find(r=>r.id===b.dataset.recordId),item=saved.items.find(x=>x.id===b.dataset.recordId);
+   const active=!!item&&AtlasFavorites.matches(item,row,reader?.index.release);
+   b.textContent=active?'♥ Favoride':item?'Favori incele':'♡ Favoriye ekle';b.setAttribute('aria-pressed',String(active));
+  }
+ }
+ window.addEventListener('atlas-favorites-change',refreshScaleFavorites);
  function show(){
   if(!result)return;
   const matched=matches(),start=chunk*50,rows=matched.slice(start,start+50),filtered=!!query.value.trim();
@@ -253,9 +264,11 @@ if(scaleMode){
   for(const row of rows){
    const article=el('article',undefined,'explore-card');article.dataset.recordId=row.id;
    article.append(el('small',LABELS[row.type]+' · '+labelCode(row.province_code)+' · '+row.district_id,'explore-meta'),el('h2',row.name),el('small','Sentetik kayıt · gerçek konum değildir','explore-meta'));
-   const button=el('button','Haritada göster','map-card-button');button.type='button';button.addEventListener('click',()=>{if($('map-body').hidden)$('map-toggle').click();focusRow(row.id,false);$('map-plot').scrollIntoView({block:'nearest'})});article.append(button);cards.append(article);
+   const button=el('button','Haritada göster','map-card-button');button.type='button';button.addEventListener('click',()=>{if($('map-body').hidden)$('map-toggle').click();focusRow(row.id,false);$('map-plot').scrollIntoView({block:'nearest'})});const fav=el('button','♡ Favoriye ekle','favorite-toggle');fav.type='button';fav.dataset.recordId=row.id;
+   fav.addEventListener('click',async()=>{fav.disabled=true;const saved=await AtlasFavorites.toggle(row,reader.index.release);fav.disabled=false;refreshScaleFavorites();if(saved.status!=='ok')$('favorite-feedback').textContent=AtlasFavorites.message(saved.status)});
+   article.append(button,fav);cards.append(article);
   }
-  drawMap(rows);const from=rows.length?(filtered?start:result.offset+start)+1:0;
+  drawMap(rows);refreshScaleFavorites();const from=rows.length?(filtered?start:result.offset+start)+1:0;
   summary.textContent=filtered?matched.length+' eşleşme · '+(rows.length?from+'–'+(from+rows.length-1):'0'):' '+from+'–'+(rows.length?from+rows.length-1:0)+' / '+result.count+' kayıt · veri sayfası '+(result.page+1)+'/'+result.pages;
   prev.disabled=filtered?chunk===0:result.page===0&&chunk===0;
   next.disabled=filtered?start+50>=matched.length:result.page===result.pages-1&&start+50>=matched.length;
@@ -282,7 +295,18 @@ if(scaleMode){
    const codes=Object.keys(value.index.provinces).sort();province.replaceChildren(...codes.map(c=>option(c,labelCode(c))));
    if(!codes.length){message('Bu sürümde örnek kayıt yok.');return}
    const params=new URLSearchParams(location.search);province.value=codes.includes(params.get('il'))?params.get('il'):codes.includes('41')?'41':codes[0];
-   province.disabled=false;await chooseProvince(KINDS.includes(params.get('tur'))?params.get('tur'):'sarj');
+   province.disabled=false;
+   if(params.has('favori')){
+    const item=AtlasFavorites.read().items.find(x=>x.id===params.get('favori'));
+    if(!item||item.release!==value.index.release){message('Favori bu veri sürümünde doğrulanamadı; kayıt korunuyor.',true);return}
+    const hit=await value.resolve(item.id,signal);if(ticket!==token)return;
+    if(!hit||!AtlasFavorites.matches(item,hit.record,hit.release)){message('Favori kimliği doğrulanamadı; kayıt korunuyor.',true);return}
+    const row=hit.record;province.value=row.province_code;kind.value=row.type;
+    directory=await value.province(row.province_code,signal);if(ticket!==token)return;
+    fillDistricts();district.value=row.district_id;
+    result={release:hit.release,records:[row],offset:0,page:0,pages:1,count:1};show();focusRow(row.id,false);message('Kaydedilmiş favori kimliği doğrulandı. Filtre seçerek diğer örneklere dönebilirsin.');return;
+   }
+   await chooseProvince(KINDS.includes(params.get('tur'))?params.get('tur'):'sarj');
   }catch(e){fail(e,ticket)}
  }
  kind.replaceChildren(...KINDS.map(k=>option(k,LABELS[k])));kind.value='sarj';
