@@ -15,7 +15,7 @@ Başlangıçtan bugüne yapılan işler, commit ve test kanıtları, kararlar, h
 - https://github.com/cisey/local-radar — lezzet veri üreticisi; mevcut işleyiş korunacak.
 
 ## Güncel durum — 14 Aralık 2026
-Geliştirme dalı `asama-1-mobil`: v0.1 gerçek ürün hedefi. V17 24 aday (21 inceleme, 3 kategori karantinası), 0 doğrulanmış pin/yayın. [Dot ve Carbon kararları](docs/V01_CARBON_DECISIONS.md), [tek gerçek veri sözleşmesi](docs/contracts/atlas-data-v1.md). Eski sentetik deneyler korunur, üretim okuyucusu henüz yok. Main ve üç kaynak atlas korunur, ücretli servis yok.
+Geliştirme dalı `asama-1-mobil`: v0.1 gerçek ürün hedefi. V17 24 aday (21 inceleme, 3 kategori karantinası), 0 doğrulanmış pin/yayın. [Dot ve Carbon kararları](docs/V01_CARBON_DECISIONS.md), [tek gerçek veri sözleşmesi](docs/contracts/atlas-data-v1.md). Eski sentetik deneyler korunur, üretim okuyucusu ve gerçek kart/favori yolu eklendi; onaylı gerçek paket/pin henüz yok. Main ve üç kaynak atlas korunur, ücretli servis yok.
 
 Son doğrulanmış kabul durumu: [V14 kabul matrisi](docs/V14_ACCEPTANCE_MATRIX.md).
 Büyük paketlerin toplam boyutunu, kimlik geçmişini ve geri alma işlemini

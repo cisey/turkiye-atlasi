@@ -1,6 +1,7 @@
 /* Synthetic preview only. No network calls to original Atlas repositories. */
 (() => {
 'use strict';
+if(document.querySelector('meta[name="atlas-data-pin"]'))return;
 const FORMAT='atlas-synthetic-preview-v1', KINDS=['gezi','lezzet','akaryakit','sarj'], LABELS={gezi:'Gezi',lezzet:'Lezzet',akaryakit:'Akaryakıt',sarj:'Şarj'}, PROVINCES={'41':'Kocaeli','54':'Sakarya'};
 const V2='atlas-synthetic-preview-v2', LEGACY_RELEASE='d616a9badab8857c09d555dfbe273c6de5e8e2d7eb684c6c1adaf7d4e771d61e';
 const HEX=/^[a-f0-9]{64}$/, LEGACY=/^synthetic:(gezi|lezzet|akaryakit|sarj):[a-f0-9]{24}$/, STABLE=/^synthetic:place:[a-f0-9]{32}$/, ID=/^synthetic:(?:(?:gezi|lezzet|akaryakit|sarj):[a-f0-9]{24}|place:[a-f0-9]{32})$/;

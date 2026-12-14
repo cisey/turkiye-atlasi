@@ -52,6 +52,7 @@ jobs:
           persist-credentials: false
       - run: python3 -m unittest discover -s tests -p 'test_shell.py'
       - run: node --check js/tema.js && node --check js/kesfet.js && node --check js/favoriler.js && node --check js/yolculuk.js && node --check js/rota-sozlesmesi.js && node --check js/ornek-yol-agi.js
+      - run: node --check js/atlas-reader.js && node --check js/atlas-app.js && node tests/atlas-reader.cjs
       - run: node tests/route-contract.cjs
       - run: node --check js/scale-reader.js && node tests/scale-reader.cjs
       - run: node --check js/corridor.js && node tests/corridor-index.cjs

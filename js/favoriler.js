@@ -1,6 +1,7 @@
 /* Versioned, synthetic-only bookmarks. Snapshots are not verified current records. */
 (() => {
 'use strict';
+if(document.querySelector('meta[name="atlas-data-pin"]'))return;
 const OLD_KEY='turkiye-atlasi:synthetic-favorites:v1', OLD_FORMAT='atlas-synthetic-favorites-v1', MAX=500;
 const V3=new URLSearchParams(location.search).get('veri')==='v3'&&!globalThis.ATLAS_PREVIEW_BYTES;
 const V2=!V3&&document.documentElement.dataset.identityVersion==='2';

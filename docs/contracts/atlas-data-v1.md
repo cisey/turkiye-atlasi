@@ -1,5 +1,5 @@
 # atlas-data-v1 — hedef üretim sözleşmesi
-Durum: tasarım kararı; okuyucu/derleyici henüz yok, yayın kilidi kapalı. Eski sentetik formatlardan sessiz geçiş yok.
+Durum: gerçek okuyucu ve Keşfet/Favoriler bağlantısı eklendi; derleyici, gerçek paket ve yayın anahtarı henüz yok, yayın kilidi kapalı. Eski sentetik formatlardan sessiz geçiş yok.
 
 ## Paket
 Kök: format="atlas-data-v1", release (64 küçük hex), generated_on (ISO tarih), publication_approved=true yalnız yetkili kapı sonrası, parts[] (province_code, type, relative path, sha256, count, bytes). Same-origin sabit path allowlist; parça release aynı, records[] sayısı eşit. Shell beklenen release pinini doğrular; hash doğrulanmadan veri kabul edilmez. Kayıt ID parçalarda benzersiz. Küçük pilotta ilk görünüm <100 KB ham hedef; gerçek ölçümle revize. Karantina/ham kaynak/özel inceleme yayın dizinine girmez.
@@ -19,3 +19,6 @@ Kök: format="atlas-data-v1", release (64 küçük hex), generated_on (ISO tarih
 | aliases | açık onaylı source/source_id eşlemesi; eski ID yeniden atanmaz; belirsiz karantina |
 
 Tier1 kurum bağlantısı; tier2 "Konumu haritada gör", rota değil; tier3 yalnız ilgili doğrulanmış mod/rol için yol tarifi, çıkış giriş değildir. İzin, dönüşüm ve fiziksel güven ayrı. Koordinat hassasiyeti ve OSM yakınlığı tanısal. Tek yeni gerçek favori deposu ID bazlı; eski sentetik veri silinmez; A→B→geri ve belirsiz alias korunur. Uygulama/test grup2.
+
+## Uygulama ayrıntısı
+Güvenilir HTML `atlas-data-pin` meta değeri `release:manifest_sha256` (iki 64 hex). Pin yokken eski sentetik önizleme; pin var ama hatalıysa gerçek ekran fail-closed. Kök `data/index.json`, parçalar `data/releases/<release>/iller/<il>/<type>/<0000>.json`, parça alanları format/release/publication_approved/province_code/type/records. v0.1 sınırları: manifest 100 KiB, parça 256 KiB/250 kayıt, en çok 5000 kayıt ve 324 parça; genişleme ölçümle. Provenance `{fields,rule_version,adapter_commit}`; fields gösterilen dolu alanlar, identity ve tier için ayrı dependency listeleri; links/attributes alt alanları ayrı; dependency `{source,source_id,revision,license,attribution,verified_on,evidence_url}`. Reader izin kanıtını kendisi doğrulamaz; bağımsız paket onayına güvenir. Tier2/3 konum bağlantısı güvenilir koordinatlardan oluşturulur, kaynak URL otomatik rota olmaz. Gerçek favoriler ayrı `turkiye-atlasi:favorites:v1` anahtarında Web Locks ile ID ve son parça yolu; kayıt başka parçaya taşındığında otomatik çözüm henüz yok, favori kaybolmaz ve eski konum gösterilmez. Tam paket üretim validator ve çapraz parça kimlik/alias, gerçek A→B→geri, gerçek harita ve ilçe filtresi sonraki işler.

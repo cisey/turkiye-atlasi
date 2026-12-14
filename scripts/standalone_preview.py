@@ -34,6 +34,7 @@ def standalone(output, *, identity_v2=False):
     html=html.replace('<link rel="stylesheet" href="./css/ortak.css">',"<style>"+css+"</style>")
     html=html.replace('<script defer src="./js/tema.js"></script>','').replace('<script defer src="./js/kesfet.js"></script>','').replace('<script defer src="./js/favoriler.js"></script>','')
     html=html.replace('<script defer src="./js/scale-reader.js"></script>','')
+    html=html.replace('<script defer src="./js/atlas-reader.js"></script>','').replace('<script defer src="./js/atlas-app.js"></script>','')
     html=re.sub(r'<nav\b[^>]*>.*?</nav>','',html,flags=re.S)
     html=html.replace('href="./index.html"','href="#"').replace('href="./favoriler.html"','href="#favorites-panel"')
     html=html.replace('</main>',panel+trip+'</main>')
