@@ -35,3 +35,5 @@ Dal asama-1-mobil; hedef v0.1, üretim kilidi kapalı.
 - Mobil hızlı geçiş, eski rota temizliği, rota dışı favoriler ve ayrı Google Maps araç rotası bağlantısı. JS syntax PASS; gerçek telefon/ağ yok. [Kısa bağımsız ürün denetimi](docs/V01_PERSONAL_PRODUCT_AUDIT.md) hazır; dış denetçiye gönderilmedi. Sıradaki yalnız gerçek kullanım bloklayıcıları.
 
 - Dot/Claude denetimi sonrası [kararlar](docs/V01_PRODUCT_AUDIT_DECISIONS.md): tek ürün yerel-atlas, eski deneyler donduruldu. Oturum cache, özgün düşük öncelik, ilçe belirsiz, kanıtlı müze çifti ve favori alias, karttan doğrulanmamış rota ucu kaldırıldı. JS ve gerçek kaynak dönüşümü PASS. Yeni Android/iOS ve paylaşım kararı açık; üretim kilidi kapalı.
+
+- Yerel JSON seçimi artık Tümü/çok il için dosya adına göre çalışır, eksik kaynak uyarısı; yükleme iptali, arama gecikmesi, Android content: protokolü kabul. Yerel dosya favori kapalı, HTTP/HTTPS kapalı. JS/eşleme kontrolü PASS; raw DNS yok, gerçek telefon testi bekliyor. Sıradaki tek telefon denemesi ve özel dağıtım.

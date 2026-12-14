@@ -38,10 +38,12 @@ Yerel ekran favorileri kaynak referansı olarak saklar, JSON yedeği alabilir; k
 
 Tümü seçeneği ile seçili ilde dört tür birlikte okunur; GPX iz veya GeoJSON çizgisiyle 1–20 km yaklaşık koridor filtresi vardır. Rota çizgisi yerelde kalır, sürüş mesafesi değildir; çok il ve otomatik rota üretimi sonraki satırlarda açıklanmıştır.
 
-Yerel ekranda en fazla 8 il seçilebilir; karttan veya koordinatla başlangıç/varış belirlenip yalnız düğmeye basıldığında OSRM demo servisinden araç rotası istenir. Servis ücretsiz, makul kişisel kullanımla sınırlı ve garantisizdir; GPX/GeoJSON alternatifi korunur. Koridor mesafesi sürüş sapması değildir.
+Yerel ekranda en fazla 8 il seçilebilir; elle belirlenen koordinatla başlangıç/varış belirlenip yalnız düğmeye basıldığında OSRM demo servisinden araç rotası istenir. Servis ücretsiz, makul kişisel kullanımla sınırlı ve garantisizdir; GPX/GeoJSON alternatifi korunur. Koridor mesafesi sürüş sapması değildir.
 
 Rota sonuçları başlangıçtan yaklaşık geçiş sırasına veya rotaya yakınlığa göre sıralanır. Topografya/OSM il sınırları ile yaklaşık il önerisi (1 km örnekleme, sekiz il sınırı); rota şeması ve tür renkleri. Kısa geçişler ve komşu il koridoru eksik olabilir.
 
 Mobil hızlı geçişler, rota filtresinden bağımsız favoriler ve Google Maps'e ayrı araç rotası bağlantısı eklendi. [Kısa bağımsız ürün denetimi görev metni](docs/V01_PERSONAL_PRODUCT_AUDIT.md).
 
 [Dot/Claude denetim kararları](docs/V01_PRODUCT_AUDIT_DECISIONS.md): kişisel v0.1 için tek aktif ürün `yerel-atlas.html`; eski deneyler donduruldu. Düşük öncelikli Gezi kayıtları varsayılan gizli, ilçe belirsiz filtresi, oturum belleği ve dış harita bağlantısı. Telefon ve özel paylaşım henüz doğrulanmadı.
+
+Telefon denemesi: [HTML dosyasını indir](https://github.com/cisey/turkiye-atlasi/raw/refs/heads/asama-1-mobil/yerel-atlas.html), yerel tarayıcıda aç. Android content: protokolü kabul edilir ancak cihazda henüz doğrulanmadı. Ağ yoksa seçilen illerin/türlerin kendi JSON dosyalarını orijinal adlarıyla birlikte açabilirsin; eksikler belirtilir, yerel dosya favorisi kapalıdır. Yayın açılmadı.
