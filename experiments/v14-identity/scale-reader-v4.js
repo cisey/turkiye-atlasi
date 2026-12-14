@@ -121,9 +121,9 @@ async function open(signal,{expectedRelease}={}){
   // descriptor is a redundant assertion, not permission to bypass it.
   const directory=await getProvince(found.province,signal);
   const group=directory?.groups.find(g=>g.kind===found.kind&&g.district===found.district);
-  const d=group?.pages.find(p=>p.path===found.page);
-  check(d&&d.sha256===found.page_sha256&&d.count===found.page_count,'identity_descriptor_mismatch');
-  const target=d;
+  const pageDescriptor=group?.pages.find(p=>p.path===found.page);
+  check(pageDescriptor&&pageDescriptor.sha256===found.page_sha256&&pageDescriptor.count===found.page_count,'identity_descriptor_mismatch');
+  const target=pageDescriptor;
   const rows=await dataPage(target,found.province,found.kind,found.district,signal);
   const row=rows.find(r=>r.id===id);check(row,'identity_target');
   return freeze({release:index.release,record:row});
