@@ -76,7 +76,11 @@ Yeni kontrol noktası: [V14 eski favori köprüsü](docs/FAVORITE_BRIDGE.md); **
 
 ## 6. Kaldığımız yer ve sıradaki işler
 
-[Dot V14 denetim kararları ve D-01–D-14 iş listesi](docs/V14_DOT_DECISIONS.md) güncel öncelik kaynağıdır. V14 sentetik kilometre taşı koşullu kapanabilir; V15 geliştirmesi başlayabilir. İlk iş D-01 tarihsel özel artifact'lerin yetkili incelemesi/kaldırılması; ilk merge öncesi D-06 zorunlu hızlı PR kapısı. V15 ana teslimi gerçek kaynak SHA/bayt/alan izni ve kalite, Hakkâri alias ve kayıp Lezzet/istasyon alanları. V3 tek ana okuyucu, V4 deney; ağır benchmark yalnız ilgili değişiklik/milestone, tek ortak kullanıcı akışı, gereksiz tekrar ve commit azaltılır. V16 izinli küçük Kocaeli/Sakarya pilotu; üretim kilidi kapalı. Kaynak atlaslar korunur.
+V14 sentetik kilometre taşı kullanıcı onayıyla koşullu kapatıldı; **V15 başladı**, gerçek yayın/ortak ekran kabulü açık. [Dot denetim kararları](docs/V14_DOT_DECISIONS.md).
+
+- D-01 acil: [run 49150954318](https://github.com/cisey/turkiye-atlasi/actions/runs/49150954318), [49151745949](https://github.com/cisey/turkiye-atlasi/actions/runs/49151745949), [49152138103](https://github.com/cisey/turkiye-atlasi/actions/runs/49152138103) sayfalarında private-museum-review artifact'leri hâlâ expired:false; yetkili sahip kaldırmalı. Dördüncü denetim paketinin kapsamı incelenmeli. Silme aracı yok, içerik indirilmedi.
+- V15 ilk kod: Yakıt/Şarj Atlası 19+14 HAKKARİ kaynak etiketi için kaynak özel 30/Hakkâri reference eşleme ve iki regresyon. [Data CI49281716866](https://github.com/cisey/turkiye-atlasi/actions/runs/49281716866) ilk iptal, yeniden çalıştırıldı; son sorgu in_progress. Ağır 200k/rollback ve sentetik artifact'ler data workflow'da manuel opsiyon, 10k/Python/Node otomatik. [EPDK parser CI49281725531](https://github.com/cisey/turkiye-atlasi/actions/runs/49281725531) başarılı; harici probe manuel ve kabul değil.
+- Sıradaki teknik iş: data CI sonucunu doğrula, Lezzet ek nesnesinin gerçek şeması/alan muhasebesi, istasyon alan kökeni ve izin/kalite kapısı (D-03). İlk merge öncesi D-06 aynı SHA zorunlu PR kontrolü/koruma. V3 tek okuyucu, V4 deney; ağır benchmark gerektiğinde. V16 izinli Kocaeli/Sakarya pilotu; yayın kilidi kapalı.
 
 ## 7. Kota dolarsa / yeni sohbet veya model açılırsa
 
