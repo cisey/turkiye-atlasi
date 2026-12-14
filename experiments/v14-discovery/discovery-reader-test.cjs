@@ -57,6 +57,30 @@ const base='http://127.0.0.1/turkiye-atlasi/';
  missing='/cells/';await assert.rejects(routeRetry.next(),/discovery_http_404/);missing=null;
  await collect(routeRetry,1000);
  console.log('CORRIDOR CURSOR PASS: 1000 matching IDs, bounded reads, unrelated cells omitted, selection verification and transactional retry');
+ const beforeOverview=requests.length;
+ const national=reader.overview(35,25,43,46);
+ assert.equal(national.lower,2000);assert.equal(national.upper,2000);assert.equal(national.exact,true);
+ const clipped=reader.overview(35,25,36,26);
+ assert.equal(clipped.lower,750);assert.equal(clipped.upper,1000);assert.equal(clipped.exact,false);
+ assert.equal(reader.overview(38,27,38.5,28).upper,0);
+ assert.equal(requests.length,beforeOverview);
+ for(const points of [route,[...route].reverse()]){
+  const plain=reader.corridor(points,0),all=[];let b;
+  do{b=await plain.next();all.push(...b.results)}while(b.status==='partial');
+  const expected=all.sort((a,b)=>a.along_geometry_m-b.along_geometry_m||a.geometry_offset_m-b.geometry_offset_m||(a.id<b.id?-1:a.id>b.id?1:0)).slice(0,50).map(x=>x.id);
+  const ranked=reader.rankedCorridor(points,0);let result,steps=0;
+  do{
+   const before=requests.length;result=await ranked.next();steps++;
+   assert.ok(result.requests<=4&&result.examined<=1000&&result.results.length<=50);
+   assert.equal(requests.length-before,result.requests);
+   assert.equal(result.ranking,result.status==='complete'?'first50':'provisional');
+   assert.ok(steps<=10);
+  }while(result.status==='partial');
+  assert.equal(result.matched,1000);assert.equal(result.examined_total,1000);
+  assert.deepEqual(Array.from(result.results,x=>x.id),expected);
+  assert.equal((await ranked.next()).requests,0);
+ }
+ console.log('DISCOVERY RANKING PASS: forward/reverse global first50, bounded scan, zero-fetch exact and clipped overview');
  const retry=await reader.search('izmit');
  corrupt='/names/';await assert.rejects(retry.next(),/discovery_digest/);corrupt=null;
  missing='/names/';await assert.rejects(retry.next(),/discovery_http_404/);missing=null;
