@@ -225,6 +225,74 @@ mapOnline.addEventListener('click',async()=>{
 $('map-toggle').addEventListener('click',()=>{const body=$('map-body'),hide=!body.hidden;body.hidden=hide;$('map-toggle').textContent=hide?'Haritayı göster':'Haritayı gizle';$('map-toggle').setAttribute('aria-expanded',String(!hide));if(!hide){drawMap(visibleRows);liveMap?.invalidateSize()}});
 $('map-reset').addEventListener('click',()=>{selectedId=activeGroup=null;drawMap(visibleRows)});
 window.addEventListener('resize',()=>{if(!$('map-body').hidden)drawMap(visibleRows)});
+// Opt-in V3 mode uses the existing map and page shell without touching legacy favorites.
+const scaleMode=new URLSearchParams(location.search).get('veri')==='v3'&&!globalThis.ATLAS_PREVIEW_BYTES;
+if(!globalThis.ATLAS_PREVIEW_BYTES&&['http:','https:'].includes(location.protocol)){
+ const switchLink=el('a',scaleMode?'Küçük örnek veri ekranına dön':'Parçalı veri önizlemesini aç','favorite-open');
+ switchLink.href=scaleMode?'./kesfet.html':'./kesfet.html?veri=v3';$('explore-state').before(switchLink);
+}
+if(scaleMode){
+ const notice=el('p','V3 parçalı sentetik önizleme. Arama yalnız yüklenen veri sayfasında; harita yalnız gösterilen 50 kartı kapsar. Favori ve yolculuk aktarımı bu veri evreninde henüz yok.','notice');
+ $('explore-state').before(notice);
+ $('favorites-link').hidden=true;mapOnline.hidden=true;
+ $('map-note').textContent='Çevrimdışı şema · yalnız bu kart sayfasındaki sentetik pinler.';
+ query.placeholder='Bu veri sayfasında ad ara';query.maxLength=120;
+ const pagination=el('div',undefined,'trip-actions'),prev=el('button','Önceki 50'),next=el('button','Sonraki 50');
+ prev.id='scale-prev';next.id='scale-next';prev.type=next.type='button';pagination.append(prev,next);cards.after(pagination);
+ let reader=null,directory=null,result=null,chunk=0,token=0,controller=null;
+ const normalize=s=>s.toLocaleLowerCase('tr').normalize('NFD').replace(/\p{M}/gu,'').replaceAll('ı','i').trim();
+ const labelCode=code=>PROVINCES[code]||'İl '+code;
+ function lock(){prev.disabled=next.disabled=query.disabled=true;cards.replaceChildren();drawMap([]);summary.textContent=''}
+ function begin(){controller?.abort();controller=new AbortController();const ticket=++token;result=null;chunk=0;query.value='';lock();message('Parçalı veri doğrulanıyor…');return {ticket,signal:controller.signal}}
+ function fail(e,ticket){if(ticket!==token)return;lock();message('V3 veri doğrulanamadı. Örnek kayıt gösterilmiyor. ('+e.message+')',true)}
+ function matches(){const q=normalize(query.value);return result.records.filter(r=>normalize(r.name).includes(q))}
+ function show(){
+  if(!result)return;
+  const matched=matches(),start=chunk*50,rows=matched.slice(start,start+50),filtered=!!query.value.trim();
+  cards.replaceChildren();selectedId=activeGroup=null;
+  for(const row of rows){
+   const article=el('article',undefined,'explore-card');article.dataset.recordId=row.id;
+   article.append(el('small',LABELS[row.type]+' · '+labelCode(row.province_code)+' · '+row.district_id,'explore-meta'),el('h2',row.name),el('small','Sentetik kayıt · gerçek konum değildir','explore-meta'));
+   const button=el('button','Haritada göster','map-card-button');button.type='button';button.addEventListener('click',()=>{if($('map-body').hidden)$('map-toggle').click();focusRow(row.id,false);$('map-plot').scrollIntoView({block:'nearest'})});article.append(button);cards.append(article);
+  }
+  drawMap(rows);const from=rows.length?(filtered?start:result.offset+start)+1:0;
+  summary.textContent=filtered?matched.length+' eşleşme · '+(rows.length?from+'–'+(from+rows.length-1):'0'):' '+from+'–'+(rows.length?from+rows.length-1:0)+' / '+result.count+' kayıt · veri sayfası '+(result.page+1)+'/'+result.pages;
+  prev.disabled=filtered?chunk===0:result.page===0&&chunk===0;
+  next.disabled=filtered?start+50>=matched.length:result.page===result.pages-1&&start+50>=matched.length;
+  query.disabled=false;message(rows.length?'Doğrulanmış sentetik kayıtlar.':'Bu veri sayfasında eşleşme yok.');
+ }
+ function tabsUpdate(){for(const button of tabs.children){const n=directory?.groups.filter(g=>g.kind===button.dataset.kind).reduce((sum,g)=>sum+g.count,0)||0;button.disabled=!reader||!directory;button.textContent=LABELS[button.dataset.kind]+' · '+n;button.setAttribute('aria-pressed',String(button.dataset.kind===kind.value))}}
+ function fillDistricts(){const groups=directory?.groups.filter(g=>g.kind===kind.value)||[];district.replaceChildren(...groups.map(g=>option(g.district,g.district+' · '+g.count)));district.disabled=!groups.length;tabsUpdate()}
+ async function loadPage(n=0,last=false){
+  const {ticket,signal}=begin();
+  if(!district.value){message('Bu il ve kategoride örnek veri yok.');return}
+  try{const data=await reader.page(province.value,kind.value,district.value,n,signal);if(ticket!==token)return;if(!data){message('Bu veri sayfasında kayıt yok.');return}result=data;chunk=last?Math.floor((data.records.length-1)/50):0;show()}catch(e){fail(e,ticket)}
+ }
+ async function chooseProvince(preferredKind=kind.value){
+  const {ticket,signal}=begin();directory=null;district.replaceChildren();district.disabled=true;tabsUpdate();
+  try{const d=await reader.province(province.value,signal);if(ticket!==token)return;directory=d;
+   if(!d){message('Bu ilde örnek veri yok.');return}
+   if(KINDS.includes(preferredKind))kind.value=preferredKind;fillDistricts();await loadPage();
+  }catch(e){fail(e,ticket)}
+ }
+ async function bootScale(){
+  const {ticket,signal}=begin();reader=null;directory=null;province.disabled=true;district.disabled=true;tabsUpdate();
+  try{
+   const value=await AtlasScaleReader.open(signal);if(ticket!==token)return;reader=value;
+   const codes=Object.keys(value.index.provinces).sort();province.replaceChildren(...codes.map(c=>option(c,labelCode(c))));
+   if(!codes.length){message('Bu sürümde örnek kayıt yok.');return}
+   const params=new URLSearchParams(location.search);province.value=codes.includes(params.get('il'))?params.get('il'):codes.includes('41')?'41':codes[0];
+   province.disabled=false;await chooseProvince(KINDS.includes(params.get('tur'))?params.get('tur'):'sarj');
+  }catch(e){fail(e,ticket)}
+ }
+ kind.replaceChildren(...KINDS.map(k=>option(k,LABELS[k])));kind.value='sarj';
+ for(const k of KINDS){const b=el('button',LABELS[k]);b.type='button';b.dataset.kind=k;b.disabled=true;b.addEventListener('click',()=>{kind.value=k;fillDistricts();loadPage()});tabs.append(b)}
+ province.addEventListener('change',()=>chooseProvince());district.addEventListener('change',()=>loadPage());
+ query.addEventListener('input',()=>{chunk=0;show()});
+ prev.addEventListener('click',()=>{if(!result)return;if(chunk>0){chunk--;show()}else if(!query.value.trim()&&result.page>0)loadPage(result.page-1,true)});
+ next.addEventListener('click',()=>{if(!result)return;if((chunk+1)*50<matches().length){chunk++;show()}else if(!query.value.trim()&&result.page+1<result.pages)loadPage(result.page+1)});
+ retry.addEventListener('click',bootScale);bootScale();return;
+}
 const advanced=$('advanced-filters'),advancedFields=$('advanced-fields');
 function clearAdvanced(){advanced.hidden=true;advancedFields.replaceChildren();$('advanced-note').textContent=''}
 function valuesFor(field){return [...new Set(records.map(r=>r[field]).filter(v=>typeof v==='string'&&v.length))].sort((a,b)=>a.localeCompare(b,'tr'))}
