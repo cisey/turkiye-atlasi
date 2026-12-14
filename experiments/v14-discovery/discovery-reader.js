@@ -50,7 +50,7 @@ async function open(signal,{expectedRelease,expectedDataRelease}={}){
  check(hex(expectedRelease)&&hex(expectedDataRelease),'discovery_pin_required');
  check(globalThis.AtlasScaleReader?.open,'discovery_data_reader');
  const data=await AtlasScaleReader.open(signal,{expectedRelease:expectedDataRelease});
- const raw=await read('index.json',100*1024,signal),text=decoder.decode(raw),root=JSON.parse(text);
+ const raw=await read('index.json',100*1024,signal),text=decoder.decode(raw),root=AtlasScaleReader.parseJSON(text);
  check(locked(root)&&exact(root,[...lock,'data_release','count','names','cells','release'])&&root.data_release===expectedDataRelease&&integer(root.count)&&root.count===data.index.count&&hex(root.release)&&object(root.names)&&object(root.cells),'discovery_root');
  check(canonical(root)+'\n'===text,'discovery_encoding');
  const copy={...root};delete copy.release;
@@ -67,7 +67,7 @@ async function open(signal,{expectedRelease,expectedDataRelease}={}){
  async function part(d,signal){
   const raw=await read('releases/'+root.release+'/'+d.path,256*1024,signal);
   check(await hash(raw)===d.sha256,'discovery_digest');
-  const doc=JSON.parse(decoder.decode(raw));check(locked(doc),'discovery_lock');return doc;
+  const doc=AtlasScaleReader.parseJSON(decoder.decode(raw));check(locked(doc),'discovery_lock');return doc;
  }
  async function directory(mode,group,signal){
   const d=root[mode][group],doc=await part(d,signal);
