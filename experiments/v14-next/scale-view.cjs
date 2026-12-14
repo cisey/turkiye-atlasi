@@ -4,7 +4,7 @@ function validateRows(rows){
  if(!Array.isArray(rows)||rows.length>250)throw Error('page_bound');
  const seen=new Set();
  for(const r of rows){
-  if(!r||typeof r.id!=='string'||!/^synthetic:place:[a-f0-9]{32}$/.test(r.id)||seen.has(r.id)||r.synthetic!==true||r.publication_approved!==false||typeof r.name!=='string'||!r.name.startsWith('Sentetik ')||r.name.length>512||!Number.isFinite(r.lat)||r.lat<35||r.lat>43||!Number.isFinite(r.lon)||r.lon<25||r.lon>46)throw Error('record_scope');
+  if(!r||typeof r.id!=='string'||!/^synthetic:place:[a-f0-9]{32}$/.test(r.id)||seen.has(r.id)||r.synthetic!==true||r.publication_approved!==false||typeof r.name!=='string'||!r.name.startsWith('Sentetik ')||[...r.name].length>512||r.name!==r.name.trim()||/\p{C}/u.test(r.name)||!Number.isFinite(r.lat)||r.lat<35||r.lat>43||!Number.isFinite(r.lon)||r.lon<25||r.lon>46)throw Error('record_scope');
   seen.add(r.id);
  }
 }
@@ -53,7 +53,9 @@ function selfTest(){
  fails(()=>searchPage([{...data[0],publication_approved:true}],''),'record_scope');
  fails(()=>viewportClusters(data,{...view,north:35}),'viewport_bounds');
  fails(()=>searchPage(data,'x'.repeat(121)),'query_bound');
- return 'SCALE VIEW MODEL PASS (11 assertions)';
+ for(const ch of ['\u202e','\u007f','\u0080','\u200b'])fails(()=>searchPage([{...data[0],name:'Sentetik '+ch+'A'}],''),'record_scope');
+ check(searchPage([{...data[0],name:'Sentetik '+'😀'.repeat(400)}],'').length===1,'Unicode code point length');
+ return 'SCALE VIEW MODEL PASS (16 assertions)';
 }
 
 const api=Object.freeze({searchPage,viewportClusters});
