@@ -1,0 +1,312 @@
+{
+  "format": "atlas-place-review-v1",
+  "reviewed_on": "2026-12-14",
+  "source_seed_index": "gezi-seeds-kocaeli-sakarya-v1.json",
+  "identity_registry": "atlas-identity-v1.json",
+  "reviewed_count": 16,
+  "identity_name_supported": 7,
+  "physical_pin_approved": 0,
+  "route_approved": 0,
+  "published_records": 0,
+  "publication_approved": false,
+  "notes": "Doğrudan Wikidata öğe başlığı + resmî kurum adı/kategori/il olgusal çapraz inceleme. Kaynak metni, koordinat, fotoğraf, Google verisi aktarılmadı. Wikidata sayfasının sabit revizyonu elde edilmedi; üretim alan provenance/onay bekliyor. İlçe ipucudur. Eski Gezi alias onaylanmadı.",
+  "records": [
+    {
+      "place_id": "place:094437ebff884b04a0ec323ef1564454",
+      "qid": "Q6027918",
+      "source_reference": "https://www.wikidata.org/wiki/Q6027918",
+      "gezi_alias_candidate": {
+        "qid": "Q6027918",
+        "source_id": "40425",
+        "file": "data/yerler.json",
+        "province_hint": "41",
+        "hidden_hint": false
+      },
+      "name": "Ballıkayalar Tabiat Parkı",
+      "province_code": "41",
+      "district_hint": "Gebze / Dilovası sınır incelemesi",
+      "category": "tabiat parkı",
+      "official_url": "https://gebze.gov.tr/ballikayalar-tabiat-parki",
+      "note": "Alan kimliği; vadi/otopark/giriş ayrı, ilçe kesin alanı boş.",
+      "identity_evidence_status": "institution_name_supported",
+      "wikidata_alias_status": "identity_match_reviewed",
+      "source_alias_approved": false,
+      "map_location_verified": false,
+      "navigation_approved": false,
+      "publication_approved": false,
+      "source_revision": null
+    },
+    {
+      "place_id": "place:f6b5e88ccfe24dbbba87025b4873bf3c",
+      "qid": "Q114742350",
+      "source_reference": "https://www.wikidata.org/wiki/Q114742350",
+      "gezi_alias_candidate": {
+        "qid": "Q114742350",
+        "source_id": "osm-way-372680297",
+        "file": "data/yerler.json",
+        "province_hint": "41",
+        "hidden_hint": false
+      },
+      "name": "Eskihisar Kalesi",
+      "province_code": "41",
+      "district_hint": "Gebze",
+      "category": "kale",
+      "official_url": "https://www.gebze.gov.tr/eskihisar-kalesi",
+      "note": "Eski OSM way ID yalnız aday; ziyaretçi girişi ve ziyaret durumu ayrı.",
+      "identity_evidence_status": "institution_name_supported",
+      "wikidata_alias_status": "identity_match_reviewed",
+      "source_alias_approved": false,
+      "map_location_verified": false,
+      "navigation_approved": false,
+      "publication_approved": false,
+      "source_revision": null
+    },
+    {
+      "place_id": "place:34b3cbb265bd41f5ae69b0383cb3edac",
+      "qid": "Q108680788",
+      "source_reference": "https://www.wikidata.org/wiki/Q108680788",
+      "gezi_alias_candidate": {
+        "qid": "Q108680788",
+        "source_id": "osm-way-896753174",
+        "file": "data/yerler.json",
+        "province_hint": "41",
+        "hidden_hint": false
+      },
+      "name": "Kaiser II. Wilhelm Köşkü",
+      "province_code": "41",
+      "district_hint": "Körfez",
+      "category": "tarihi köşk",
+      "official_url": "https://www.korfez.gov.tr/kaiser-wilhelm-kosku",
+      "note": "Hereke fabrika kompleksiyle otomatik birleştirilmez.",
+      "identity_evidence_status": "institution_name_supported",
+      "wikidata_alias_status": "identity_match_reviewed",
+      "source_alias_approved": false,
+      "map_location_verified": false,
+      "navigation_approved": false,
+      "publication_approved": false,
+      "source_revision": null
+    },
+    {
+      "place_id": "place:4386081658d64e4c8b8b60376e5f3631",
+      "qid": "Q144629",
+      "source_reference": "https://www.wikidata.org/wiki/Q144629",
+      "gezi_alias_candidate": {
+        "qid": "Q144629",
+        "source_id": "7743",
+        "file": "data/yerler.json",
+        "province_hint": "54",
+        "hidden_hint": false
+      },
+      "name": "Justinianus Köprüsü (Beşköprü)",
+      "province_code": "54",
+      "district_hint": "Serdivan",
+      "category": "tarihi köprü",
+      "official_url": "https://sakarya.ktb.gov.tr/TR-340117/tarihi-justinianus-koprusu.html",
+      "note": "Köprü merkezi, yaya girişi ve araç erişimi ayrı; restorasyon/ziyaret durumu bilinmiyor.",
+      "identity_evidence_status": "institution_name_supported",
+      "wikidata_alias_status": "identity_match_reviewed",
+      "source_alias_approved": false,
+      "map_location_verified": false,
+      "navigation_approved": false,
+      "publication_approved": false,
+      "source_revision": null
+    },
+    {
+      "place_id": "place:4af8130054ea4ff9a636d5535e41bb59",
+      "qid": "Q20474472",
+      "source_reference": "https://www.wikidata.org/wiki/Q20474472",
+      "gezi_alias_candidate": {
+        "qid": "Q20474472",
+        "source_id": "8839",
+        "file": "data/yerler.json",
+        "province_hint": "54",
+        "hidden_hint": false
+      },
+      "name": "Harmantepe Kalesi",
+      "province_code": "54",
+      "district_hint": "Söğütlü",
+      "category": "kale",
+      "official_url": "https://sakarya.ktb.gov.tr/TR-340202/tarihi-harmantepe-kalesi.html",
+      "note": "İlçe için ayrıca https://sogutlu.gov.tr/ilce-kaymakami-sayin-mehmet-goze-harmantepe-kalesini-yerinde-inceledi ; eski Adapazarı ifadesi adres onayı değildir.",
+      "identity_evidence_status": "institution_name_supported",
+      "wikidata_alias_status": "identity_match_reviewed",
+      "source_alias_approved": false,
+      "map_location_verified": false,
+      "navigation_approved": false,
+      "publication_approved": false,
+      "source_revision": null
+    },
+    {
+      "place_id": "place:b882bb475c5f469ba46f48a912524b66",
+      "qid": "Q6050764",
+      "source_reference": "https://www.wikidata.org/wiki/Q6050764",
+      "gezi_alias_candidate": {
+        "qid": "Q6050764",
+        "source_id": "3202",
+        "file": "data/yerler.json",
+        "province_hint": "54",
+        "hidden_hint": false
+      },
+      "name": "Seyifler Kalesi",
+      "province_code": "54",
+      "district_hint": "Ferizli",
+      "category": "kale",
+      "official_url": "https://www.ferizli.gov.tr/seyifler-kalesi",
+      "note": "Kalıntı/giriş ve güvenli ziyaret durumu bilinmiyor.",
+      "identity_evidence_status": "institution_name_supported",
+      "wikidata_alias_status": "identity_match_reviewed",
+      "source_alias_approved": false,
+      "map_location_verified": false,
+      "navigation_approved": false,
+      "publication_approved": false,
+      "source_revision": null
+    },
+    {
+      "place_id": "place:5c02b18e066944618376baee72a534ab",
+      "qid": "Q27610263",
+      "source_reference": "https://www.wikidata.org/wiki/Q27610263",
+      "gezi_alias_candidate": {
+        "qid": "Q27610263",
+        "source_id": "31466",
+        "file": "data/yerler.json",
+        "province_hint": "54",
+        "hidden_hint": false
+      },
+      "name": "Doğançay Şelalesi",
+      "province_code": "54",
+      "district_hint": "Geyve",
+      "category": "şelale",
+      "official_url": "https://geyve.gov.tr/selale",
+      "note": "Şelale, yürüyüş başlangıcı ve araç park yeri ayrı. https://bolge1.tarimorman.gov.tr/Menu/46/Tabiat-Anitlari",
+      "identity_evidence_status": "institution_name_supported",
+      "wikidata_alias_status": "identity_match_reviewed",
+      "source_alias_approved": false,
+      "map_location_verified": false,
+      "navigation_approved": false,
+      "publication_approved": false,
+      "source_revision": null
+    }
+  ],
+  "excluded": [
+    {
+      "qid": "Q27161",
+      "decision": "not_visit_point",
+      "reason": "Wikidata öğesi Körfez ilçe/şehir; bir ziyaret noktası değil.",
+      "source_reference": "https://www.wikidata.org/wiki/Q27161",
+      "gezi_alias_candidate": {
+        "qid": "Q27161",
+        "source_id": "41504",
+        "file": "data/yerler.json",
+        "province_hint": "41",
+        "hidden_hint": false
+      }
+    },
+    {
+      "qid": "Q209349",
+      "decision": "defer_area_scope",
+      "reason": "Antik Nikomedia şehir alanı; modern şehir içindeki ayrı sit ve kalıntılar tek nokta değil.",
+      "evidence_url": "https://www.kulturportali.gov.tr/turkiye/kocaeli/kulturenvanteri/orhan-mahallesi-arkeolojik-sit-alani-c-kale-ve-cevresi-",
+      "source_reference": "https://www.wikidata.org/wiki/Q209349",
+      "gezi_alias_candidate": {
+        "qid": "Q209349",
+        "source_id": "5040",
+        "file": "data/yerler.json",
+        "province_hint": "41",
+        "hidden_hint": false
+      }
+    },
+    {
+      "qid": "Q6083171",
+      "decision": "defer_category_access",
+      "reason": "Hannibal anıtı gerçek mezar değildir; TÜBİTAK yerleşkesinde erişim koşulları belirsiz.",
+      "evidence_url": "https://www.gebze.gov.tr/hannibal-anit-mezari",
+      "source_reference": "https://www.wikidata.org/wiki/Q6083171",
+      "gezi_alias_candidate": {
+        "qid": "Q6083171",
+        "source_id": "1508",
+        "file": "data/yerler.json",
+        "province_hint": "41",
+        "hidden_hint": false
+      }
+    },
+    {
+      "qid": "Q106619418",
+      "decision": "defer_category",
+      "reason": "Akçakoca Bey anıt mezarı; anıt/mezar kapsamı ayrı karar gerektiriyor.",
+      "evidence_url": "https://www.kandira.gov.tr/akcakoca-anit-mezari",
+      "source_reference": "https://www.wikidata.org/wiki/Q106619418",
+      "gezi_alias_candidate": {
+        "qid": "Q106619418",
+        "source_id": "1914",
+        "file": "data/yerler.json",
+        "province_hint": "41",
+        "hidden_hint": false
+      }
+    },
+    {
+      "qid": "Q15622676",
+      "decision": "defer_physical_existence",
+      "reason": "Armash manastırı tarihsel öğe; bugün fiziksel ziyaret noktası mevcut mu doğrulanmadı.",
+      "source_reference": "https://www.wikidata.org/wiki/Q15622676",
+      "gezi_alias_candidate": {
+        "qid": "Q15622676",
+        "source_id": "41352",
+        "file": "data/yerler.json",
+        "province_hint": "41",
+        "hidden_hint": false
+      }
+    },
+    {
+      "qid": "Q5073952",
+      "decision": "source_unavailable",
+      "reason": "Doğrudan Wikidata öğe sayfasına erişilemedi.",
+      "source_reference": "https://www.wikidata.org/wiki/Q5073952",
+      "gezi_alias_candidate": {
+        "qid": "Q5073952",
+        "source_id": "7873",
+        "file": "data/yerler.json",
+        "province_hint": "41",
+        "hidden_hint": false
+      }
+    },
+    {
+      "qid": "Q20476350",
+      "decision": "source_unavailable",
+      "reason": "Doğrudan Wikidata öğe sayfasına erişilemedi.",
+      "source_reference": "https://www.wikidata.org/wiki/Q20476350",
+      "gezi_alias_candidate": {
+        "qid": "Q20476350",
+        "source_id": "32605",
+        "file": "data/yerler.json",
+        "province_hint": "54",
+        "hidden_hint": false
+      }
+    },
+    {
+      "qid": "Q61071758",
+      "decision": "source_unavailable",
+      "reason": "Doğrudan Wikidata öğe sayfasına erişilemedi.",
+      "source_reference": "https://www.wikidata.org/wiki/Q61071758",
+      "gezi_alias_candidate": {
+        "qid": "Q61071758",
+        "source_id": "33075",
+        "file": "data/yerler.json",
+        "province_hint": "54",
+        "hidden_hint": false
+      }
+    },
+    {
+      "qid": "Q49334337",
+      "decision": "source_unavailable",
+      "reason": "Doğrudan Wikidata öğe sayfasına erişilemedi.",
+      "source_reference": "https://www.wikidata.org/wiki/Q49334337",
+      "gezi_alias_candidate": {
+        "qid": "Q49334337",
+        "source_id": "33789",
+        "file": "data/yerler.json",
+        "province_hint": "41",
+        "hidden_hint": false
+      }
+    }
+  ]
+}

@@ -113,6 +113,104 @@
         "source_id": "Q20476230"
       },
       "evidence_url": "https://www.wikidata.org/wiki/Q20476230"
+    },
+    {
+      "op": "allocate",
+      "id": "place:094437ebff884b04a0ec323ef1564454",
+      "evidence_url": "https://gebze.gov.tr/ballikayalar-tabiat-parki"
+    },
+    {
+      "op": "attach",
+      "id": "place:094437ebff884b04a0ec323ef1564454",
+      "alias": {
+        "source": "wikidata",
+        "source_id": "Q6027918"
+      },
+      "evidence_url": "https://www.wikidata.org/wiki/Q6027918"
+    },
+    {
+      "op": "allocate",
+      "id": "place:f6b5e88ccfe24dbbba87025b4873bf3c",
+      "evidence_url": "https://www.gebze.gov.tr/eskihisar-kalesi"
+    },
+    {
+      "op": "attach",
+      "id": "place:f6b5e88ccfe24dbbba87025b4873bf3c",
+      "alias": {
+        "source": "wikidata",
+        "source_id": "Q114742350"
+      },
+      "evidence_url": "https://www.wikidata.org/wiki/Q114742350"
+    },
+    {
+      "op": "allocate",
+      "id": "place:34b3cbb265bd41f5ae69b0383cb3edac",
+      "evidence_url": "https://www.korfez.gov.tr/kaiser-wilhelm-kosku"
+    },
+    {
+      "op": "attach",
+      "id": "place:34b3cbb265bd41f5ae69b0383cb3edac",
+      "alias": {
+        "source": "wikidata",
+        "source_id": "Q108680788"
+      },
+      "evidence_url": "https://www.wikidata.org/wiki/Q108680788"
+    },
+    {
+      "op": "allocate",
+      "id": "place:4386081658d64e4c8b8b60376e5f3631",
+      "evidence_url": "https://sakarya.ktb.gov.tr/TR-340117/tarihi-justinianus-koprusu.html"
+    },
+    {
+      "op": "attach",
+      "id": "place:4386081658d64e4c8b8b60376e5f3631",
+      "alias": {
+        "source": "wikidata",
+        "source_id": "Q144629"
+      },
+      "evidence_url": "https://www.wikidata.org/wiki/Q144629"
+    },
+    {
+      "op": "allocate",
+      "id": "place:4af8130054ea4ff9a636d5535e41bb59",
+      "evidence_url": "https://sakarya.ktb.gov.tr/TR-340202/tarihi-harmantepe-kalesi.html"
+    },
+    {
+      "op": "attach",
+      "id": "place:4af8130054ea4ff9a636d5535e41bb59",
+      "alias": {
+        "source": "wikidata",
+        "source_id": "Q20474472"
+      },
+      "evidence_url": "https://www.wikidata.org/wiki/Q20474472"
+    },
+    {
+      "op": "allocate",
+      "id": "place:b882bb475c5f469ba46f48a912524b66",
+      "evidence_url": "https://www.ferizli.gov.tr/seyifler-kalesi"
+    },
+    {
+      "op": "attach",
+      "id": "place:b882bb475c5f469ba46f48a912524b66",
+      "alias": {
+        "source": "wikidata",
+        "source_id": "Q6050764"
+      },
+      "evidence_url": "https://www.wikidata.org/wiki/Q6050764"
+    },
+    {
+      "op": "allocate",
+      "id": "place:5c02b18e066944618376baee72a534ab",
+      "evidence_url": "https://geyve.gov.tr/selale"
+    },
+    {
+      "op": "attach",
+      "id": "place:5c02b18e066944618376baee72a534ab",
+      "alias": {
+        "source": "wikidata",
+        "source_id": "Q27610263"
+      },
+      "evidence_url": "https://www.wikidata.org/wiki/Q27610263"
     }
   ]
 }
