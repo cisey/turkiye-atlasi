@@ -6,6 +6,36 @@ const KINDS=['gezi','lezzet','akaryakit','sarj'],HEX=/^[a-f0-9]{64}$/,ID=/^synth
 const lockFields=['format','synthetic','publication_approved'];
 const encoder=new TextEncoder(),decoder=new TextDecoder('utf-8',{fatal:true});
 const check=(ok,reason)=>{if(!ok)throw Error(reason)};
+// JSON.parse silently accepts duplicate object keys, including escaped
+// aliases. Validate every nested object before exposing any parsed value.
+// Bound nesting; numeric coordinates need not share Python's text spelling.
+function strictJSON(text){
+ check(typeof text==='string'&&text.length<=256*1024,'json_budget');
+ let i=0;
+ const ws=()=>{while(i<text.length&&' \t\r\n'.includes(text[i]))i++};
+ const string=/\"(?:[^\"\\\u0000-\u001f]|\\(?:[\"\\/bfnrt]|u[0-9a-fA-F]{4}))*\"/y;
+ const primitive=/(?:true|false|null|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?)/y;
+ function token(re){re.lastIndex=i;const m=re.exec(text);check(m,'json_syntax');i=re.lastIndex;return m[0]}
+ function take(c){ws();check(text[i]===c,'json_syntax');i++}
+ function value(depth){
+  check(depth<=64,'json_depth');ws();const c=text[i];
+  if(c==='{'){
+   i++;ws();const keys=new Set();
+   if(text[i]==='}'){i++;return}
+   while(true){
+    ws();const k=JSON.parse(token(string));check(!keys.has(k),'duplicate_json_key');keys.add(k);
+    take(':');value(depth+1);ws();
+    if(text[i]==='}'){i++;return}take(',');
+   }
+  }else if(c==='['){
+   i++;ws();if(text[i]===']'){i++;return}
+   while(true){value(depth+1);ws();if(text[i]===']'){i++;return}take(',')}
+  }else if(c==='"'){token(string)}
+  else{const raw=token(primitive);if(raw!=='true'&&raw!=='false'&&raw!=='null')check(Number.isFinite(Number(raw)),'json_number')}
+ }
+ value(0);ws();check(i===text.length,'json_syntax');
+ return JSON.parse(text);
+}
 const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const exact=(x,fields)=>object(x)&&Object.keys(x).length===fields.length&&fields.every(k=>Object.prototype.hasOwnProperty.call(x,k));
 const positive=x=>Number.isInteger(x)&&x>0&&x<=MAX;
@@ -40,7 +70,7 @@ async function read(path,limit,signal){
 // not the downloaded index. Without a pin this is integrity-only preview.
 async function open(signal,{expectedRelease}={}){
  check(expectedRelease===undefined||(typeof expectedRelease==='string'&&HEX.test(expectedRelease)),'root_pin_invalid');
- const x=JSON.parse(decoder.decode(await read('index.json',ROOT_LIMIT,signal)));
+ const x=strictJSON(decoder.decode(await read('index.json',ROOT_LIMIT,signal)));
  check(locked(x)&&exact(x,[...lockFields,'published_records','count','provinces','identity','release'])&&x.published_records===0&&Number.isInteger(x.count)&&x.count>=0&&x.count<=MAX&&typeof x.release==='string'&&HEX.test(x.release)&&object(x.provinces)&&object(x.identity),'root_schema');
  let count=0,ids=0;
  for(const [code,d] of Object.entries(x.provinces)){check(codeOK(code),'province_code');descriptor(d,'provinces/'+code+'.json');count+=d.count}
@@ -53,7 +83,7 @@ async function open(signal,{expectedRelease}={}){
  async function part(d,signal,format=FORMAT){
   const bytes=await read('releases/'+index.release+'/'+d.path,PART_LIMIT,signal);
   check(await hash(bytes)===d.sha256,'part_digest');
-  const doc=JSON.parse(decoder.decode(bytes));check(locked(doc,format),'part_lock');return doc;
+  const doc=strictJSON(decoder.decode(bytes));check(locked(doc,format),'part_lock');return doc;
  }
  async function province(code,signal){
   check(codeOK(code),'province_code');
@@ -130,5 +160,5 @@ async function open(signal,{expectedRelease}={}){
  }
  return Object.freeze({index,province:getProvince,page,resolve});
 }
-globalThis.AtlasScaleReaderV4=Object.freeze({open});
+globalThis.AtlasScaleReaderV4=Object.freeze({open,parseJSON:strictJSON});
 })();
