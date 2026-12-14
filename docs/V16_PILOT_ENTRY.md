@@ -41,3 +41,14 @@ Bu çalışma yayın değil, kaynak bağlantıları ve doğrulama kararları. Hi
 ### Kabul durumu
 
 Her iki QID için web EntityData revision URL ve oldid sayfası açılmadı; yerel curl DNS çözümleyemedi. Güncel HTML'yi sabit JSON, SHA256 veya Türkçe label doğrulaması diye kabul etme. İki adayın gerçek yayın onayı 0/2. Mevcut private+manual gerçek inceleme workflow güvenliği değiştirilmedi; eski artifact içerikleri indirilmedi. Gerekli sonraki somut iş: ücretsiz erişilebilen ortamda iki sabit CC0 JSON'u alıp hash/lastrevid/label/P31/P625 doğrula; kurum kimliği, ilçe, izinli bina/giriş konumu ayrı kapılar. Kaynak/alan izinleri ve global publication lock değişmez. D-01 sahip silme işlemi ve D-06 ilk merge PR kapısı açık. Main, üç kaynak atlas ve canlı site değişmedi.
+
+## 3. Sabit revizyon erişimi — başarılı ek kanıt (14 Aralık 2026)
+
+Web aracı EntityData JSON'larını yine açamadı. Wikidata'nın [veri erişimi belgesi](https://www.wikidata.org/wiki/Wikidata:Data_access) sabit revision parametresini destekliyor. Ayrı, yalnız iki açık CC0 revizyonunu okuyan [.github/workflows/v16-cc0-evidence.yml](../.github/workflows/v16-cc0-evidence.yml) eklendi (7e411cfef59da126209342f45d35fe21c1cf50b4). [CI49300459677](https://github.com/cisey/turkiye-atlasi/actions/runs/49300459677), job151691101155 success. İki sabit QID ve lastrevid tam eşleşti. Türkçe etiket mevcut, P31 Q33506 (müze), her ikisinde tek benzersiz Dünya koordinatı. Ham JSON/etiket/koordinatlar loglanmadı ve artifact üretilmedi. Önceki özel inceleme workflow'unun private/manual kapısı aynen korundu.
+
+| QID | Revizyon | Ham bayt | SHA256 | P625 referans sayısı |
+|---|---:|---:|---|---:|
+| Q28197519 | 2578165491 | 9864 | `0298592fd1a0da842154a6156a5bc6a9d27f13bfa185af52acca732697772a88` | 1 |
+| Q6047922 | 2578164945 | 5082 | `fed00f5aa82262d2ff50afdd41c422382b6c71378b4134af2c23a6c31f9075db` | 0 |
+
+Bu ek kanıt önceki ham byte erişim engelini giderir; etiketin kurumun güncel adıyla tam metin eşleşmesi, P131/ilçe ve pinin fiziksel yer/giriş teyidi ayrı. Kaynak digest yalnız bu alınan yanıtı bağlar; aynı revision yeniden alınırken farklı serileştirme olursa incelemeden değişiklik kabul edilmez. Referans sayısı doğruluk veya bağımsızlık değildir. Her iki adayda location_verified=false, publication_approved=false. Sonraki: sabit byte kontrolüyle gerçek kurum adı/alias ve ilçe karşılaştırması, izinli mekân alanı/giriş kanıtı; genel yayın kilidini değiştirme.
