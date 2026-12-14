@@ -17,3 +17,6 @@ Bir kullanıcı çıktısı başına kod, ilgili test ve checkpoint; mümkünse 
 
 ## v0.1 işletimi
 [ROADMAP](ROADMAP.md) beş teslimat grubu; [atlas-data-v1](docs/contracts/atlas-data-v1.md) tek ürün hedefi. Eski deneyler dondurulur, manuel testler korunur. Kod/test/belge toplu commit; kısa checkpoint ve arşiv. Dış veri manuel ve yerel; özel inceleme yayın dışı. Yeni sentetik katman yok. D-01/D-06 ayrı sahip/merge kapısı.
+
+## Kullanıcı kararı — test kapsamı
+14 Aralık 2026: Testleri abartma. Yeni sentetik katman/tekrarlı denetim yerine gerçek kayıt, koordinat ve kullanılabilir ürün ilerlemesi; sadece değişikliğin riskine uygun mevcut hedefli test veya basit veri kontrolü. Kritik güvenlik ve yayın kapıları korunur.

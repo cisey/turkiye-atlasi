@@ -11,3 +11,5 @@ Dal asama-1-mobil; hedef v0.1, üretim kilidi kapalı.
 - Yerel `scripts/atlas-compiler.cjs` eklendi; `atlas-identity-v1` eklemeli sicil, SHA bağlı ayrı onay, ortak reader doğrulayıcı ve bütün paket kontrolü. Shell CI bekliyor. Gerçek 10 kart için sicil/onay/paket yok; D-01/D-06 ve yayın kapısı açık değil. Sıradaki CI, gerçek alan onayı ve kimlik sicili, sonra gerçek paket ve favori geçişi.
 
 - Derleyici commit 2d73c299: shell test ve data job success, browser in_progress. Yerel büyük girdinin 256 KiB tarayıcı sınırına takılması düzeltildi; 300 kayıt regresyonu yeni SHA CI bekliyor. Üretim onayı/pin yok.
+
+- İlk gerçek [sicil](docs/contracts/atlas-identity-v1.json): 10 kurum UUID, 7 Wikidata alias (doğrudan öğe kontrolü), 3 bekleyen QID, 0 eski Gezi alias/pin/giriş/yayın. Derleyici düzeltmesi a6fc71f7 data CI success, shell in_progress. Yeni test katmanı yok; sonraki gerçek alan onayları ve çok kategorili adaylar.

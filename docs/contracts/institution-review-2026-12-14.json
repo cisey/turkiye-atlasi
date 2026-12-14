@@ -8,7 +8,7 @@
   "route_approved": 0,
   "published_records": 0,
   "publication_approved": false,
-  "notes": "Kurum adları/il/tür olgusal insan incelemesi; ilçe gösterimi ipucu, QID ve Gezi eşleşmeleri adaydır. Kaynak sayfa metni, fotoğraf, adres, koordinat, Google alanı kopyalanmadı. Güncel açık olma ve üretim alan izni/onay ayrı.",
+  "notes": "Kurum adları/il/tür olgusal insan incelemesi; ilçe gösterimi ipucu, QID ve Gezi eşleşmeleri adaydır. Kaynak sayfa metni, fotoğraf, adres, koordinat, Google alanı kopyalanmadı. Güncel açık olma ve üretim alan izni/onay ayrı. Kalıcı UUID ayrımı kurum kimliği içindir, yayın onayı değildir. 7 Wikidata kimliği kurum adı ve doğrudan öğe eşleşmesiyle bağlandı; 3 doğrudan sayfaya erişim başarısız, QID yalnız aday. Eski Gezi alias, fiziksel pin ve giriş onayı yok.",
   "records": [
     {
       "qid": "Q28197519",
@@ -32,7 +32,10 @@
       "source_alias_approved": false,
       "map_location_verified": false,
       "navigation_approved": false,
-      "publication_approved": false
+      "publication_approved": false,
+      "place_id": "place:7e19e6f9356d422e921693923a59cac5",
+      "wikidata_alias_status": "identity_match_reviewed",
+      "wikidata_alias_reviewed_on": "2026-12-14"
     },
     {
       "qid": "Q6009286",
@@ -56,7 +59,10 @@
       "source_alias_approved": false,
       "map_location_verified": false,
       "navigation_approved": false,
-      "publication_approved": false
+      "publication_approved": false,
+      "place_id": "place:76d11b9100504e408cf8170ba9c3d6ef",
+      "wikidata_alias_status": "identity_match_reviewed",
+      "wikidata_alias_reviewed_on": "2026-12-14"
     },
     {
       "qid": "Q27890315",
@@ -80,7 +86,10 @@
       "source_alias_approved": false,
       "map_location_verified": false,
       "navigation_approved": false,
-      "publication_approved": false
+      "publication_approved": false,
+      "place_id": "place:db44a4f814324af2bf3eaf424e39959e",
+      "wikidata_alias_status": "identity_match_reviewed",
+      "wikidata_alias_reviewed_on": "2026-12-14"
     },
     {
       "qid": "Q106114079",
@@ -104,7 +113,10 @@
       "source_alias_approved": false,
       "map_location_verified": false,
       "navigation_approved": false,
-      "publication_approved": false
+      "publication_approved": false,
+      "place_id": "place:d72078404a8e47119af6060494052fbd",
+      "wikidata_alias_status": "direct_source_recheck_pending",
+      "wikidata_alias_reviewed_on": "2026-12-14"
     },
     {
       "qid": "Q106858914",
@@ -128,7 +140,10 @@
       "source_alias_approved": false,
       "map_location_verified": false,
       "navigation_approved": false,
-      "publication_approved": false
+      "publication_approved": false,
+      "place_id": "place:ac6628e2cf4e46c39ccc9f93996bdb41",
+      "wikidata_alias_status": "identity_match_reviewed",
+      "wikidata_alias_reviewed_on": "2026-12-14"
     },
     {
       "qid": "Q104669707",
@@ -152,7 +167,10 @@
       "source_alias_approved": false,
       "map_location_verified": false,
       "navigation_approved": false,
-      "publication_approved": false
+      "publication_approved": false,
+      "place_id": "place:f84079fef6814a12b7687802d2ee6910",
+      "wikidata_alias_status": "identity_match_reviewed",
+      "wikidata_alias_reviewed_on": "2026-12-14"
     },
     {
       "qid": "Q108802041",
@@ -176,7 +194,10 @@
       "source_alias_approved": false,
       "map_location_verified": false,
       "navigation_approved": false,
-      "publication_approved": false
+      "publication_approved": false,
+      "place_id": "place:cae6d1364a4449a282a3919daf7a1d2b",
+      "wikidata_alias_status": "direct_source_recheck_pending",
+      "wikidata_alias_reviewed_on": "2026-12-14"
     },
     {
       "qid": "Q6047922",
@@ -200,7 +221,10 @@
       "source_alias_approved": false,
       "map_location_verified": false,
       "navigation_approved": false,
-      "publication_approved": false
+      "publication_approved": false,
+      "place_id": "place:2895d297491744b1835e01687534d8af",
+      "wikidata_alias_status": "identity_match_reviewed",
+      "wikidata_alias_reviewed_on": "2026-12-14"
     },
     {
       "qid": "Q28136525",
@@ -224,7 +248,10 @@
       "source_alias_approved": false,
       "map_location_verified": false,
       "navigation_approved": false,
-      "publication_approved": false
+      "publication_approved": false,
+      "place_id": "place:4c52dddbecc642c5ad5773ea9907da8c",
+      "wikidata_alias_status": "direct_source_recheck_pending",
+      "wikidata_alias_reviewed_on": "2026-12-14"
     },
     {
       "qid": "Q20476230",
@@ -248,7 +275,14 @@
       "source_alias_approved": false,
       "map_location_verified": false,
       "navigation_approved": false,
-      "publication_approved": false
+      "publication_approved": false,
+      "place_id": "place:7e705201cec34ea48d619fc7101f38f6",
+      "wikidata_alias_status": "identity_match_reviewed",
+      "wikidata_alias_reviewed_on": "2026-12-14"
     }
-  ]
+  ],
+  "identity_registry": "atlas-identity-v1.json",
+  "identity_ids_allocated": 10,
+  "wikidata_aliases_attached": 7,
+  "gezi_aliases_attached": 0
 }
