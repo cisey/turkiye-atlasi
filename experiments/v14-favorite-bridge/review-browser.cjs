@@ -31,6 +31,22 @@ const KEY='turkiye-atlasi:synthetic-bridge-favorites:v1',BUNDLE='turkiye-atlasi:
    await page.evaluate(({KEY,saved})=>{const x=JSON.parse(saved);x.items[0].lat+=0.01;localStorage.setItem(KEY,JSON.stringify(x))},{KEY,saved});
    const conflict=(await raw())[2];await page.locator('#v2').click();await state('error');assert.equal((await raw())[2],conflict);
    await seed();
+   // A stale target outside the selected source list also blocks the copy.
+   await page.evaluate(({OLD,KEY,items})=>{
+    const old=JSON.parse(localStorage.getItem(OLD[0]));old.items=old.items.filter(x=>x.name!==items[0].name);localStorage.setItem(OLD[0],JSON.stringify(old));
+    localStorage.setItem(KEY,JSON.stringify({format:'atlas-synthetic-bridge-favorites-v1',items:[{...items[0],release:'0'.repeat(64)}]}));
+   },{OLD,KEY,items});
+   const staleTarget=await raw();await page.locator('#v1').click();await state('error');assert.deepEqual(await raw(),staleTarget);
+   await seed();
+   // Another tab holds a lock: refuse without queuing or writing.
+   await inspect(1);
+   const holder=await ctx.newPage();await holder.goto(base+'review.html');
+   await holder.evaluate(key=>new Promise(resolve=>{
+    navigator.locks.request(key,()=>new Promise(release=>{window.releaseTestLock=release;resolve()}));
+   }),OLD[0]);
+   await page.locator('#confirm').click();await state('error');assert.deepEqual(await raw(),[...originals,null,'untouched']);
+   await holder.evaluate(()=>window.releaseTestLock());await holder.close();
+   await inspect(1);await page.locator('#cancel').click();await state('cancelled');
    // Malformed or duplicate old snapshot cannot be silently discarded.
    await page.evaluate(k=>{const x=JSON.parse(localStorage.getItem(k));x.items.push(x.items[0]);localStorage.setItem(k,JSON.stringify(x))},OLD[0]);
    const malformed=await raw();await page.locator('#v1').click();await state('error');assert.deepEqual(await raw(),malformed);
@@ -57,7 +73,7 @@ const KEY='turkiye-atlasi:synthetic-bridge-favorites:v1',BUNDLE='turkiye-atlasi:
    await page.locator('#confirm').click();await state('error');assert.equal((await raw())[2],null);await page.unroute('**/bridge.json');
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
    assert.deepEqual(errors,[]);
-   console.log('FAVORITE BRIDGE HTTP PASS '+engine.name()+' review, copy, retain, dedup, stale, corrupt, quota, CAS, cancel');
+   console.log('FAVORITE BRIDGE HTTP PASS '+engine.name()+' review, copy, retain, dedup, stale, corrupt, quota, CAS, cancel, busy-lock, unrelated-target');
    await ctx.close();
   }finally{await browser.close()}
  }
