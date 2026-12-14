@@ -1,19 +1,22 @@
 const assert=require('node:assert/strict');
-const {webcrypto}=require('node:crypto');
+const {webcrypto,createHash}=require('node:crypto');
+const sha=raw=>createHash('sha256').update(raw).digest('hex');
+const canonical=x=>Array.isArray(x)?'['+x.map(canonical).join(',')+']':x!==null&&typeof x==='object'?'{'+Object.keys(x).sort().map(k=>JSON.stringify(k)+':'+canonical(x[k])).join(',')+'}':JSON.stringify(x);
+const encoded=x=>Buffer.from(canonical(x)+'\n');
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {execFileSync}=require('node:child_process');
 const vm=require('node:vm');
 const temp=fs.mkdtempSync(path.join(os.tmpdir(),'atlas-v4-'));
 const root=path.join(temp,'scale-v4-data');
 const base='http://127.0.0.1/turkiye-atlasi/scale-v4-data/';
-const requests=[];let corrupt=null;
+const requests=[];let corrupt=null,override=null;
 (async()=>{
  execFileSync('python3',['experiments/v14-identity/reader_fixture.py',root],{stdio:'pipe'});
  const context={crypto:webcrypto,TextEncoder,TextDecoder,Uint8Array,URL,location:{href:'http://127.0.0.1/turkiye-atlasi/scale-demo.html'},
   fetch:async url=>{
    assert.ok(url.href.startsWith(base));
    const relative=url.href.slice(base.length);requests.push(relative);
-   const raw=fs.readFileSync(path.join(root,relative));
+   const raw=override?override(relative):fs.readFileSync(path.join(root,relative));
    return new Response(corrupt&&relative.includes(corrupt)?Buffer.from('{}'):raw);
   }};
  vm.createContext(context);vm.runInContext(fs.readFileSync('experiments/v14-identity/scale-reader-v4.js','utf8'),context);
@@ -31,8 +34,8 @@ const requests=[];let corrupt=null;
  assert.equal(hit.record.id,id);assert.equal(requests.length-before,3);
  const cold=await api.open(),start=requests.length;
  assert.equal((await cold.resolve(id)).record.id,id);
- assert.equal(requests.length-start,3);
- assert.ok(!requests.slice(start).some(p=>p.includes('/provinces/')));
+ assert.equal(requests.length-start,4);
+ assert.equal(requests.slice(start).filter(p=>p.includes('/provinces/')).length,1);
  corrupt='/data/';await assert.rejects(cold.resolve(id),/part_digest/);corrupt=null;
  const absent=await cold.resolve('synthetic:place:'+'f'.repeat(32));assert.equal(absent,null);
  await assert.rejects(cold.page('../','gezi','demo-41-1'),/province_code/);
@@ -40,5 +43,42 @@ const requests=[];let corrupt=null;
  corrupt='/data/';await assert.rejects(reader.page('41',group.kind,group.district,0),/part_digest/);
  corrupt='/identity/';await assert.rejects(cold.resolve(id),/part_digest/);
  corrupt='index.json';await assert.rejects(api.open(),/root_schema/);
- console.log('SCALE V4 READER PASS: 3 first view reads, 3 warm/3 cold identity reads, hash rejection, bounds');
+ corrupt=null;
+ const trusted='4790d362256f0e748c97c3e83faed56ebb33797302b6a546a62150ea71067c9f';
+ assert.equal((await api.open(undefined,{expectedRelease:trusted})).index.release,trusted);
+ await assert.rejects(api.open(undefined,{expectedRelease:'0'.repeat(64)}),/root_pin_mismatch/);
+ await assert.rejects(api.open(undefined,{expectedRelease:'invalid'}),/root_pin_invalid/);
+ // A self-consistent forged identity tree points at an unlisted page.
+ // Recalculate all hashes up to root without changing the province tree.
+ const manifest=JSON.parse(fs.readFileSync(path.join(root,'index.json'))),original=manifest.release;
+ const rawFile=p=>fs.readFileSync(path.join(root,'releases',original,p));
+ const prefix=sha(id).slice(0,2),dirDesc=manifest.identity[prefix];
+ const dir=JSON.parse(rawFile(dirDesc.path));
+ const shardDesc=dir.parts.find(x=>x.first<=id&&id<=x.last);
+ const shard=JSON.parse(rawFile(shardDesc.path)),entry=shard.entries.find(e=>e.id===id);
+ const shadow=entry.page.replace(/\d{4}\.json$/,'9999.json');
+ const doc=JSON.parse(rawFile(entry.page));
+ doc.records=doc.records.filter(row=>row.id===id);doc.records[0].name='Sentetik Gölge';
+ const shadowBytes=encoded(doc);
+ Object.assign(entry,{page:shadow,page_sha256:sha(shadowBytes),page_count:1});
+ const shardBytes=encoded(shard);shardDesc.sha256=sha(shardBytes);
+ const dirBytes=encoded(dir);dirDesc.sha256=sha(dirBytes);
+ delete manifest.release;manifest.release=sha(encoded(manifest));
+ const changes=new Map([[shadow,shadowBytes],[shardDesc.path,shardBytes],[dirDesc.path,dirBytes]]);
+ override=relative=>{
+  if(relative==='index.json')return encoded(manifest);
+  const p=relative.slice(('releases/'+manifest.release+'/').length);
+  assert.ok(relative.startsWith('releases/'+manifest.release+'/'));
+  return changes.get(p)||rawFile(p);
+ };
+ await assert.rejects(api.open(undefined,{expectedRelease:trusted}),/root_pin_mismatch/);
+ const forged=await api.open();
+ const rejectShadow=async()=>{
+  const before=requests.length;
+  await assert.rejects(forged.resolve(id),/identity_descriptor_mismatch/);
+  assert.ok(!requests.slice(before).some(p=>p.endsWith('/9999.json')));
+ };
+ await rejectShadow();await forged.province('41');await rejectShadow();
+ await forged.province('54');await rejectShadow();
+ console.log('SCALE V4 READER PASS: 3 first view, 3 warm/4 cold, independent pin and shadow rejection in every cache state');
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>fs.rmSync(temp,{recursive:true,force:true}));
