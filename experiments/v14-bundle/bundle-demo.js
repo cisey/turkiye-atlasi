@@ -19,7 +19,7 @@ function button(text,action,id){const b=el('button',text);b.type='button';if(id)
 function read(){
  const raw=localStorage.getItem(KEY);
  if(raw===null)return {raw,items:[]};
- check(raw.length<=1024*1024,'favorite_budget');
+ check(raw.length<=256*1024,'favorite_budget');
  const doc=AtlasScaleReader.parseJSON(raw);
  check(exact(doc,['format','items'])&&doc.format===FORMAT&&Array.isArray(doc.items)&&doc.items.length<=500,'favorite_schema');
  const ids=new Set();for(const item of doc.items){check(valid(item)&&!ids.has(item.id),'favorite_schema');ids.add(item.id)}
@@ -61,7 +61,7 @@ async function inspectCandidate(candidate){
   $('detail').dataset.status='verified';
   $('detail').append(button('Favorilere ekle',async()=>{
    if(busy||ticket!==selection||run!==queryEpoch)return;
-   busy=true;
+   busy=true;message('Favori doğrulanıyor…','loading');
    try{
     const saved=read(),fresh=await verifyCandidate(candidate,signal);
     check(ticket===selection&&run===queryEpoch&&same(item,fresh),'favorite_stale');
@@ -92,7 +92,7 @@ async function inspectFavorite(id){
   review.dataset.status=hit.status==='active'?'metadata_review':'redirect_review';
   review.append(el('h2','Doğrulanmış yeni kayıt'),el('p',describe(proposed)),el('p','Onay olmadan kimlik veya koordinat değişmez.'));
   review.append(button('Vazgeç',()=>clearReview(),'cancel-review'),button('Değişikliği onayla',async()=>{
-   if(busy||ticket!==reviewEpoch)return;busy=true;
+   if(busy||ticket!==reviewEpoch)return;busy=true;message('Değişiklik doğrulanıyor…','loading');
    try{
     const again=await life.resolve(id,controller.signal);
     check(ticket===reviewEpoch&&again.status===hit.status&&same(proposed,snap(again.record)),'proposal_changed');
