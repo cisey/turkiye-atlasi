@@ -14,6 +14,8 @@ from scripts import scale_preview as v3
 FORMAT = "atlas-synthetic-discovery-v1"
 LOCK = dict(format=FORMAT, synthetic=True, publication_approved=False)
 RANGE_LENGTH = 16
+DIRECTORY_LIMIT = v3.MAX_PART
+DIRECTORY_BLOCK_PAGES = 250
 
 
 def normalize(value):
@@ -85,8 +87,21 @@ def assemble(index, payload):
                 chunk.append(entry)
             if chunk:
                 emit()
-            result[group] = put(f"{mode}/{group}/index.json",
-                                dict(LOCK, mode=mode, group=group, pages=pages), len(entries))
+            directory = dict(LOCK, mode=mode, group=group, pages=pages)
+            if len(v3.encode(directory)) > DIRECTORY_LIMIT:
+                blocks = []
+                for start in range(0, len(pages), DIRECTORY_BLOCK_PAGES):
+                    chunk = pages[start:start+DIRECTORY_BLOCK_PAGES]
+                    path = f"{mode}/{group}/directories/{len(blocks):04d}.json"
+                    desc = put(path, dict(LOCK, mode=mode, group=group,
+                                          start=start, pages=chunk),
+                               sum(p["count"] for p in chunk))
+                    desc.update(start=start, page_count=len(chunk))
+                    if is_name:
+                        desc.update(first=chunk[0]["first"], last=chunk[-1]["last"])
+                    blocks.append(desc)
+                directory = dict(LOCK, mode=mode, group=group, blocks=blocks)
+            result[group] = put(f"{mode}/{group}/index.json", directory, len(entries))
         return result
 
     root = dict(LOCK, data_release=index["release"], count=index["count"],
@@ -117,6 +132,21 @@ def candidate_name_pages(directory, key):
     probe = key[:RANGE_LENGTH]
     return [d for d in directory["pages"]
             if d["last"] >= probe and (d["first"] <= probe or d["first"].startswith(probe))]
+
+
+def directory_pages(directory, files, key=None):
+    """Offline iterator over direct or segmented descriptors (verified package).
+    For name searches skip irrelevant blocks before reading their pages.
+    """
+    select = (lambda doc: candidate_name_pages(doc, key)) if key is not None else (lambda doc: doc["pages"])
+    if "pages" in directory:
+        yield from select(directory)
+    else:
+        blocks = directory["blocks"]
+        if key is not None:
+            blocks = candidate_name_pages({"pages": blocks}, key)
+        for block in blocks:
+            yield from select(v3.decode(files[block["path"]]))
 
 
 def bbox_plan(root, south, west, north, east):
