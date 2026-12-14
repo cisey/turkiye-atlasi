@@ -2,6 +2,12 @@
 
 Mobil öncelikli, statik, modüler Türkiye keşif ve yolculuk platformu. Mevcut üç uygulamayı değiştirmeden ortak bir harita, arama ve rota arayüzünde birleştirmek hedeflenir.
 
+## 📚 Proje hafızası ve devir rehberi
+
+**[Kaldığın yerden devam et — DEVIR.md](https://github.com/cisey/turkiye-atlasi/blob/asama-1-mobil/DEVIR.md)** · **[Tüm ayrıntılı çalışma geçmişi — STATUS.md](https://github.com/cisey/turkiye-atlasi/blob/asama-1-mobil/STATUS.md)**
+
+Güncel çalışmalar [asama-1-mobil](https://github.com/cisey/turkiye-atlasi/tree/asama-1-mobil) dalında. Bu bağlantılar her zaman aktif çalışma belgelerine gider; aşağıdaki eski başlangıç bilgileri güncel durumu temsil etmez. Kota dolarsa veya model değişirse önce rehberi ve geçmişi oku. Belgeler her çalışma grubunda güncellenir.
+
 ## Kaynak depolar
 - https://github.com/cisey/gezi-atlasi — gezi, kültür, Müzekart
 - https://github.com/cisey/lezzet-atlasi — restoranlar, il bazlı veri
@@ -18,4 +24,4 @@ Plan hazır; kod, veri aktarımı, test ve yayın henüz yapılmadı. Ön incele
 - `STATUS.md`: ilerleme kaydı
 - `DEVIR.md`: kullanıcı ve sonraki model için başlangıç talimatı
 
-İlk görev: Aşama 0 (kaynak denetimi). Kaynak depolara yazma veya bütün verileri kopyalama yok.
+Güncel sıradaki görev için yukarıdaki devir rehberine bak. Aşama 0'a yeniden başlanmaz. Kaynak depolara yazma veya bütün verileri kopyalama yok.
