@@ -43,10 +43,15 @@ jobs:
         run: |
           target="$RUNNER_TEMP/discovery-http/turkiye-atlasi/discovery"
           mkdir -p "$target"
-          cp experiments/v14-discovery/{discovery-demo.html,discovery-demo.js,discovery-reader.js} "$target/"
+          cp experiments/v14-discovery/{discovery-demo.html,discovery-demo.js,discovery-reader.js,corridor.js} "$target/"
           cp js/scale-reader.js "$target/"
           PYTHONPATH=. python3 experiments/v14-discovery/discovery_fixture.py "$target" > "$RUNNER_TEMP/discovery-pins.json"
           python3 -c 'import json,sys; print("globalThis.ATLAS_DISCOVERY_FIXTURE=Object.freeze("+json.dumps(json.load(open(sys.argv[1])))+");")' "$RUNNER_TEMP/discovery-pins.json" > "$target/trusted-fixture.js"
+          dense="$RUNNER_TEMP/discovery-http/turkiye-atlasi/discovery-scale"
+          mkdir -p "$dense"
+          cp "$target"/{discovery-demo.html,discovery-demo.js,discovery-reader.js,corridor.js,scale-reader.js} "$dense/"
+          PYTHONPATH=. python3 experiments/v14-discovery/discovery_fixture.py "$dense" --dense > "$RUNNER_TEMP/discovery-dense-pins.json"
+          python3 -c 'import json,sys; print("globalThis.ATLAS_DISCOVERY_FIXTURE=Object.freeze("+json.dumps(json.load(open(sys.argv[1])))+");")' "$RUNNER_TEMP/discovery-dense-pins.json" > "$dense/trusted-fixture.js"
           python3 -m http.server 8000 --bind 127.0.0.1 --directory "$RUNNER_TEMP/discovery-http" > "$RUNNER_TEMP/discovery-http.log" 2>&1 &
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true; cat "$RUNNER_TEMP/discovery-http.log" >&2' EXIT
@@ -59,3 +64,4 @@ jobs:
           test "$ready" -eq 1
           node --check experiments/v14-discovery/discovery-demo.js
           node --unhandled-rejections=strict experiments/v14-discovery/discovery-browser.cjs
+          node --unhandled-rejections=strict experiments/v14-discovery/corridor-scale-browser.cjs
