@@ -18,3 +18,10 @@
 
 Kod: [favorite_bridge.py](../scripts/favorite_bridge.py), [test_favorite_bridge.py](../tests/test_favorite_bridge.py).
 Yerel komut (repo kökünden): `python3 -m unittest discover -s tests -p 'test_favorite_bridge.py' -v`.
+
+## İzole tarayıcı kopyalama deneyi — ikinci adım
+- CI49277754396/job151612321089: 208 Python ve ölçek, disk rollback, rota ve önizleme adımları success. Ayrı kümeler toplam 322; tekrarlar sayılmaz.
+- `experiments/v14-favorite-bridge/fixture.py`: sabit registry'deki 6 aktif ID'nin 5 projected + 1 unresolved olarak eksiksiz ve ayrık kapsandığını kontrol eder. Çözümlenmemiş aktif kimlik açık coverage kaydında kalır, emeklilik/tombstone değildir; bu bir tam lifecycle sidecar değildir. Ledger ve alias'lar HTTP'ye çıkmaz.
+- Build-time mapping SHA256 + hedef V3 release pinleri, 32KiB mapping ve 15sn timeout; doğrulanmış V3 resolver. Yalnız kullanıcı V1/V2 inceleme düğmesine basınca eski listeler okunur. Onaydan önce mapping ve hedef tekrar doğrulanır. V1 → V2 → ayrı hedef Web Locks sırası ve üç ham snapshot CAS; eski listeler ve bundle anahtarı yazılmaz/silinmez. Aynı doğrulanmış hedef tekrar eklenmez; çelişen hedef reddedilir. İptal, kota, bozuk/duplicate kaynak, başka sekme, aynı sekme CAS, değişen mapping testleri eklendi.
+- Deney hedef anahtarı `turkiye-atlasi:synthetic-bridge-favorites:v1`; üretim veya ortak bundle favorileri değildir. Aynı origin ve işbirlikçi Web Locks güven varsayımı; üretim pin otoritesi ve tam lifecycle/gerçek kullanıcı kabuğu açık.
+- [Yeni tarayıcı CI 49278443112](https://github.com/cisey/turkiye-atlasi/actions/runs/49278443112) sorguda in_progress; Chromium/WebKit test sonucu henüz kabul edilmedi. Kod [review.js](../experiments/v14-favorite-bridge/review.js), [review-browser.cjs](../experiments/v14-favorite-bridge/review-browser.cjs).
