@@ -1,0 +1,323 @@
+{
+  "version": 1,
+  "publication_enabled": false,
+  "sources": {
+    "wikidata": {
+      "reference": "https://www.wikidata.org/wiki/Wikidata:Licensing",
+      "files": {
+        "q28197519": {
+          "revision": "sha256:0298592fd1a0da842154a6156a5bc6a9d27f13bfa185af52acca732697772a88",
+          "reference": "https://www.wikidata.org/wiki/Special:EntityData/Q28197519.json?revision=2578165491",
+          "fields": {
+            "id": {
+              "status": "pending",
+              "reason": "Bağımsız kayıt kökeni, sabit veri sürümü ve alan kapsamı doğrulanmalı.",
+              "approval": null
+            },
+            "source_id": {
+              "status": "pending",
+              "reason": "Bağımsız kayıt kökeni, sabit veri sürümü ve alan kapsamı doğrulanmalı.",
+              "approval": null
+            },
+            "name": {
+              "status": "pending",
+              "reason": "Bağımsız kayıt kökeni, sabit veri sürümü ve alan kapsamı doğrulanmalı.",
+              "approval": null
+            },
+            "province_code": {
+              "status": "pending",
+              "reason": "Bağımsız kayıt kökeni, sabit veri sürümü ve alan kapsamı doğrulanmalı.",
+              "approval": null
+            },
+            "district_id": {
+              "status": "pending",
+              "reason": "Bağımsız kayıt kökeni, sabit veri sürümü ve alan kapsamı doğrulanmalı.",
+              "approval": null
+            },
+            "district_name": {
+              "status": "pending",
+              "reason": "Bağımsız kayıt kökeni, sabit veri sürümü ve alan kapsamı doğrulanmalı.",
+              "approval": null
+            },
+            "lat": {
+              "status": "pending",
+              "reason": "Bağımsız kayıt kökeni, sabit veri sürümü ve alan kapsamı doğrulanmalı.",
+              "approval": null
+            },
+            "lon": {
+              "status": "pending",
+              "reason": "Bağımsız kayıt kökeni, sabit veri sürümü ve alan kapsamı doğrulanmalı.",
+              "approval": null
+            },
+            "type": {
+              "status": "pending",
+              "reason": "Bağımsız kayıt kökeni, sabit veri sürümü ve alan kapsamı doğrulanmalı.",
+              "approval": null
+            },
+            "category": {
+              "status": "pending",
+              "reason": "Bağımsız kayıt kökeni, sabit veri sürümü ve alan kapsamı doğrulanmalı.",
+              "approval": null
+            },
+            "raw.wikidata.qid": {
+              "status": "approved",
+              "reason": "Sabit EntityData yanıtında doğrulanmış CC0 yapılandırılmış alan; yalnız kaynak lisansı, fiziksel doğruluk veya çıktı onayı değil.",
+              "approval": {
+                "evidence_url": "https://www.wikidata.org/wiki/Wikidata:Licensing",
+                "reviewer": "Atlas otomatik lisans incelemesi (ChatGPT)",
+                "reviewed_on": "2026-12-14",
+                "valid_until": "2027-12-14",
+                "license": "CC0-1.0",
+                "obligations": [
+                  "Proje içi kaynak QID, sabit revizyon ve SHA256 kaydı korunur; bu koşul Atlas denetim kuralıdır, CC0 atıf zorunluluğu değildir.",
+                  "Yalnız Wikidata yapılandırılmış alanı; dış metin, medya, Google veya OSM içeriği dahil değildir."
+                ],
+                "scope": "static_publication"
+              }
+            },
+            "raw.wikidata.label_tr": {
+              "status": "approved",
+              "reason": "Sabit EntityData yanıtında doğrulanmış CC0 yapılandırılmış alan; yalnız kaynak lisansı, fiziksel doğruluk veya çıktı onayı değil.",
+              "approval": {
+                "evidence_url": "https://www.wikidata.org/wiki/Wikidata:Licensing",
+                "reviewer": "Atlas otomatik lisans incelemesi (ChatGPT)",
+                "reviewed_on": "2026-12-14",
+                "valid_until": "2027-12-14",
+                "license": "CC0-1.0",
+                "obligations": [
+                  "Proje içi kaynak QID, sabit revizyon ve SHA256 kaydı korunur; bu koşul Atlas denetim kuralıdır, CC0 atıf zorunluluğu değildir.",
+                  "Yalnız Wikidata yapılandırılmış alanı; dış metin, medya, Google veya OSM içeriği dahil değildir."
+                ],
+                "scope": "static_publication"
+              }
+            },
+            "raw.wikidata.p31": {
+              "status": "approved",
+              "reason": "Sabit EntityData yanıtında doğrulanmış CC0 yapılandırılmış alan; yalnız kaynak lisansı, fiziksel doğruluk veya çıktı onayı değil.",
+              "approval": {
+                "evidence_url": "https://www.wikidata.org/wiki/Wikidata:Licensing",
+                "reviewer": "Atlas otomatik lisans incelemesi (ChatGPT)",
+                "reviewed_on": "2026-12-14",
+                "valid_until": "2027-12-14",
+                "license": "CC0-1.0",
+                "obligations": [
+                  "Proje içi kaynak QID, sabit revizyon ve SHA256 kaydı korunur; bu koşul Atlas denetim kuralıdır, CC0 atıf zorunluluğu değildir.",
+                  "Yalnız Wikidata yapılandırılmış alanı; dış metin, medya, Google veya OSM içeriği dahil değildir."
+                ],
+                "scope": "static_publication"
+              }
+            },
+            "raw.wikidata.p131": {
+              "status": "approved",
+              "reason": "Sabit EntityData yanıtında doğrulanmış CC0 yapılandırılmış alan; yalnız kaynak lisansı, fiziksel doğruluk veya çıktı onayı değil.",
+              "approval": {
+                "evidence_url": "https://www.wikidata.org/wiki/Wikidata:Licensing",
+                "reviewer": "Atlas otomatik lisans incelemesi (ChatGPT)",
+                "reviewed_on": "2026-12-14",
+                "valid_until": "2027-12-14",
+                "license": "CC0-1.0",
+                "obligations": [
+                  "Proje içi kaynak QID, sabit revizyon ve SHA256 kaydı korunur; bu koşul Atlas denetim kuralıdır, CC0 atıf zorunluluğu değildir.",
+                  "Yalnız Wikidata yapılandırılmış alanı; dış metin, medya, Google veya OSM içeriği dahil değildir."
+                ],
+                "scope": "static_publication"
+              }
+            },
+            "raw.wikidata.p625": {
+              "status": "approved",
+              "reason": "Sabit EntityData yanıtında doğrulanmış CC0 yapılandırılmış alan; yalnız kaynak lisansı, fiziksel doğruluk veya çıktı onayı değil.",
+              "approval": {
+                "evidence_url": "https://www.wikidata.org/wiki/Wikidata:Licensing",
+                "reviewer": "Atlas otomatik lisans incelemesi (ChatGPT)",
+                "reviewed_on": "2026-12-14",
+                "valid_until": "2027-12-14",
+                "license": "CC0-1.0",
+                "obligations": [
+                  "Proje içi kaynak QID, sabit revizyon ve SHA256 kaydı korunur; bu koşul Atlas denetim kuralıdır, CC0 atıf zorunluluğu değildir.",
+                  "Yalnız Wikidata yapılandırılmış alanı; dış metin, medya, Google veya OSM içeriği dahil değildir."
+                ],
+                "scope": "static_publication"
+              }
+            },
+            "access_lat": {
+              "status": "pending",
+              "reason": "Mekân koordinatından erişim bilgisi türetilemez; bağımsız giriş kanıtı gerekir.",
+              "approval": null
+            },
+            "access_lon": {
+              "status": "pending",
+              "reason": "Mekân koordinatından erişim bilgisi türetilemez; bağımsız giriş kanıtı gerekir.",
+              "approval": null
+            },
+            "access_mode": {
+              "status": "pending",
+              "reason": "Mekân koordinatından erişim bilgisi türetilemez; bağımsız giriş kanıtı gerekir.",
+              "approval": null
+            },
+            "access_role": {
+              "status": "pending",
+              "reason": "Mekân koordinatından erişim bilgisi türetilemez; bağımsız giriş kanıtı gerekir.",
+              "approval": null
+            }
+          }
+        },
+        "q6047922": {
+          "revision": "sha256:fed00f5aa82262d2ff50afdd41c422382b6c71378b4134af2c23a6c31f9075db",
+          "reference": "https://www.wikidata.org/wiki/Special:EntityData/Q6047922.json?revision=2578164945",
+          "fields": {
+            "id": {
+              "status": "pending",
+              "reason": "Bağımsız kayıt kökeni, sabit veri sürümü ve alan kapsamı doğrulanmalı.",
+              "approval": null
+            },
+            "source_id": {
+              "status": "pending",
+              "reason": "Bağımsız kayıt kökeni, sabit veri sürümü ve alan kapsamı doğrulanmalı.",
+              "approval": null
+            },
+            "name": {
+              "status": "pending",
+              "reason": "Bağımsız kayıt kökeni, sabit veri sürümü ve alan kapsamı doğrulanmalı.",
+              "approval": null
+            },
+            "province_code": {
+              "status": "pending",
+              "reason": "Bağımsız kayıt kökeni, sabit veri sürümü ve alan kapsamı doğrulanmalı.",
+              "approval": null
+            },
+            "district_id": {
+              "status": "pending",
+              "reason": "Bağımsız kayıt kökeni, sabit veri sürümü ve alan kapsamı doğrulanmalı.",
+              "approval": null
+            },
+            "district_name": {
+              "status": "pending",
+              "reason": "Bağımsız kayıt kökeni, sabit veri sürümü ve alan kapsamı doğrulanmalı.",
+              "approval": null
+            },
+            "lat": {
+              "status": "pending",
+              "reason": "Bağımsız kayıt kökeni, sabit veri sürümü ve alan kapsamı doğrulanmalı.",
+              "approval": null
+            },
+            "lon": {
+              "status": "pending",
+              "reason": "Bağımsız kayıt kökeni, sabit veri sürümü ve alan kapsamı doğrulanmalı.",
+              "approval": null
+            },
+            "type": {
+              "status": "pending",
+              "reason": "Bağımsız kayıt kökeni, sabit veri sürümü ve alan kapsamı doğrulanmalı.",
+              "approval": null
+            },
+            "category": {
+              "status": "pending",
+              "reason": "Bağımsız kayıt kökeni, sabit veri sürümü ve alan kapsamı doğrulanmalı.",
+              "approval": null
+            },
+            "raw.wikidata.qid": {
+              "status": "approved",
+              "reason": "Sabit EntityData yanıtında doğrulanmış CC0 yapılandırılmış alan; yalnız kaynak lisansı, fiziksel doğruluk veya çıktı onayı değil.",
+              "approval": {
+                "evidence_url": "https://www.wikidata.org/wiki/Wikidata:Licensing",
+                "reviewer": "Atlas otomatik lisans incelemesi (ChatGPT)",
+                "reviewed_on": "2026-12-14",
+                "valid_until": "2027-12-14",
+                "license": "CC0-1.0",
+                "obligations": [
+                  "Proje içi kaynak QID, sabit revizyon ve SHA256 kaydı korunur; bu koşul Atlas denetim kuralıdır, CC0 atıf zorunluluğu değildir.",
+                  "Yalnız Wikidata yapılandırılmış alanı; dış metin, medya, Google veya OSM içeriği dahil değildir."
+                ],
+                "scope": "static_publication"
+              }
+            },
+            "raw.wikidata.label_tr": {
+              "status": "approved",
+              "reason": "Sabit EntityData yanıtında doğrulanmış CC0 yapılandırılmış alan; yalnız kaynak lisansı, fiziksel doğruluk veya çıktı onayı değil.",
+              "approval": {
+                "evidence_url": "https://www.wikidata.org/wiki/Wikidata:Licensing",
+                "reviewer": "Atlas otomatik lisans incelemesi (ChatGPT)",
+                "reviewed_on": "2026-12-14",
+                "valid_until": "2027-12-14",
+                "license": "CC0-1.0",
+                "obligations": [
+                  "Proje içi kaynak QID, sabit revizyon ve SHA256 kaydı korunur; bu koşul Atlas denetim kuralıdır, CC0 atıf zorunluluğu değildir.",
+                  "Yalnız Wikidata yapılandırılmış alanı; dış metin, medya, Google veya OSM içeriği dahil değildir."
+                ],
+                "scope": "static_publication"
+              }
+            },
+            "raw.wikidata.p31": {
+              "status": "approved",
+              "reason": "Sabit EntityData yanıtında doğrulanmış CC0 yapılandırılmış alan; yalnız kaynak lisansı, fiziksel doğruluk veya çıktı onayı değil.",
+              "approval": {
+                "evidence_url": "https://www.wikidata.org/wiki/Wikidata:Licensing",
+                "reviewer": "Atlas otomatik lisans incelemesi (ChatGPT)",
+                "reviewed_on": "2026-12-14",
+                "valid_until": "2027-12-14",
+                "license": "CC0-1.0",
+                "obligations": [
+                  "Proje içi kaynak QID, sabit revizyon ve SHA256 kaydı korunur; bu koşul Atlas denetim kuralıdır, CC0 atıf zorunluluğu değildir.",
+                  "Yalnız Wikidata yapılandırılmış alanı; dış metin, medya, Google veya OSM içeriği dahil değildir."
+                ],
+                "scope": "static_publication"
+              }
+            },
+            "raw.wikidata.p131": {
+              "status": "approved",
+              "reason": "Sabit EntityData yanıtında doğrulanmış CC0 yapılandırılmış alan; yalnız kaynak lisansı, fiziksel doğruluk veya çıktı onayı değil.",
+              "approval": {
+                "evidence_url": "https://www.wikidata.org/wiki/Wikidata:Licensing",
+                "reviewer": "Atlas otomatik lisans incelemesi (ChatGPT)",
+                "reviewed_on": "2026-12-14",
+                "valid_until": "2027-12-14",
+                "license": "CC0-1.0",
+                "obligations": [
+                  "Proje içi kaynak QID, sabit revizyon ve SHA256 kaydı korunur; bu koşul Atlas denetim kuralıdır, CC0 atıf zorunluluğu değildir.",
+                  "Yalnız Wikidata yapılandırılmış alanı; dış metin, medya, Google veya OSM içeriği dahil değildir."
+                ],
+                "scope": "static_publication"
+              }
+            },
+            "raw.wikidata.p625": {
+              "status": "approved",
+              "reason": "Sabit EntityData yanıtında doğrulanmış CC0 yapılandırılmış alan; yalnız kaynak lisansı, fiziksel doğruluk veya çıktı onayı değil.",
+              "approval": {
+                "evidence_url": "https://www.wikidata.org/wiki/Wikidata:Licensing",
+                "reviewer": "Atlas otomatik lisans incelemesi (ChatGPT)",
+                "reviewed_on": "2026-12-14",
+                "valid_until": "2027-12-14",
+                "license": "CC0-1.0",
+                "obligations": [
+                  "Proje içi kaynak QID, sabit revizyon ve SHA256 kaydı korunur; bu koşul Atlas denetim kuralıdır, CC0 atıf zorunluluğu değildir.",
+                  "Yalnız Wikidata yapılandırılmış alanı; dış metin, medya, Google veya OSM içeriği dahil değildir."
+                ],
+                "scope": "static_publication"
+              }
+            },
+            "access_lat": {
+              "status": "pending",
+              "reason": "Mekân koordinatından erişim bilgisi türetilemez; bağımsız giriş kanıtı gerekir.",
+              "approval": null
+            },
+            "access_lon": {
+              "status": "pending",
+              "reason": "Mekân koordinatından erişim bilgisi türetilemez; bağımsız giriş kanıtı gerekir.",
+              "approval": null
+            },
+            "access_mode": {
+              "status": "pending",
+              "reason": "Mekân koordinatından erişim bilgisi türetilemez; bağımsız giriş kanıtı gerekir.",
+              "approval": null
+            },
+            "access_role": {
+              "status": "pending",
+              "reason": "Mekân koordinatından erişim bilgisi türetilemez; bağımsız giriş kanıtı gerekir.",
+              "approval": null
+            }
+          }
+        }
+      }
+    }
+  }
+}
