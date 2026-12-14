@@ -34,7 +34,7 @@ function fill(select,list,placeholder){
  if(list.some(r=>r.id===previous))select.value=previous;
 }
 function stopChoices(){
- const saved=scaleMode?{status:'ok',items:[]}:AtlasFavorites.read(),ids=new Set(saved.items.filter(x=>AtlasFavorites.matches(x,byId.get(x.id),release)).map(x=>x.id));
+ const saved=AtlasFavorites.read(),ids=new Set(saved.items.filter(x=>AtlasFavorites.matches(x,byId.get(x.id),release)).map(x=>x.id));
  const only=$('trip-only-favorites').checked;
  fill(stop,rows.filter(r=>r.id!==start.value&&r.id!==end.value&&!stops.includes(r.id)&&(!only||ids.has(r.id))),'Durak seç');
  if(only&&saved.status!=='ok')status.textContent=AtlasFavorites.message(saved.status);
@@ -101,10 +101,10 @@ if(!globalThis.ATLAS_PREVIEW_BYTES&&['http:','https:'].includes(location.protoco
 }
 if(scaleMode){
  const panel=element('div');panel.className='trip-fields';
- const notice=element('p','V3 sentetik önizleme: yalnız seçilen il, kategori, ilçe ve veri sayfasından duraklar seçilir. Türkiye geneli koridor taraması ve favori aktarımı henüz yok.');notice.className='notice';status.before(notice,panel);
+ const notice=element('p','V3 sentetik önizleme: yalnız seçilen il, kategori, ilçe ve veri sayfasından duraklar seçilir. Türkiye geneli koridor taraması ve eski favori aktarımı henüz yok. V3 favori filtresi yalnız seçilen sayfayı kapsar.');notice.className='notice';status.before(notice,panel);
  function field(id,label){const wrap=element('label',label),select=element('select');select.id=id;wrap.append(select);panel.append(wrap);return select}
  scaleProvince=field('trip-v3-province','İl');scaleKind=field('trip-v3-kind','Kategori');scaleDistrict=field('trip-v3-district','Örnek ilçe');scalePage=field('trip-v3-page','Veri sayfası');
- $('trip-only-favorites').checked=false;$('trip-only-favorites').disabled=true;$('trip-only-favorites').closest('label').hidden=true;
+ $('trip-only-favorites').checked=false;
  $('trip-load').textContent='Veri dizinini aç';
  for(const s of [scaleProvince,scaleKind,scaleDistrict,scalePage])s.disabled=true;
  function pages(){
