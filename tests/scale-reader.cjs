@@ -1,0 +1,42 @@
+const assert=require('node:assert/strict');
+const {webcrypto}=require('node:crypto');
+const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+const {execFileSync}=require('node:child_process');
+const vm=require('node:vm');
+const temp=fs.mkdtempSync(path.join(os.tmpdir(),'atlas-v3-'));
+const root=path.join(temp,'scale-preview-data');
+const base='http://127.0.0.1/turkiye-atlasi/scale-preview-data/';
+const requests=[];let corrupt=null;
+(async()=>{
+ execFileSync('python3',['-m','scripts.scale_release',root,'--count','10000'],{stdio:'pipe'});
+ const context={crypto:webcrypto,TextEncoder,TextDecoder,Uint8Array,URL,location:{href:'http://127.0.0.1/turkiye-atlasi/scale-demo.html'},
+  fetch:async url=>{
+   assert.ok(url.href.startsWith(base));
+   const relative=url.href.slice(base.length);requests.push(relative);
+   const raw=fs.readFileSync(path.join(root,relative));
+   return new Response(corrupt&&relative.includes(corrupt)?Buffer.from('{}'):raw);
+  }};
+ vm.createContext(context);vm.runInContext(fs.readFileSync('js/scale-reader.js','utf8'),context);
+ const api=context.AtlasScaleReader,reader=await api.open();
+ assert.equal(reader.index.count,10000);assert.equal(requests.length,1);
+ assert.ok(Object.isFrozen(reader.index));
+ const directory=await reader.province('41');
+ const group=directory.groups[0];
+ const first=await reader.page('41',group.kind,group.district,0);
+ assert.equal(requests.length,3);assert.ok(first.records.length>0&&first.records.length<=250);
+ assert.ok(Object.isFrozen(first.records[0]));
+ const id=first.records[0].id;
+ const before=requests.length;
+ const hit=await reader.resolve(id);
+ assert.equal(hit.record.id,id);assert.equal(requests.length-before,3);
+ const cold=await api.open(),start=requests.length;
+ assert.equal((await cold.resolve(id)).record.id,id);
+ assert.equal(requests.length-start,4);
+ const absent=await cold.resolve('synthetic:place:'+'f'.repeat(32));assert.equal(absent,null);
+ await assert.rejects(cold.page('../','gezi','demo-41-1'),/province_code/);
+ await assert.rejects(cold.resolve('../index.json'),/place_id/);
+ corrupt='/data/';await assert.rejects(reader.page('41',group.kind,group.district,0),/part_digest/);
+ corrupt='/identity/';await assert.rejects(cold.resolve(id),/part_digest/);
+ corrupt='index.json';await assert.rejects(api.open(),/root_schema/);
+ console.log('SCALE READER PASS: 3 first view reads, 3 warm/4 cold identity reads, hash rejection, bounds');
+})().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>fs.rmSync(temp,{recursive:true,force:true}));
