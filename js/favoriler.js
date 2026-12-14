@@ -8,7 +8,7 @@ const BACKUP=KEY+':corrupt-backup';
 const BACKUPS=[BACKUP,BACKUP+':2',BACKUP+':3'];
 const TYPES={gezi:'Gezi',lezzet:'Lezzet',akaryakit:'Akaryakıt',sarj:'Şarj'}, PROVINCES={'41':'Kocaeli','54':'Sakarya'};
 const validText=(v)=>typeof v==='string'&&v.length>0&&v.length<=512&&!/[\u0000-\u001f\u007f]/u.test(v);
-const exact=(v,fields)=>v!==null&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).sort().join('|')===fields.slice().sort().join('|');
+const exact=(v,fields)=>v!==null&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===fields.length&&fields.every(k=>Object.hasOwn(v,k));
 function valid(item,version2=V2){
  return exact(item,['id','type','province_code','name','district_name','release'])&&Object.hasOwn(TYPES,item.type)&&Object.hasOwn(PROVINCES,item.province_code)&&
  typeof item.id==='string'&&(version2?/^synthetic:place:[a-f0-9]{32}$/.test(item.id):new RegExp('^synthetic:'+item.type+':[a-f0-9]{24}$').test(item.id))&&
@@ -35,7 +35,10 @@ function write(items){
  catch{return {status:'write_failed',items:read().items}}
 }
 function matches(item,row,release){
- return valid(item)&&row?.synthetic===true&&row.publication_approved===false&&item.release===release&&['id','name','type','province_code','district_name'].every(k=>item[k]===row[k]);
+ return valid(item)&&row?.synthetic===true&&row.publication_approved===false&&typeof release==='string'&&/^[a-f0-9]{64}$/.test(release)&&
+ // V1 source-derived IDs remain release-bound. V2 permanent IDs survive
+ // unrelated releases, but only with identical saved metadata on a verified row.
+ (V2||item.release===release)&&['id','name','type','province_code','district_name'].every(k=>item[k]===row[k]);
 }
 async function mutate(action){
  try{
