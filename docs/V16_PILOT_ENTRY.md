@@ -52,3 +52,18 @@ Web aracı EntityData JSON'larını yine açamadı. Wikidata'nın [veri erişimi
 | Q6047922 | 2578164945 | 5082 | `fed00f5aa82262d2ff50afdd41c422382b6c71378b4134af2c23a6c31f9075db` | 0 |
 
 Bu ek kanıt önceki ham byte erişim engelini giderir; etiketin kurumun güncel adıyla tam metin eşleşmesi, P131/ilçe ve pinin fiziksel yer/giriş teyidi ayrı. Kaynak digest yalnız bu alınan yanıtı bağlar; aynı revision yeniden alınırken farklı serileştirme olursa incelemeden değişiklik kabul edilmez. Referans sayısı doğruluk veya bağımsızlık değildir. Her iki adayda location_verified=false, publication_approved=false. Sonraki: sabit byte kontrolüyle gerçek kurum adı/alias ve ilçe karşılaştırması, izinli mekân alanı/giriş kanıtı; genel yayın kilidini değiştirme.
+
+## 4. İsim/ilçe ve mekân alanı karşılaştırması (14 Aralık 2026)
+
+[CI49303880906](https://github.com/cisey/turkiye-atlasi/actions/runs/49303880906), job151703042803 success; workflow commit c99cc6af8e983cfc19a3068aa9053646094d730b. İki sabit JSON önceki SHA256 ile byte düzeyinde tekrar eşleşti. Türkçe etiket kontrollü kurum adı/alias listesiyle, P131 ise [İzmit Q129649](https://www.wikidata.org/wiki/Q129649) ve [Adapazarı Q1966518](https://www.wikidata.org/wiki/Q1966518) ile karşılaştırıldı. Bu, idari sınır geometrisi doğrulaması veya tüm etiketlerin güncel resmi ad olduğu anlamına gelmez.
+
+| Aday | Etiket/ilçe eşleşmesi | OSM alan sonucu | Karar |
+|---|---|---|---|
+| Q28197519 | Etiket evet, alias hayır, P131 evet | Way 737391255 v4 tourism=museum, QID ve kontrollü ad eşleşmedi | Kimlik belirsiz; geometriye güvenilmez |
+| Q6047922 | Etiket evet, alias evet, P131 evet | Way 824625647 v4 bina/müze/QID/ad eşleşti; Wikidata pin alan dışında yaklaşık 18,4m; sınır node'larında entrance=main/yes yok | Mekân kimliği destekleniyor; giriş doğrulanmadı |
+
+Kocaeli OSM way adayı yalnız üçüncü taraf keşif ipucundan (https://muzegezgini.com.tr/en/museum/kocaeli-arkeoloji-ve-etnografya-muzesi); kurum kaynağı [Müze.gov.tr](https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=KOC02) ve [Müze Müdürlüğü](https://kvmgm.ktb.gov.tr/TR-44115/kocaeli-muze-mudurlugu.html) eski gar kompleksini ve isim ayrımını destekliyor. Way yanlış kurum diye kesin karar verilmedi; kontrollü kimlik eşleşmediği için geometri ölçülmedi. Sakarya OSM raw response SHA256 8f57f0f056fb8030e59d314df569f3a6716e41fadbcf31c25be1b0a8671fe5cc. © OpenStreetMap contributors, [ODbL](https://www.openstreetmap.org/copyright); yalnız tanısal yaklaşık yerel düzlem mesafesi; polygon geçerliliği/bağımsız kaynak zinciri ve tüm girişler teyit edilmedi. OSM ham geometri veya koordinat yayımlanmadı, artifact yok. Sıfır işaretli giriş, fiziksel giriş yok demek değildir. Her ikisi location_verified=false, publication_approved=false. Sonraki: Kocaeli kompleks/ziyaretçi girişinin doğru açık kaynak kaydı, Sakarya için bağımsız giriş kanıtı; mekân merkezi ve yol erişim noktası ayrı tutulur.
+
+## 5. İlerlemeli sentetik koridor kabulü
+
+[CI49299556455](https://github.com/cisey/turkiye-atlasi/actions/runs/49299556455): test151690629828, browser151690629153, preview151692871556 tamamı success. Chromium/WebKit shared corridor PASS. 10k spatial cross/away/diagonal gerçek eşleşmeler 12/12/428, ilk 4 sayfa 2/3/1; tüm aday grupları 9/9/15 ile 12/12/428. Diagonal aday 97→57; 200k balanced/skewed yanlış diagonal adayları 324/880→0. 200k aynı koordinatlı cross tüm aday grupları 324/342 ile 200000/200000, bu pratik tarama maliyeti için kabul değildir. İlerlemeli arama sentetik doğruluk kapısı geçildi; gerçek dağılım, kullanıcı etkileşimi/ağ ve fiziksel cihaz performansı, gerçek sürüş rotası açık. Yeni sentetik özellik eklenmedi.
