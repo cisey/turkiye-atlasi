@@ -1,6 +1,7 @@
 const assert=require('node:assert/strict');
 const {chromium,webkit}=require('playwright');
-const url='http://127.0.0.1:8000/turkiye-atlasi/discovery/discovery-demo.html';
+const segmented=process.argv.includes('--segmented');
+const url='http://127.0.0.1:8000/turkiye-atlasi/'+(segmented?'discovery-segmented':'discovery')+'/discovery-demo.html';
 (async()=>{
  for(const engine of [chromium,webkit]){
   const browser=await engine.launch();
@@ -50,7 +51,12 @@ const url='http://127.0.0.1:8000/turkiye-atlasi/discovery/discovery-demo.html';
    await page.locator('#ranked').click();await state('partial');
    assert.match(await status.textContent(),/Geçici ilk 50/);
    assert.equal(await cards.count(),50);
-   await page.locator('#next').click();await state('complete');
+   for(let i=0;i<12 && !(await page.locator('#next').isDisabled());i++){
+    const before=requests.length;
+    await page.locator('#next').click();await readBatch();
+    assert.ok(requests.length-before<=4);
+   }
+   await state('complete');
    assert.match(await status.textContent(),/Eşleşen 1000/);
    assert.equal(await cards.count(),50);
    const along=await cards.evaluateAll(ns=>ns.map(n=>Number(n.dataset.along)));
@@ -58,6 +64,19 @@ const url='http://127.0.0.1:8000/turkiye-atlasi/discovery/discovery-demo.html';
    await page.locator('#route-preset').selectOption('empty');await page.locator('#corridor').click();await state('complete');
    assert.equal(await cards.count(),0);
    console.log('CORRIDOR MOBILE PASS '+engine.name());
+   if(segmented){
+    assert.ok(requests.some(u=>u.includes('/directories/')));
+    const block='**/discovery-preview-data/releases/**/directories/*.json';
+    await page.route(block,r=>r.fulfill({status:404,body:'missing'}));
+    await search('izmit');await state('error');assert.equal(await cards.count(),0);
+    await page.unroute(block);await page.locator('#next').click();await state('partial');
+    assert.equal(await cards.count(),50);
+    await page.route(block,r=>r.fulfill({status:200,contentType:'application/json',body:'{}'}));
+    await search('izmit');await state('error');assert.equal(await cards.count(),0);
+    await page.unroute(block);await page.locator('#next').click();await state('partial');
+    assert.equal(await cards.count(),50);
+    console.log('SEGMENTED DISCOVERY HTTP PASS '+engine.name());
+   }
    // Fault leaves the cursor retryable, not falsely complete.
    const route='**/discovery-preview-data/releases/**';
    await page.route(route,r=>r.fulfill({status:404,body:'missing'}));
