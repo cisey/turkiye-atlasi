@@ -1,0 +1,159 @@
+{
+  "format": "atlas-coordinate-review-v1",
+  "reviewed_on": "2026-12-14",
+  "count": 5,
+  "physical_pin_approved": 0,
+  "navigation_approved": 0,
+  "publication_approved": false,
+  "notes": "Yalnız CC0 Wikidata P625 adayları ve UNESCO devlet başvurusundaki tek olgusal referans koordinatı. Kurum sayfası kimliği destekler, fiziksel nokta veya giriş kanıtı değildir. Önizleme bağlantıları yalnız inceleme içindir.",
+  "records": [
+    {
+      "id": "place:76d11b9100504e408cf8170ba9c3d6ef",
+      "qid": "Q6009286",
+      "name": "Av Köşkü Saray Müzesi",
+      "province_code": "41",
+      "source": "wikidata",
+      "revision": 2350386607,
+      "license": "CC0-1.0",
+      "evidence_url": "https://www.wikidata.org/w/index.php?title=Q6009286&oldid=2350386607",
+      "lat": 40.7631,
+      "lon": 29.920535,
+      "original_dms": {
+        "lat": [
+          40,
+          45,
+          47.16
+        ],
+        "lon": [
+          29,
+          55,
+          13.926
+        ]
+      },
+      "identity_evidence_url": "https://kvmgm.ktb.gov.tr/TR-44115/kocaeli-muze-mudurlugu.html",
+      "note": "Kaynak P625 referanssız; bina/giriş doğrulanmadı.",
+      "map_location_verified": false,
+      "navigation_approved": false
+    },
+    {
+      "id": "place:f6b5e88ccfe24dbbba87025b4873bf3c",
+      "qid": "Q114742350",
+      "name": "Eskihisar Kalesi",
+      "province_code": "41",
+      "source": "wikidata",
+      "revision": 2575095028,
+      "license": "CC0-1.0",
+      "evidence_url": "https://www.wikidata.org/w/index.php?title=Q114742350&oldid=2575095028",
+      "lat": 40.7713889,
+      "lon": 29.4321111,
+      "original_dms": {
+        "lat": [
+          40,
+          46,
+          17
+        ],
+        "lon": [
+          29,
+          25,
+          55.6
+        ]
+      },
+      "identity_evidence_url": "https://www.kulturportali.gov.tr/turkiye/kocaeli/gezilecekyer/eskihisar-kalesi--gebze",
+      "note": "Kale alanı, ziyaretçi girişi ayrı.",
+      "map_location_verified": false,
+      "navigation_approved": false
+    },
+    {
+      "id": "place:2895d297491744b1835e01687534d8af",
+      "qid": "Q6047922",
+      "name": "Adapazarı Deprem ve Kültür Müzesi",
+      "province_code": "54",
+      "source": "wikidata",
+      "revision": 2578164945,
+      "license": "CC0-1.0",
+      "evidence_url": "https://www.wikidata.org/w/index.php?title=Q6047922&oldid=2578164945",
+      "lat": 40.7769619,
+      "lon": 30.4021869,
+      "original_dms": {
+        "lat": [
+          40,
+          46,
+          37.063
+        ],
+        "lon": [
+          30,
+          24,
+          7.873
+        ]
+      },
+      "identity_evidence_url": "https://okuldisiogrenme.eba.gov.tr/mekan-detay/deprem-ve-kultur-muzesi-44",
+      "note": "MEB adresi Kavaklar Caddesi; kesin bina noktası bağımsız doğrulanmadı.",
+      "map_location_verified": false,
+      "navigation_approved": false
+    },
+    {
+      "id": "place:f84079fef6814a12b7687802d2ee6910",
+      "qid": "Q104669707",
+      "name": "Selim Sırrı Paşa Konağı",
+      "province_code": "41",
+      "source": "wikidata",
+      "revision": 2350350686,
+      "license": "CC0-1.0",
+      "evidence_url": "https://www.wikidata.org/w/index.php?title=Q104669707&oldid=2350350686",
+      "lat": 40.7653846,
+      "lon": 29.9206844,
+      "original_dms": {
+        "lat": [
+          40,
+          45,
+          55.3846
+        ],
+        "lon": [
+          29,
+          55,
+          14.4638
+        ]
+      },
+      "identity_evidence_url": "https://www.kulturportali.gov.tr/turkiye/kocaeli/gezilecekyer/sirri-pasa-konagi",
+      "note": "Okunan Wikidata sayfası önceki snapshot'tan eski; yeni revizyon doğrulanmalı.",
+      "map_location_verified": false,
+      "navigation_approved": false
+    },
+    {
+      "id": "place:4386081658d64e4c8b8b60376e5f3631",
+      "qid": "Q144629",
+      "name": "Justinianus Köprüsü (Beşköprü)",
+      "province_code": "54",
+      "source": "wikidata",
+      "revision": 2573792122,
+      "license": "CC0-1.0",
+      "evidence_url": "https://www.wikidata.org/w/index.php?title=Q144629&oldid=2573792122",
+      "lat": 40.74,
+      "lon": 30.37,
+      "original_dms": {
+        "lat": [
+          40,
+          44,
+          24
+        ],
+        "lon": [
+          30,
+          22,
+          12
+        ]
+      },
+      "identity_evidence_url": "https://whc.unesco.org/en/tentativelists/6347/",
+      "note": "UNESCO devlet başvurusu ile farklı nokta; kaynaklar çelişiyor.",
+      "map_location_verified": false,
+      "navigation_approved": false,
+      "official_reference": {
+        "lat": 40.7376778,
+        "lon": 30.3740167,
+        "evidence_url": "https://whc.unesco.org/en/tentativelists/6347/",
+        "submitted_on": "2018-05-02",
+        "role": "official_nomination_reference_not_entrance",
+        "distance_from_wikidata_m": 426
+      }
+    }
+  ]
+}

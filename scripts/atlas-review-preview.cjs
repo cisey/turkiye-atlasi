@@ -7,10 +7,13 @@ const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const load=p=>JSON.parse(read('docs/contracts/'+p));
 const ledger=registry(load('atlas-identity-v1.json'));
 const docs=['institution-review-2026-12-14.json','place-review-kocaeli-sakarya-2026-12-14.json'].map(load);
+const coords=load('coordinate-review-kocaeli-sakarya-2026-12-14.json');
+if(coords.publication_approved!==false)throw Error('coordinate_review_only');
+const candidates=new Map(coords.records.map(r=>[r.id,r]));
 const rows=docs.flatMap(doc=>{if(doc.publication_approved!==false)throw Error('review_only');return doc.records}).map(r=>{
  const u=new URL(r.official_url);
  if(!ledger.places.get(r.place_id)?.active||r.identity_evidence_status!=='institution_name_supported'||r.publication_approved!==false||r.map_location_verified!==false||r.navigation_approved!==false||u.protocol!=='https:'||u.username||u.password)throw Error('review_record');
- return {id:r.place_id,name:r.name,type:'gezi',category:r.category,province_code:r.province_code,district_name:null,location_tier:1,lat:null,lon:null,access_points:[],attributes:{},links:{source_url:r.official_url,official_url:null,maps_url:null},review_note:r.note};
+ return {id:r.place_id,name:r.name,type:'gezi',category:r.category,province_code:r.province_code,district_name:null,location_tier:1,lat:null,lon:null,access_points:[],attributes:{},links:{source_url:r.official_url,official_url:null,maps_url:null},review_note:r.note,coordinate_review:(()=>{const c=candidates.get(r.place_id);if(!c)return [];if(c.qid!==r.qid||c.map_location_verified!==false||c.navigation_approved!==false)throw Error('coordinate_review_mismatch');return [{label:'Wikidata aday konumu (incele)',lat:c.lat,lon:c.lon},...(c.official_reference?[{label:'UNESCO referans noktası (incele)',lat:c.official_reference.lat,lon:c.official_reference.lon}]:[])];})()};
 });
 if(new Set(rows.map(r=>r.id)).size!==rows.length)throw Error('duplicate_id');
 const safe=s=>s.replace(/</g,'\\u003c');

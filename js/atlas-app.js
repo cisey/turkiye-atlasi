@@ -32,6 +32,7 @@ function card(r,path,ids){
  const e=node('article',undefined,'favorite-card');e.append(node('h2',r.name),node('p',labels[r.type]+' · '+r.category+' · '+(provinces[r.province_code]||'İl '+r.province_code)+(r.district_name?' / '+r.district_name:''),'explore-meta'));
  e.append(node('p',r.location_tier===1?(review?'Kurum/yer kimliği incelemesi · Konum gösterilmiyor':'Kurum doğrulandı · Konum gösterilmiyor'):r.location_tier===2?'Konum doğrulandı · Giriş bilinmiyor':'Doğrulanmış ulaşım hedefi mevcut','explore-meta'));
  const action=node('div',undefined,'favorite-actions');for(const a of review?[{label:'Resmî kaynak',href:r.links.source_url}]:AtlasReader.actions(r))action.append(link(a.label,a.href));
+ if(review)for(const c of r.coordinate_review||[]){if(Number.isFinite(c.lat)&&Number.isFinite(c.lon)&&c.lat>=35&&c.lat<=43&&c.lon>=25&&c.lon<=46)action.append(link(c.label,'https://www.openstreetmap.org/?mlat='+c.lat+'&mlon='+c.lon+'#map=18/'+c.lat+'/'+c.lon));}
  const attrs=Object.entries(r.attributes).filter(([,v])=>v!==null);
  if(attrs.length)e.append(node('p',attrs.map(([k,v])=>({brand:'Marka',muzekart:'Müzekart',charge_kw:'Güç (kW)',charge_type:'Şarj türü',station_features:'Özellikler'}[k])+': '+(typeof v==='boolean'?(v?'Evet':'Hayır'):Array.isArray(v)?v.join(', '):v)).join(' · '),'explore-meta'));
  const credits=review?['Yayın onayı yok · '+(r.review_note||'Fiziksel konum ve erişim bekliyor')]:[...new Set(Object.values(r.provenance.fields).flat().map(d=>d.attribution||d.source+' · '+d.license))];e.append(node('p',credits.join(' · '),'explore-meta'));
@@ -79,7 +80,7 @@ async function renderFavorites(){
    select.setAttribute('aria-label','İl');category.setAttribute('aria-label','Kategori');query.type='search';query.placeholder='Mekân ara';query.setAttribute('aria-label','Mekân ara');only.type='button';only.setAttribute('aria-pressed','false');controls.append(select,category,query,only);
    const choose=()=>{current=rows.filter(r=>select.value==='all'||r.province_code===select.value);descriptors=[{path:'review'}];page=0;render()};
    select.onchange=choose;category.onchange=render;query.oninput=render;only.onclick=()=>{onlyFavorites=!onlyFavorites;only.setAttribute('aria-pressed',String(onlyFavorites));only.textContent=onlyFavorites?'Tüm mekânlar':'Favoriler';render()};
-   const banner=node('p','YAYIN DIŞI · Gerçek yer adları; koordinat ve giriş henüz onaylanmadı. Favoriler yalnız açık oturumda tutulur.','notice');main.insertBefore(banner,status);choose();return;
+   const banner=node('p','YAYIN DIŞI · Aday koordinatlar yalnız inceleme içindir; yol tarifi ve giriş onayı yok. Favoriler yalnız açık oturumda tutulur.','notice');main.insertBefore(banner,status);choose();return;
   }
   reader=await AtlasReader.open(pin.content);
   if(favorites){await renderFavorites();window.addEventListener('storage',e=>{if(e.key===KEY)renderFavorites()});return}
