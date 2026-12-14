@@ -60,7 +60,10 @@ function remove(id){return mutate(()=>{
 function migrationSnapshot(){
  try{return {raw:localStorage.getItem(KEY),...read()}}catch{return {raw:null,status:'unavailable',items:[]}}
 }
-function migrate(expected,items){return mutate(()=>{
+function migrate(expected,items){
+ // Do not promise an atomic cross-tab migration in browsers without Web Locks.
+ if(!navigator.locks?.request)return Promise.resolve({status:'migration_lock_unavailable',items:read().items});
+ return mutate(()=>{
  const current=read();if(current.status!=='ok')return current;
  try{
   if(typeof expected!=='string'||localStorage.getItem(KEY)!==expected||!Array.isArray(items)||
@@ -88,7 +91,7 @@ function resetCorrupt(){return mutate(()=>{
   return write(current.items);
  }catch{return {status:'write_failed',items:current.items}}
 })}
-const messages={migration_conflict:'Favori listesi değişti veya kimlik çakışması var. Eski liste korunuyor; yeniden incele.',partial:'Bazı favoriler okunamadı. Geçerli kayıtlar gösteriliyor; onarım öncesi ham liste korunuyor.',backup_exists:'Üç yedek yuvası dolu. Yedeklerden birini indirip açık onayla silerek yer açabilirsin. Ham liste korunuyor.',identity_changed:'Favorinin sürümü veya kimlik bilgisi değişmiş. Önce eski favoriyi inceleyip çıkar; yeni kaydı açıkça ekle.',unavailable:'Tarayıcı yerel kayda izin vermiyor. Favoriler kaydedilemez.',corrupt:'Favori dosyası okunamadı. Eski veri korunuyor; onarım ham listeyi yedekler.',write_failed:'Değişiklik kaydedilemedi. Önceki liste korunuyor.',limit:'En fazla 500 örnek favori kaydedilebilir.',invalid:'Bu kayıt örnek favori şemasına uygun değil.'};
+const messages={migration_lock_unavailable:'Bu tarayıcı güvenli sekme kilidini desteklemiyor. Favoriler aktarılmadı; eski liste korunuyor.',migration_conflict:'Favori listesi değişti veya kimlik çakışması var. Eski liste korunuyor; yeniden incele.',partial:'Bazı favoriler okunamadı. Geçerli kayıtlar gösteriliyor; onarım öncesi ham liste korunuyor.',backup_exists:'Üç yedek yuvası dolu. Yedeklerden birini indirip açık onayla silerek yer açabilirsin. Ham liste korunuyor.',identity_changed:'Favorinin sürümü veya kimlik bilgisi değişmiş. Önce eski favoriyi inceleyip çıkar; yeni kaydı açıkça ekle.',unavailable:'Tarayıcı yerel kayda izin vermiyor. Favoriler kaydedilemez.',corrupt:'Favori dosyası okunamadı. Eski veri korunuyor; onarım ham listeyi yedekler.',write_failed:'Değişiklik kaydedilemedi. Önceki liste korunuyor.',limit:'En fazla 500 örnek favori kaydedilebilir.',invalid:'Bu kayıt örnek favori şemasına uygun değil.'};
 function message(status){return messages[status]||''}
 function node(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
 // Backup data is local only. Never overwrite an earlier distinct repair or auto-delete it.
