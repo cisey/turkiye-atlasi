@@ -45,3 +45,5 @@ Dal asama-1-mobil; hedef v0.1, üretim kilidi kapalı.
 - Rota için isteğe bağlı OpenFreeMap/MapLibre sandbox sokak haritası; elle uç seçimi, OSRM/GPX çizgisi, atıf, şema alternatifi. Karma kaynak pinleri aktarılmaz. Footer uygulama bağlantısı paylaşımı, özel hosting değil. JS/DOM kontrolü PASS; canlı CDN/WebGL/Android denenmedi. Sıradaki telefon harita/rota/favori kontrolü.
 
 - Kullanıcı Android'de Sakarya Gezi 75/81 yükleme ekranını gösterdi. Kompakt kart: isim + kısa metadata + sağda harita/kalp ikonları, Kaynak bilgisi ve rozet yok. Kaynaklar Hakkında altında. JS syntax PASS; yeni görünüm/telefon favorisi ve rota henüz doğrulanmadı.
+
+- Kritik kullanıcı geri bildirimi: Gezi 304 İslam Bilim Tarihi Müzesi koordinat araması açıyordu. Eski Gezi CID/Place ID ve Lezzet l bağlantısı artık öncelikli, kimlik yoksa Yalnız koordinat. Kaynak koordinat değişmedi. İki gerçek Gezi dosyası/Sakarya lezzet ile bağlantı kontrolü PASS; Android Maps doğrulaması bekliyor.

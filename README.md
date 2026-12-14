@@ -55,3 +55,5 @@ Mobil keşfet ekranında tek Favoriler düğmesi, arama önde, sade kart ve aç�
 Yolculuk ekranında isteğe bağlı OpenFreeMap/MapLibre sokak haritası: elle başlangıç/varış, OSRM/GPX çizgisi. Kaynak mekân noktaları karma köken nedeniyle Google dış bağlantısıyla incelenir. Harita internet/WebGL gerektirir; canlı telefon doğrulaması bekliyor. Footer Uygulamayı paylaş bağlantısı yalnız HTML indirme sayfasını paylaşır; özel site erişimi değildir.
 
 Kompakt mekân listesi: kaynak açıklamaları Hakkında sayfasında; kartta ad, kısa konum/kategori ve harita/favori ikonları. Kullanıcı Android'de Sakarya Gezi kayıtlarının açıldığını gösterdi.
+
+Harita simgesi Gezi Atlası'ndaki mevcut Google CID/Place ID ve Lezzet Atlası'ndaki hazır Google Maps bağlantısını öncelikli kullanır. Kimlik/bağlantı yoksa kaynak koordinatı açılır ve kartta belirtilir. Kaynaklar değiştirilmez.

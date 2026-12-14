@@ -34,3 +34,6 @@ Kişisel v0.1 için tek aktif ürün yerel-atlas.html. Eski üretim/deney/kimlik
 Kullanıcı üstte gereksiz açıklama ve çok satırlı tanıtım istemiyor. Tek satır Türkiye Atlası başlığı; uzun kullanım/kaynak açıklamaları footer Hakkında görünümünde. Ana ekranda kısa, işlevsel içerik; mobil ekran alanını koru.
 
 - Mobil mekân listesinde gereksiz satır ve tekrarlı rozet kullanma; ad, kısa konum/kategori, harita ve favori işlemleri öncelikli. Uzun kaynak açıklamaları Hakkında altında kalır.
+
+## Kritik kullanıcı tercihi — Google mekân bağlantıları
+Mevcut Gezi Atlası CID/Place ID ve Lezzet Atlası hazır Google Maps URL alanını çalışma anında koru; koordinat aramasına indirgeme. Kimliği yoksa uydurma, yalnız koordinat olduğunu açık göster. Eski kaynakları değiştirme, yeni toplu Google isteği veya veri kopyası yapma. Mekân bağlantısının korunması görsel değişikliklerden önceliklidir.
