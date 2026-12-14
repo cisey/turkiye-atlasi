@@ -35,7 +35,7 @@ async function hash(bytes){
 const encoder=new TextEncoder(),decoder=new TextDecoder('utf-8',{fatal:true});
 function parse(bytes){return JSON.parse(decoder.decode(bytes))}
 async function validateIndex(x){
- check(locked(x)&&keys(x,['format','synthetic','publication_approved','published_records','count','provinces','versions','release','quarantine',...(x.format===V2?['migration']:[])])&&x.published_records===0&&HEX.test(x.release),'index_schema');
+ check(locked(x)&&((x.format===V2)===(document.documentElement.dataset.identityVersion==='2'))&&keys(x,['format','synthetic','publication_approved','published_records','count','provinces','versions','release','quarantine',...(x.format===V2?['migration']:[])])&&x.published_records===0&&HEX.test(x.release),'index_schema');
  check(Number.isInteger(x.count)&&x.count>=0&&x.count<=20000&&Array.isArray(x.provinces)&&x.provinces.length===2,'index_count');
  if(x.format===V2)check(keys(x.migration,['path','sha256','from_release'])&&x.migration.path==='identity-migration.json'&&HEX.test(x.migration.sha256)&&x.migration.from_release===LEGACY_RELEASE,'migration_schema');
  const codes=new Set(),ids=new Set();let total=0;
@@ -294,7 +294,8 @@ function refreshFavorites(){
   button.textContent=active?'♥ Favoride':item?'Favori incele':'♡ Favoriye ekle';
   button.setAttribute('aria-pressed',String(active));
  }
- migrationButton.hidden=index?.format!==V2||result.status!=='ok'||!result.items.some(x=>LEGACY.test(x.id));
+ const source=AtlasFavorites.migrationSnapshot();
+ migrationButton.hidden=index?.format!==V2||source.status!=='ok'||!source.items.some(x=>LEGACY.test(x.id));
  $('favorites-link').textContent=result.status==='ok'?'♡ Favoriler · '+result.items.length:'♡ Favoriler';
  $('favorite-feedback').textContent=AtlasFavorites.message(result.status);
 }
