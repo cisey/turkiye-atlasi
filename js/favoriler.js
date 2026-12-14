@@ -11,9 +11,11 @@ const TYPES={gezi:'Gezi',lezzet:'Lezzet',akaryakit:'Akaryakıt',sarj:'Şarj'}, P
 const validText=(v)=>typeof v==='string'&&v.length>0&&v.length<=512&&!/[\u0000-\u001f\u007f]/u.test(v);
 const exact=(v,fields)=>v!==null&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===fields.length&&fields.every(k=>Object.hasOwn(v,k));
 function valid(item,version2=V2){
- return exact(item,['id','type','province_code','name','district_name','release'])&&Object.hasOwn(TYPES,item.type)&&(V3?/^(0[1-9]|[1-7][0-9]|8[01])$/.test(item.province_code):Object.hasOwn(PROVINCES,item.province_code))&&
+ return exact(item,['id','type','province_code','name','district_name','release'])&&Object.hasOwn(TYPES,item.type)&&
+ (V3?typeof item.province_code==='string'&&/^(0[1-9]|[1-7][0-9]|8[01])$/.test(item.province_code):Object.hasOwn(PROVINCES,item.province_code))&&
  typeof item.id==='string'&&((V3||version2)?/^synthetic:place:[a-f0-9]{32}$/.test(item.id):new RegExp('^synthetic:'+item.type+':[a-f0-9]{24}$').test(item.id))&&
- validText(item.name)&&item.name.startsWith('Sentetik ')&&(V3?typeof item.district_name==='string'&&new RegExp('^demo-'+item.province_code+'-[1-4]&&
+ validText(item.name)&&item.name.startsWith('Sentetik ')&&
+ (V3?typeof item.district_name==='string'&&new RegExp('^demo-'+item.province_code+'-[1-4]$').test(item.district_name):item.district_name===null||validText(item.district_name))&&
  typeof item.release==='string'&&/^[a-f0-9]{64}$/.test(item.release);
 }
 function read(){
