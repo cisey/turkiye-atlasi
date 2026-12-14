@@ -105,3 +105,5 @@ Kullanıcı talebiyle yerel uygulamanın başlangıç ili Sakarya yerine Gaziant
 - Android ekranında Leaflet haritası ve rota çizgisi doğrulandı. Rota sonuçları için Topografya v2026.10.0 sade 973 ilçe sınırı kullanılarak geçilen ilçeler belirlenir; mevcut km koridoruna ek olarak kaynak il/ilçe eşleşmesi aranır. İlçe dosyası açılamazsa açık uyarıyla eski koridor kullanılır. Kaynak il dosyaları hâlâ yüklenir. Varsayılan minimum puan 3,5 ve yorum 50; yakıt/şarj puan filtresinden muaf. JS syntax ve filtre kontrolü PASS; gerçek rota ilçe sonuçları Android'de henüz doğrulanmadı.
 
 - Yolculuk sadeleştirildi: GPX/GeoJSON ve koordinat araçları Hakkında bölümüne taşındı; oradan rota açma/oluşturma korunur. Teknik rota kaynakları Hakkında, harita atfı haritada; otomatik il bulma düğmesi gizli, rota kaldır yalnız rota varken. JS syntax PASS; Android kontrolü bekleniyor.
+
+- 15 Aralık 2026: Rota yakınlığına 200 metre (0,2 km) seçeneği eklendi; varsayılan 2 km korundu. JS sözdizimi kontrolü başarılı, Android doğrulaması bekleniyor.
