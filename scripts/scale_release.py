@@ -8,7 +8,7 @@ import shutil
 import stat
 import tempfile
 
-from scripts.scale_preview import assemble, generate, verify, encode, require, MAX_ROOT, MAX_PART
+from scripts.scale_preview import assemble, generate, verify, encode, decode, require, MAX_ROOT, MAX_PART
 
 RELEASE = re.compile(r"[a-f0-9]{64}")
 
@@ -33,7 +33,7 @@ def read_release(path, release):
     safe_directory(path)
     require(path.is_dir() and RELEASE.fullmatch(release), "release_directory")
     raw = read_file(path / "manifest.json", MAX_ROOT)
-    index = json.loads(raw)
+    index = decode(raw)
     require(isinstance(index, dict) and index.get("release") == release and
             encode(index) == raw, "release_manifest")
     payload = {}
@@ -92,7 +92,7 @@ def switch(root, index):
 def active(root):
     root = root_path(root)
     raw = read_file(root / "index.json", MAX_ROOT)
-    index = json.loads(raw)
+    index = decode(raw)
     require(isinstance(index, dict) and isinstance(index.get("release"), str)
             and RELEASE.fullmatch(index["release"]) and encode(index) == raw, "index_schema")
     verified, _ = read_release(root / "releases" / index["release"], index["release"])
