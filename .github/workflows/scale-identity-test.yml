@@ -63,4 +63,4 @@ jobs:
           done
           test "$ready" -eq 1
           kill -0 "$server_pid"
-          node experiments/v14-identity/reader-http.cjs
+          node --unhandled-rejections=strict experiments/v14-identity/reader-http.cjs
