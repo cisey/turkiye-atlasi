@@ -49,3 +49,7 @@ Dal asama-1-mobil; hedef v0.1, üretim kilidi kapalı.
 - Kritik kullanıcı geri bildirimi: Gezi 304 İslam Bilim Tarihi Müzesi koordinat araması açıyordu. Eski Gezi CID/Place ID ve Lezzet l bağlantısı artık öncelikli, kimlik yoksa Yalnız koordinat. Kaynak koordinat değişmedi. İki gerçek Gezi dosyası/Sakarya lezzet ile bağlantı kontrolü PASS; Android Maps doğrulaması bekliyor.
 
 - Lezzet bağlantı kontrolü ortamdan bağımsız hale getirildi; gerçek Sakarya kaynağında 3146 URL aynen korundu. Önceki 0 sayımı kontrol ortamı URL globali eksikliğiydi.
+
+
+## 14 Aralık 2026 — Ürün kurtarma: puan, yorum ve Lezzet sıralaması
+Kullanıcı önceliği: kişisel birleşik ekran; şarj tipi/gücü en sona. `yerel-atlas.html`: Gezi google_puan/google_oy, Lezzet p/y/u/S çalışma belleğinde; kompakt kartta kaynak yıldızı ve yorum sayısı; varsayılan Lezzet Güvenilir Skor kaynak templates/rehber.html sk/WKyenile (K=max(50,round(kategori max yorum × .05)), il/ilçe kapsamı), ayrıca puan/yorum/alfabetik/kaynak sırası. Birleşik düz liste kaynak kategori bölümleri/En İyi kutusunun tam eşdeğeri değildir. Rota sırası ve mevcut link/favoriler korunur. Yeni veri, ücretli API, kalıcı veri kopyası, yayın veya kaynak depo değişikliği yok. Yapısal değişiklik ankrajları kontrol edildi; JS/tarayıcı/Android testi henüz yapılmadı. Sıradaki: kaynak gerçek kayıtlarıyla sıralama karşılaştırması, mobil doğrulama, ardından Meşhurluk ve Yakın ve İyi. Üretim kilidi korunur.
