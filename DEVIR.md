@@ -107,3 +107,5 @@ Kullanıcı talebiyle yerel uygulamanın başlangıç ili Sakarya yerine Gaziant
 - Yolculuk sadeleştirildi: GPX/GeoJSON ve koordinat araçları Hakkında bölümüne taşındı; oradan rota açma/oluşturma korunur. Teknik rota kaynakları Hakkında, harita atfı haritada; otomatik il bulma düğmesi gizli, rota kaldır yalnız rota varken. JS syntax PASS; Android kontrolü bekleniyor.
 
 - 15 Aralık 2026: Rota yakınlığına 200 metre (0,2 km) seçeneği eklendi; varsayılan 2 km korundu. JS sözdizimi kontrolü başarılı, Android doğrulaması bekleniyor.
+
+- 15 Aralık 2026: Kullanıcı 200 m seçeneğini Android'de doğruladı. GPS hata mesajları güvenli bağlam, izin reddi, konum bulunamaması ve zaman aşımına göre ayrıldı; konum isteğinde düğme geçici devre dışı ve geçersiz koordinat kontrolü var. Yerel kullanım/yayın kilidi korunuyor. JS syntax PASS; gerçek GPS doğrulaması ve HTTPS erişim yöntemi bekliyor.
