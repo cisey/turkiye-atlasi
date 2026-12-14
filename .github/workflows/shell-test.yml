@@ -54,6 +54,7 @@ jobs:
           python3 -m scripts.standalone_preview /tmp/atlas-preview/turkiye-atlasi/kimlik-demo.html --identity-v2
           mkdir -p /tmp/atlas-preview/turkiye-atlasi/identity-v2
           cp *.html /tmp/atlas-preview/turkiye-atlasi/identity-v2/
+          sed -i 's/<html lang="tr">/<html lang="tr" data-identity-version="2">/' /tmp/atlas-preview/turkiye-atlasi/identity-v2/*.html
           cp -r css js /tmp/atlas-preview/turkiye-atlasi/identity-v2/
           python3 -m scripts.preview_package /tmp/atlas-preview/turkiye-atlasi/identity-v2/identity-preview-data --identity-v2
           mv /tmp/atlas-preview/turkiye-atlasi/identity-v2/identity-preview-data /tmp/atlas-preview/turkiye-atlasi/identity-v2/preview-data
