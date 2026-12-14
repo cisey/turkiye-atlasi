@@ -59,6 +59,25 @@ class DistrictIndexTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "invalid_alias_target"):
             DistrictIndex(ROWS, [alias("gezi", "54", "demo-1", "Izmit")])
 
+    def test_station_province_alias_source_and_reference_scope(self):
+        idx = DistrictIndex(ROWS + [row("30", "Hakkâri", "demo-30", "Merkez")])
+        self.assertEqual(idx.resolve("HAKKARİ", "Merkez", source="yakit_sarj_atlasi"),
+                         dict(status="alias", province_code="30", district_id="demo-30", district_name="Merkez"))
+        self.assertEqual(idx.resolve("Hakkâri", "Merkez")["status"], "exact")
+        self.assertEqual(idx.resolve("HAKKARİ", None, source="yakit_sarj_atlasi")["status"], "missing_district")
+        for source in (None, "lezzet_atlasi", "gezi_atlasi", []):
+            self.assertEqual(idx.resolve("HAKKARİ", "Merkez", source=source)["status"], "unknown_province")
+        self.assertEqual(self.index.resolve("HAKKARİ", "Merkez", source="yakit_sarj_atlasi")["status"], "unknown_province")
+        wrong = DistrictIndex([row("30", "Başka İl", "demo-wrong", "Merkez")])
+        self.assertEqual(wrong.resolve("HAKKARİ", "Merkez", source="yakit_sarj_atlasi")["status"], "unknown_province")
+
+    def test_province_alias_collision_fails_closed(self):
+        idx = DistrictIndex([row("30", "Hakkâri", "demo-30", "Merkez"),
+                             row("31", "HAKKARİ", "demo-31", "Merkez")])
+        result = idx.resolve("HAKKARİ", "Merkez", source="yakit_sarj_atlasi")
+        self.assertEqual(result["status"], "ambiguous_province")
+        self.assertIsNone(result["province_code"])
+
     def test_malformed_rows(self):
         for bad in (None, [], {}, {"province_code":"41"}):
             with self.subTest(bad=bad), self.assertRaisesRegex(ValueError, "district_row_shape"):
