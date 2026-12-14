@@ -55,7 +55,7 @@ const requests=[];let corrupt=null,stall=false,fastTimeout=false;
  corrupt='/identity/';await assert.rejects(cold.resolve(id),/part_digest/);
  corrupt='index.json';await assert.rejects(api.open(),/root_schema/);
  corrupt=null;
- const trusted='8dae068342623460bb974847e3b53d64b71a5c28659c08d092ac127d44d4b0';
+ const trusted='8dae068342623460bb974847e3b53d63b4c71a5c28659c08d092ac127d44d4b0';
  assert.equal((await api.open(undefined,{expectedRelease:trusted})).index.release,trusted);
  await assert.rejects(api.open(undefined,{expectedRelease:'0'.repeat(64)}),/root_pin_mismatch/);
  await assert.rejects(api.open(undefined,{expectedRelease:'invalid'}),/root_pin_invalid/);
