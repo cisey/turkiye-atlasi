@@ -21,6 +21,7 @@ DEPENDENCY_FIELDS=FIELDS | {"raw.id","raw.name","raw.city","raw.district","raw.l
     "raw.root.guncelleme","raw.root.schema_version","raw.root.I","raw.root.ek","raw.f","raw.snapshot","raw.station_id","raw.dataset","raw.revision","raw.row_index",
     "raw.province_code","raw.province_name","raw.district_id","raw.district_name",
     "raw.il_kodu","raw.il_adi","raw.ilceler.ilce_kodu","raw.ilceler.ilce_adi",
+    "raw.wikidata.qid","raw.wikidata.label_tr","raw.wikidata.p31","raw.wikidata.p131","raw.wikidata.p625",
     "rule.adapter","rule.source_commit","rule.updated_at"}
 STATUSES={"pending","blocked","approved"}
 
