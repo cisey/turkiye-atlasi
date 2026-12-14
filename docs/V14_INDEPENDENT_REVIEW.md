@@ -115,3 +115,27 @@ iş akışının varlığı tek başına her iddianın test edildiği anlamına 
 Sonuç beklenmeden V14 tam kapatılmış sayılmaz. V15 yayın izni/veri kalite
 kapıları, V16 Kocaeli/Sakarya izinli pilot, fiziksel telefon ve gerçek
 Pages ölçümleri ayrı aşamalardır.
+
+## Güncel tekrar denetim eki — 14 Aralık 2026
+
+Yeni kod tabanı: `08e52e6b99ad43530e284a0205390f6831fed3b6` (önceki tablo tarihsel; aşağıdaki kanıtlar daha güncel). Denetmen önce [kabul matrisi](V14_ACCEPTANCE_MATRIX.md), [devir](../DEVIR.md) ve [durum](../STATUS.md) son kayıtlarını okusun. Sonraki commit varsa farkı açıkça belirt. Bu ek bağımsız görüş değildir.
+
+| Kanıt | Doğrulanmış kapsam |
+|---|---|
+| [49251273133](https://github.com/cisey/turkiye-atlasi/actions/runs/49251273133), [49273074451](https://github.com/cisey/turkiye-atlasi/actions/runs/49273074451) | V4 HTTP/cache/deadline/abort regresyonları |
+| [49269821116](https://github.com/cisey/turkiye-atlasi/actions/runs/49269821116), [49270576504](https://github.com/cisey/turkiye-atlasi/actions/runs/49270576504) | 200k adversarial Unicode; segmented directory; iki motor HTTP |
+| [49266070455](https://github.com/cisey/turkiye-atlasi/actions/runs/49266070455) | Koridor/ranking sınırlı kapsam; 200k tam ranking değil |
+| [49274669562](https://github.com/cisey/turkiye-atlasi/actions/runs/49274669562) | Bundle contract, 200k aktif+200k pasif, iki sürüm HTTP favori review, ledger dışarıda |
+| [49276197929](https://github.com/cisey/turkiye-atlasi/actions/runs/49276197929), [49276206451](https://github.com/cisey/turkiye-atlasi/actions/runs/49276206451), [49276215765](https://github.com/cisey/turkiye-atlasi/actions/runs/49276215765), [49276222537](https://github.com/cisey/turkiye-atlasi/actions/runs/49276222537) | Dört CI push regresyonu 12/12; gerçek PR/main ve zorunlu koruma doğrulanmadı |
+| [49277754396](https://github.com/cisey/turkiye-atlasi/actions/runs/49277754396) | 208 data Python; ayrı kümeler toplam322; ölçek/disk/rota/preview başarılı |
+| [49278443112](https://github.com/cisey/turkiye-atlasi/actions/runs/49278443112) | İlk legacy bridge Chromium ve WebKit, review/copy/retain/dedup/stale/corrupt/quota/CAS/cancel PASS |
+| [49279028331](https://github.com/cisey/turkiye-atlasi/actions/runs/49279028331) | Yeni tüm hedef snapshot kontrolü, meşgul Web Locks ve coverage fail-closed; sorguda henüz kesinleşmedi, logu denetle |
+
+Ek kod: `experiments/v14-bundle/`, `experiments/v14-discovery/`, `experiments/v14-lifecycle/`, `scripts/favorite_bridge.py`, `experiments/v14-favorite-bridge/`, `docs/FAVORITE_BRIDGE.md`. Ayrı örnek evrenlerin ID biçimleri aynı olsa da birleştirilmez. Legacy bridge sabit V13 registry üzerinden 6 aktif kimliği 5 projected + 1 unresolved olarak korur; bu tam lifecycle release değildir. Ortak bundle ve bridge storage anahtarları ayrı. Gerçek eski kullanıcı listesi ve gerçek koordinat verisi kullanılmadı. Üretim pin otoritesi, güncel keşif kabuğu entegrasyonu, fiziksel telefon ve gerçek kaynak izni açık.
+
+### Tekrar denetimde özellikle istenen kararlar
+
+1. C-003/C-004 ve V14-001…013 için güncel scoped karar ve doğrudan kod/satır kanıtı; hangi şart yalnız sentetik, hangisi üretim blocker, açık ayır. 1.338 GB uç paket reddi ve 512/768 MiB aggregate budget kararını doğrula; fail-closed davranış kapasite garantisi değildir.
+2. Bridge'in exact old release/registry/target bağını, bütün hedeflerin doğrulanmasını, unresolved kimliğin yanlışlıkla emekli sayılmamasını, storage CAS ve cooperative lock sınırını denetle. Sıralı ölçek fixture'ına doğrudan migration yapılmaması doğru mu? Tam lifecycle/ortak kabuk entegrasyonu için en küçük güvenli tasarımı belirt; gereksiz yeni deney zinciri üretme.
+3. Bağımsız production pin, disk retention/GC ve hostile filesystem, Unicode/sayı eşdeğerliği, gerçek PR ve dal koruması, arama/koridor performansı için kalan riskleri önem sırasına koy.
+4. V14 sentetik geliştirme için **koşullu ilerleme** mümkün mü, yoksa V15 öncesinde hangi somut engel mutlaka kapanmalı? Ayrı gerçek yayın kararı. Yeni test sayısı tek başına kabul gerekçesi olmasın. En fazla beş öncelikli iş, dosya/satır ve yeniden üretim ile.
