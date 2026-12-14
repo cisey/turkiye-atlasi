@@ -6,13 +6,13 @@ import re
 import tempfile
 from scripts.preview_package import ROOT, build
 
-def standalone(output):
+def standalone(output, *, identity_v2=False):
     output=Path(output)
-    if output.name!="kesfet-demo.html":
+    if output.name!=("kimlik-demo.html" if identity_v2 else "kesfet-demo.html"):
         raise ValueError("standalone_filename")
     with tempfile.TemporaryDirectory() as tmp:
-        root=Path(tmp)/"preview-data"
-        build(root)
+        root=Path(tmp)/("identity-preview-data" if identity_v2 else "preview-data")
+        build(root, identity_v2=identity_v2)
         data={p.relative_to(root).as_posix():p.read_text(encoding="utf-8")
               for p in root.rglob("*.json")}
     # Preserve exact payload text while preventing script closing tags.
@@ -40,7 +40,8 @@ def standalone(output):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("output",type=Path)
+    p.add_argument("--identity-v2", action="store_true")
     a=p.parse_args()
-    standalone(a.output)
+    standalone(a.output, identity_v2=a.identity_v2)
 if __name__=="__main__":
     main()
