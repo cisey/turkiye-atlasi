@@ -1,14 +1,36 @@
 name: V17 gerçek müze batch incelemesi
 on:
   workflow_dispatch:
+  push:
+    branches: [asama-1-mobil]
+    paths:
+      - '.github/workflows/v17-museum-batch.yml'
 permissions:
   contents: read
 jobs:
   review:
+    # Explicit one-time request; routine commits do not fetch external data.
+    if: github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'v0.1: verify pinned museum batch against existing province and district boundaries'
     runs-on: ubuntu-24.04
-    timeout-minutes: 3
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - run: python3 -m scripts.v17_museum_batch
+      - name: Pinned 24-entity review, no artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/geo"
+          "$RUNNER_TEMP/geo/bin/python" -m pip install --only-binary=:all: numpy==2.2.6 shapely==2.1.2 pyproj==3.7.2
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          base='https://raw.githubusercontent.com/topografya/veri/v2026.10.0/sinirlar'
+          fetch() { curl -fsS --proto '=https' --connect-timeout 15 --max-time 60 --max-filesize 10485760 -o "$1" "$2"; }
+          fetch "$tmp/tga" 'https://cdn.tga.net.tr/tga-prod/document_pool/2026/5/18/il_ilce_kodlari.json'
+          fetch "$tmp/il" "$base/il.topo.json"
+          fetch "$tmp/41" "$base/ilce/41.topo.json"
+          fetch "$tmp/54" "$base/ilce/54.topo.json"
+          "$RUNNER_TEMP/geo/bin/python" -m scripts.v17_museum_batch --pinned-batch docs/contracts/v17-museum-batch-2026-12-14.json --boundaries "$tmp/tga" "$tmp/il" "$tmp/41" "$tmp/54" --review-dir "$tmp/review"
+          test -s "$tmp/review/review.html"
+          test -s "$tmp/review/review.json"

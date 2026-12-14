@@ -200,6 +200,50 @@ def verify_pins(raw, pins):
             raise ValueError("manifest_revision_or_hash_mismatch")
 
 
+def spatial_diagnostics(selected, raw, spatial):
+    """Diagnostic for every pinned entity, including category quarantine.
+    Polygon agreement does not prove a visitor location or access point.
+    District geometry is not a source P131 crosswalk.
+    """
+    from scripts.geo_validation import validate_location
+    entities = decode(raw)["entities"]
+    out = {}
+    for qid, hints in selected.items():
+        entity = entities[qid]
+        try:
+            classes = sorted({v["id"] for v in values(entity, "P31")})
+            districts = sorted({v["id"] for v in values(entity, "P131")})
+            pts = set()
+            precisions = []
+            for v in values(entity, "P625"):
+                if v.get("globe") not in ("http://www.wikidata.org/entity/Q2", "https://www.wikidata.org/entity/Q2"):
+                    raise ValueError("coordinate_globe")
+                pts.add(coordinates(v.get("latitude"), v.get("longitude")))
+                p = v.get("precision")
+                if type(p) in (int, float) and math.isfinite(p) and 0 < p <= 180:
+                    precisions.append(p)
+                else:
+                    precisions.append(None)
+            result = {"p31": classes, "p131": districts, "precision_degrees": precisions,
+                      "source_district_claim_verified": False,
+                      "map_location_verified": False, "publication_approved": False}
+            if len(hints) != 1:
+                result["status"] = "province_hint_conflict"
+            elif len(pts) == 0:
+                result["status"] = "coordinate_missing"
+            elif len(pts) != 1:
+                result["status"] = "coordinate_conflict"
+            else:
+                lat, lon = next(iter(pts))
+                code = next(iter(hints))
+                location = validate_location(spatial.provinces, spatial.districts, lat, lon, code, review_distance_m=80)
+                result["status"] = "province_and_district_geometry_match" if location["status"] == "district_missing" else location["status"]
+            out[qid] = result
+        except (ValueError, TypeError, KeyError, AttributeError):
+            out[qid] = {"status": "malformed_spatial_claim", "map_location_verified": False, "publication_approved": False}
+    return out
+
+
 def local_export(directory, raw, summary, cards):
     """Explicit local-only output. Refuse repo paths and existing directories."""
     target = directory.resolve()
@@ -219,6 +263,7 @@ def local_export(directory, raw, summary, cards):
                      "district_claims": c["district_claims"] if c else [],
                      "revision": a.get("revision"), "entity_sha256": a.get("entity_sha256"),
                      "source_url": "https://www.wikidata.org/wiki/" + q,
+                     "spatial": a.get("spatial"),
                      "institution_verified": False, "map_location_verified": False,
                      "navigation_approved": False, "publication_approved": False})
     doc = {"format":"atlas-local-review-v1","publication_approved":False,
@@ -233,7 +278,7 @@ def local_export(directory, raw, summary, cards):
             url = f"https://www.openstreetmap.org/?mlat={lat}&mlon={lon}#map=18/{lat}/{lon}"
             link = '<a rel="noopener noreferrer" target="_blank" href="'+esc(url,quote=True)+'">Aday noktayı incele (doğrulanmadı)</a>'
         body.append("<tr><td>"+esc(r["name"])+"</td><td>"+esc(", ".join(r["province_hints"]))+
-                    "</td><td>"+esc(r["status"]+" "+(r["reason"] or ""))+"</td><td>"+
+                    "</td><td>"+esc(r["status"]+" "+(r["reason"] or "")+" / "+((r["spatial"] or {}).get("status","sınır incelemesi yok")))+"</td><td>"+
                     esc(str(point) if point else "—")+"</td><td><a rel=\"noopener noreferrer\" target=\"_blank\" href=\""+
                     esc(r["source_url"],quote=True)+"\">"+esc(r["qid"])+"</a> "+link+"</td></tr>")
     page = """<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -251,6 +296,7 @@ def main():
     parser.add_argument("--snapshot", type=Path, help="Optional local raw entity snapshot")
     parser.add_argument("--pinned-batch", type=Path, help="Previously recorded batch manifest")
     parser.add_argument("--review-dir", type=Path, help="New local directory outside repository; never an artifact")
+    parser.add_argument("--boundaries", nargs=4, type=Path, metavar=("TGA", "IL", "KOCAELI", "SAKARYA"), help="Pinned local boundary diagnostics")
     args = parser.parse_args()
     discovery = None
     pins = None
@@ -277,8 +323,18 @@ def main():
     summary, cards = review(selected, raw)
     summary["discovery_status"] = discovery_status
     summary["discovery_sha256"] = digest(discovery) if discovery_status == "ok" else None
+    if args.boundaries:
+        from scripts.topografya_review import TopografyaReview
+        spatial = TopografyaReview(*args.boundaries)
+        results = spatial_diagnostics(selected, raw, spatial)
+        for entry in summary["audit"]:
+            entry["spatial"] = results[entry["qid"]]
+        summary["spatial_counts"] = dict(Counter(v["status"] for v in results.values()))
+        summary["boundary_revisions"] = spatial.revisions
+        summary["reference_revision"] = spatial.reference_revision
     if args.review_dir:
         local_export(args.review_dir, raw, summary, cards)
+        summary["local_review_rows"] = len(decode((args.review_dir/"review.json").read_bytes())["rows"])
     # CI still emits only metadata; explicit local export is separate.
     print("V17 BATCH " + json.dumps(summary, sort_keys=True), flush=True)
     return 0
