@@ -27,26 +27,71 @@ async function open(bytes,index,expectedDigest){
  check(digest===expectedDigest,'corridor_digest');
  return validate(AtlasScaleReader.parseJSON(new TextDecoder('utf-8',{fatal:true}).decode(bytes)),index);
 }
-function select(pages,points,radius,kind='',excluded=[]){
- check(Array.isArray(pages)&&Array.isArray(points)&&points.length>=2&&points.length<=12&&points.every(p=>p&&Number.isFinite(p.lat)&&p.lat>=35&&p.lat<=43&&Number.isFinite(p.lon)&&p.lon>=25&&p.lon<=46)&&[2,5,10,25].includes(radius)&&(!kind||KINDS.includes(kind))&&Array.isArray(excluded)&&excluded.length<=4,'corridor_selection');
- const lat0=points.reduce((s,p)=>s+p.lat,0)/points.length;
- // Same local equirectangular approximation as the journey preview.
- const dy=radius/(R*Math.PI/180),dx=dy/Math.cos(rad(lat0)),segments=[];
- for(let i=1;i<points.length;i++){
-  const a=points[i-1],b=points[i];
-  segments.push([Math.min(a.lat,b.lat)-dy,Math.min(a.lon,b.lon)-dx,Math.max(a.lat,b.lat)+dy,Math.max(a.lon,b.lon)+dx]);
+// Minimum Euclidean distance from a closed segment to a closed rectangle.
+// Intersection uses a slab test; otherwise a closest pair is an endpoint
+// or a rectangle corner. Degenerate segments and point rectangles work too.
+const EPS=1e-8;
+function pointSegment(p,a,b){
+ const dx=b[0]-a[0],dy=b[1]-a[1],den=dx*dx+dy*dy;
+ const t=den?Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/den)):0;
+ return {distance:Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy),t};
+}
+function segmentBox(a,b,box){
+ const [w,s,e,n]=box;
+ let lo=0,hi=1;
+ for(let axis=0;axis<2;axis++){
+  const min=box[axis],max=box[axis+2],d=b[axis]-a[axis];
+  if(d===0){if(a[axis]<min||a[axis]>max){lo=1;hi=0;break}continue}
+  const u=(min-a[axis])/d,v=(max-a[axis])/d;
+  lo=Math.max(lo,Math.min(u,v));hi=Math.min(hi,Math.max(u,v));
+ }
+ if(lo<=hi)return {distance:0,t:lo};
+ const pointBox=p=>Math.hypot(Math.max(w-p[0],0,p[0]-e),Math.max(s-p[1],0,p[1]-n));
+ let best={distance:pointBox(a),t:0};
+ const last=pointBox(b);if(last<best.distance)best={distance:last,t:1};
+ for(const corner of [[w,s],[w,n],[e,s],[e,n]]){
+  const hit=pointSegment(corner,a,b);if(hit.distance<best.distance)best=hit;
+ }
+ return best;
+}
+function candidates(pages,points,radius,kind='',excluded=[]){
+ check(Array.isArray(pages)&&Array.isArray(points)&&points.length>=2&&points.length<=12&&points.every(p=>p&&Number.isFinite(p.lat)&&p.lat>=35&&p.lat<=43&&Number.isFinite(p.lon)&&p.lon>=25&&p.lon<=46)&&[2,5,10,25].includes(radius)&&(!kind||KINDS.includes(kind))&&Array.isArray(excluded)&&excluded.length<=4&&new Set(excluded).size===excluded.length,'corridor_selection');
+ const lat0=points.reduce((s,p)=>s+p.lat,0)/points.length,lon0=points.reduce((s,p)=>s+p.lon,0)/points.length;
+ const kx=R*Math.PI/180*Math.cos(rad(lat0)),ky=R*Math.PI/180;
+ const xy=(lat,lon)=>[(lon-lon0)*kx,(lat-lat0)*ky];
+ const line=points.map(p=>xy(p.lat,p.lon)),segments=[];
+ let along=0;
+ for(let i=1;i<line.length;i++){
+  const a=line[i-1],b=line[i],length=Math.hypot(b[0]-a[0],b[1]-a[1]);
+  segments.push({a,b,along,length});along+=length;
  }
  const excludedKeys=new Set(excluded),hits=[];
  for(const p of pages){
-  if(kind&&p[1]!==kind)continue;
-  if(excludedKeys.has(key(p)))continue;
-  const s=p[5]/SCALE,w=p[6]/SCALE,n=p[7]/SCALE,e=p[8]/SCALE;
-  const segment=segments.findIndex(b=>s<=b[2]&&n>=b[0]&&w<=b[3]&&e>=b[1]);
-  if(segment>=0)hits.push({p,segment});
+  if((kind&&p[1]!==kind)||excludedKeys.has(key(p)))continue;
+  const [w,s]=xy(p[5]/SCALE,p[6]/SCALE),[e,n]=xy(p[7]/SCALE,p[8]/SCALE);
+  let best=null;
+  for(const seg of segments){
+   const h=segmentBox(seg.a,seg.b,[w,s,e,n]),at=seg.along+h.t*seg.length;
+   if(h.distance<=radius+EPS&&(!best||h.distance<best.distance||(h.distance===best.distance&&at<best.along)))best={distance:h.distance,along:at};
+  }
+  // Smaller rectangles are a better heuristic than broad overlapping ones.
+  // This is not a guarantee that a page contains a nearby record.
+  if(best)hits.push({p,...best,area:(e-w)*(n-s)});
  }
- hits.sort((a,b)=>a.segment-b.segment||key(a.p).localeCompare(key(b.p)));
- const limit=4-excludedKeys.size,selected=hits.slice(0,limit).map(h=>h.p);
+ hits.sort((a,b)=>a.distance-b.distance||a.area-b.area||a.along-b.along||key(a.p).localeCompare(key(b.p)));
+ return Object.freeze(hits.map(h=>h.p));
+}
+function select(pages,points,radius,kind='',excluded=[]){
+ const hits=candidates(pages,points,radius,kind,excluded);
+ const selected=hits.slice(0,4-excluded.length);
  return Object.freeze({selected:Object.freeze(selected),candidatePages:hits.length,omittedPages:hits.length-selected.length,selectedRecords:selected.reduce((sum,p)=>sum+p[4],0),complete:false});
+}
+// Stateless continuation over one immutable candidate order. Four pages per
+// batch, not four for the entire search. Caller must bind order to one query.
+function batch(ordered,offset=0){
+ check(Array.isArray(ordered)&&Object.isFrozen(ordered)&&Number.isInteger(offset)&&offset>=0&&offset<=ordered.length,'corridor_cursor');
+ const selected=ordered.slice(offset,offset+4),next=offset+selected.length;
+ return Object.freeze({selected:Object.freeze(selected),next,remaining:ordered.length-next,done:next===ordered.length,selectedRecords:selected.reduce((sum,p)=>sum+p[4],0)});
 }
 async function load(index,pin,signal){
  check(typeof pin==='string'&&/^[a-f0-9]{64}:[a-f0-9]{64}$/.test(pin),'corridor_pin');
@@ -65,5 +110,5 @@ async function load(index,pin,signal){
   return await open(bytes,index,digest);
  }finally{clearTimeout(timer);signal?.removeEventListener('abort',abort)}
 }
-globalThis.AtlasCorridor=Object.freeze({open,select,key,load});
+globalThis.AtlasCorridor=Object.freeze({open,select,key,load,candidates,batch});
 })();
