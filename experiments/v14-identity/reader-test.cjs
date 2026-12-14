@@ -22,6 +22,14 @@ const requests=[];let corrupt=null,override=null;
  vm.createContext(context);vm.runInContext(fs.readFileSync('experiments/v14-identity/scale-reader-v4.js','utf8'),context);
  const api=context.AtlasScaleReaderV4,reader=await api.open();
  assert.equal(reader.index.count,10000);assert.equal(requests.length,1);
+ // Strict JSON must reject duplicate keys even when the final value is valid.
+ for(const bad of ['{"x":1,"x":2}',String.raw`{"outer":[{"x":1,"\u0078":2}]}`,'{"x":1e999}','[1,]','{"x":01}']){
+  assert.throws(()=>api.parseJSON(bad),/duplicate_json_key|json_number|json_syntax/);
+ }
+ assert.throws(()=>api.parseJSON('['.repeat(66)+'0'+']'.repeat(66)),/json_depth/);
+ assert.equal(api.parseJSON('{"x":40.0,"y":1e2,"label":"Sentetik \\"örnek\\""}').x,40);
+ assert.equal(api.parseJSON('{"a":{"x":1},"b":{"x":2}}').b.x,2);
+
  assert.ok(Object.isFrozen(reader.index));
  const directory=await reader.province('41');
  const group=directory.groups[0];
@@ -48,6 +56,8 @@ const requests=[];let corrupt=null,override=null;
  assert.equal((await api.open(undefined,{expectedRelease:trusted})).index.release,trusted);
  await assert.rejects(api.open(undefined,{expectedRelease:'0'.repeat(64)}),/root_pin_mismatch/);
  await assert.rejects(api.open(undefined,{expectedRelease:'invalid'}),/root_pin_invalid/);
+ override=relative=>{const raw=fs.readFileSync(path.join(root,relative));return relative==='index.json'?Buffer.from('{"count":0,'+raw.toString('utf8').slice(1)):raw};
+ await assert.rejects(api.open(undefined,{expectedRelease:trusted}),/duplicate_json_key/);override=null;
  // A self-consistent forged identity tree points at an unlisted page.
  // Recalculate all hashes up to root without changing the province tree.
  const manifest=JSON.parse(fs.readFileSync(path.join(root,'index.json'))),original=manifest.release;
