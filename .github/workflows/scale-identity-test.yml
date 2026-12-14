@@ -1,0 +1,26 @@
+name: V14 kimlik dizini deneyi
+on:
+  push:
+    branches: [asama-1-mobil]
+    paths:
+      - 'experiments/v14-identity/**'
+      - 'scripts/scale_preview.py'
+      - '.github/workflows/scale-identity-test.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: scale-identity-test-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  descriptor:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify separately versioned identity contract
+        run: PYTHONPATH=. python3 -m unittest discover -s experiments/v14-identity -p 'test_*.py' -v
+      - name: Measure 10k and 200k identity descriptor overhead
+        run: PYTHONPATH=. python3 experiments/v14-identity/descriptor_contract.py
