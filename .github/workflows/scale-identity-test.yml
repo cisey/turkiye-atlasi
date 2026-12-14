@@ -28,3 +28,29 @@ jobs:
           PYTHONPATH=. node experiments/v14-identity/reader-test.cjs
       - name: Measure 10k and 200k identity descriptor overhead
         run: PYTHONPATH=. python3 experiments/v14-identity/descriptor_contract.py
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    needs: descriptor
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: npm install --no-save --ignore-scripts playwright@1.51.1
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Build isolated V4 fixtures and test HTTP reads
+        run: |
+          for scenario in balanced skewed; do
+            target="$RUNNER_TEMP/v4-http/turkiye-atlasi/v4-$scenario"
+            mkdir -p "$target"
+            cp experiments/v14-identity/scale-reader-v4.js "$target/"
+            printf '%s\n' '<!doctype html><html lang="tr"><meta charset="utf-8"><title>V4 sentetik test</title><script src="scale-reader-v4.js"></script></html>' > "$target/index.html"
+            if [ "$scenario" = skewed ]; then
+              PYTHONPATH=. python3 experiments/v14-identity/reader_fixture.py "$target/scale-v4-data" --count 200000 --skew
+            else
+              PYTHONPATH=. python3 experiments/v14-identity/reader_fixture.py "$target/scale-v4-data" --count 200000
+            fi
+          done
+          python3 -m http.server 8000 --bind 127.0.0.1 --directory "$RUNNER_TEMP/v4-http" &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8000/turkiye-atlasi/v4-balanced/index.html >/dev/null && break; sleep 1; done
+          node experiments/v14-identity/reader-http.cjs
