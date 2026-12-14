@@ -14,8 +14,9 @@ function valid(item){
  typeof item.release==='string'&&/^[a-f0-9]{64}$/.test(item.release);
 }
 function read(){
- let raw;
- try{raw=localStorage.getItem(KEY)}catch{return {status:'unavailable',items:[]}}
+ try{return parseSaved(localStorage.getItem(KEY))}catch{return {status:'unavailable',items:[]}}
+}
+function parseSaved(raw){
  if(raw===null)return {status:'ok',items:[]};
  try{
   if(raw.length>1024*1024)throw Error('size');
@@ -58,7 +59,7 @@ function remove(id){return mutate(()=>{
 })}
 // Explicit all-or-nothing migration; mapping and targets verified by AtlasPreviewData.
 function migrationSnapshot(){
- try{return {raw:localStorage.getItem(KEY),...read()}}catch{return {raw:null,status:'unavailable',items:[]}}
+ try{const raw=localStorage.getItem(KEY);return {raw,...parseSaved(raw)}}catch{return {raw:null,status:'unavailable',items:[]}}
 }
 function migrate(expected,items){
  // Do not promise an atomic cross-tab migration in browsers without Web Locks.
