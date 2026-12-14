@@ -52,7 +52,7 @@ const key='turkiye-atlasi:synthetic-favorites:v1';
    await page.waitForFunction(()=>document.querySelectorAll('.favorite-toggle').length===2);
    await page.locator('.favorite-toggle').first().click();
    await page.locator('.favorite-card').waitFor();
-   await page.locator('.favorite-open').click();
+   await page.locator('.favorite-card').getByRole('link',{name:'Keşifte aç',exact:true}).click();
    await page.locator('.explore-card[data-selected=true]').waitFor();
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
    assert.deepEqual(errors,[]);
