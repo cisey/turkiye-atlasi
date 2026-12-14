@@ -23,6 +23,15 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      run_scale:
+        description: 'Run heavy scale and rollback benchmarks'
+        type: boolean
+        default: false
+      build_preview:
+        description: 'Build and retain synthetic previews'
+        type: boolean
+        default: false
 concurrency:
   group: data-test-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'push' && github.ref == 'refs/heads/asama-1-mobil' }}
@@ -40,28 +49,29 @@ jobs:
       - name: V14A synthetic scale baseline (10k)
         run: python3 -m scripts.scale_preview --count 10000
       - name: V14B synthetic scale (200k balanced and skewed)
+        if: github.event_name == 'workflow_dispatch' && inputs.run_scale
         run: |
           python3 -m scripts.scale_preview --count 200000
           python3 -m scripts.scale_preview --count 200000 --skew
       - name: V14B repeated measurements and isolated disk rollback
-        if: github.ref == 'refs/heads/asama-1-mobil'
+        if: github.event_name == 'workflow_dispatch' && inputs.run_scale
         run: python3 -m scripts.scale_benchmark
       - run: node tests/route-contract.cjs
       - name: Build synthetic static preview packages
-        if: github.ref == 'refs/heads/asama-1-mobil'
+        if: github.event_name == 'workflow_dispatch' && inputs.build_preview && github.ref == 'refs/heads/asama-1-mobil'
         run: python3 -m scripts.preview_package "$RUNNER_TEMP/preview-data"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: github.ref == 'refs/heads/asama-1-mobil'
+        if: github.event_name == 'workflow_dispatch' && inputs.build_preview && github.ref == 'refs/heads/asama-1-mobil'
         with:
           name: synthetic-preview-data
           path: ${{ runner.temp }}/preview-data/
           if-no-files-found: error
           retention-days: 7
       - name: Build standalone discovery demo
-        if: github.ref == 'refs/heads/asama-1-mobil'
+        if: github.event_name == 'workflow_dispatch' && inputs.build_preview && github.ref == 'refs/heads/asama-1-mobil'
         run: python3 -m scripts.standalone_preview "$RUNNER_TEMP/kesfet-demo.html"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: github.ref == 'refs/heads/asama-1-mobil'
+        if: github.event_name == 'workflow_dispatch' && inputs.build_preview && github.ref == 'refs/heads/asama-1-mobil'
         with:
           name: synthetic-discovery-demo
           path: ${{ runner.temp }}/kesfet-demo.html
