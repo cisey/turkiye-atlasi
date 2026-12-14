@@ -18,6 +18,8 @@ def standalone(output, *, identity_v2=False):
     # Preserve exact payload text while preventing script closing tags.
     embedded=json.dumps(data,ensure_ascii=True).replace("<","\\u003c")
     html=(ROOT/"kesfet.html").read_text(encoding="utf-8")
+    if identity_v2:
+        html=html.replace('<html lang="tr">','<html lang="tr" data-identity-version="2">',1)
     css=(ROOT/"css/ortak.css").read_text(encoding="utf-8")
     theme=(ROOT/"js/tema.js").read_text(encoding="utf-8")
     script=(ROOT/"js/kesfet.js").read_text(encoding="utf-8")
