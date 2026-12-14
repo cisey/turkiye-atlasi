@@ -99,3 +99,5 @@ Kullanıcı talebiyle yerel uygulamanın başlangıç ili Sakarya yerine Gaziant
 - Yolculuk: il listesi artık ilk temas tekil sırası değil, yaklaşık km aralıklarıyla ardışık geçişleri (tekrar giriş dahil) gösterir; veri yükleme için tekil il listesi korunur. OSRM alternatifleri varsa ayrı seçim; seçilen rotaya göre il ve kayıtlar yeniden yüklenir. JS syntax ve A-B-A geçiş kontrolü PASS; canlı OSRM alternatifleri ve Adapazarı–Nizip gerçek geometrisi henüz doğrulanmadı. Harita/GPS açık.
 
 - Sokak haritası: MapLibre/WebGL yerine kaynak Yakıt ve Şarj Atlası'ndaki Leaflet 1.9.4 + OSM raster harita yöntemi, mevcut sandbox korunarak uygulandı. Başlangıç/varış işaretleri ve rota çizgisi korunur; harita hazır sinyali ilk görsel yüklenince. JS syntax PASS; Android content:// harita ve GPS henüz doğrulanmadı. HTTPS/yayın kilidi değiştirilmedi.
+
+- Yolculuk başlangıç/varış aramasında açılır seçim yerine doğrudan tıklanabilir il/ilçe önerileri; JS syntax PASS, Android kontrolü bekleniyor.
