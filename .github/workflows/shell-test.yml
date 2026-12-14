@@ -11,9 +11,15 @@ on:
       - 'tests/*.cjs'
       - 'experiments/v14/**'
       - 'experiments/v14-next/**'
-      - 'scripts/**'
+      - 'scripts/preview_package.py'
+      - 'scripts/shared_v3_fixture.py'
+      - 'scripts/scale_preview.py'
+      - 'scripts/scale_release.py'
+      - 'scripts/corridor_index.py'
+      - 'scripts/standalone_preview.py'
+      - 'scripts/place_registry.py'
       - 'tests/fixtures/**'
-      - 'docs/contracts/**'
+      - 'docs/contracts/publication-v1.json'
       - 'tests/test_shell.py'
       - 'package*.json'
       - 'manifest.webmanifest'
@@ -74,7 +80,12 @@ jobs:
           python3 -m scripts.preview_package /tmp/atlas-preview/turkiye-atlasi/identity-v2/identity-preview-data --identity-v2
           mv /tmp/atlas-preview/turkiye-atlasi/identity-v2/identity-preview-data /tmp/atlas-preview/turkiye-atlasi/identity-v2/preview-data
           python3 -m http.server 8000 --bind 127.0.0.1 --directory /tmp/atlas-preview &
-          for i in {1..20}; do curl -fsS http://127.0.0.1:8000/turkiye-atlasi/index.html >/dev/null && break; sleep 1; done
+          ready=0
+          for i in {1..20}; do
+            if curl -fsS http://127.0.0.1:8000/turkiye-atlasi/index.html >/dev/null; then ready=1; break; fi
+            sleep 1
+          done
+          test "$ready" = 1
           node tests/shared-v3-browser.cjs
           if [ "${{ github.event_name == 'workflow_dispatch' && inputs.run_scale }}" = "true" ]; then
             for scenario in scale-balanced scale-skewed; do

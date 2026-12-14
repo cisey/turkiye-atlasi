@@ -1,13 +1,5 @@
 name: V14 kimlik dizini deneyi
 on:
-  push:
-    branches: [asama-1-mobil, main]
-    paths:
-      - 'experiments/v14-identity/**'
-      - 'scripts/scale_preview.py'
-      - '.github/workflows/scale-identity-test.yml'
-  pull_request:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read

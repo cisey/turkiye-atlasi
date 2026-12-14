@@ -1,16 +1,5 @@
 name: V14 kalıcı kimlik durumları
 on:
-  push:
-    branches: [asama-1-mobil, main]
-    paths:
-      - 'experiments/v14-lifecycle/**'
-      - 'scripts/place_registry.py'
-      - 'scripts/scale_preview.py'
-      - 'scripts/scale_release.py'
-      - 'js/scale-reader.js'
-      - '.github/workflows/scale-lifecycle-test.yml'
-  pull_request:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read

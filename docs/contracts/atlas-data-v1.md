@@ -1,0 +1,21 @@
+# atlas-data-v1 — hedef üretim sözleşmesi
+Durum: tasarım kararı; okuyucu/derleyici henüz yok, yayın kilidi kapalı. Eski sentetik formatlardan sessiz geçiş yok.
+
+## Paket
+Kök: format="atlas-data-v1", release (64 küçük hex), generated_on (ISO tarih), publication_approved=true yalnız yetkili kapı sonrası, parts[] (province_code, type, relative path, sha256, count, bytes). Same-origin sabit path allowlist; parça release aynı, records[] sayısı eşit. Shell beklenen release pinini doğrular; hash doğrulanmadan veri kabul edilmez. Kayıt ID parçalarda benzersiz. Küçük pilotta ilk görünüm <100 KB ham hedef; gerçek ölçümle revize. Karantina/ham kaynak/özel inceleme yayın dizinine girmez.
+
+| Alan | Biçim |
+|---|---|
+| id | place:<32 küçük hex>, sicilde bir kez ayrılır, ad/koordinat/kategori/sürümden bağımsız |
+| name | doğrulanmış gösterim adı |
+| type, category | gezi/lezzet/akaryakit/sarj, açık sürümlü taksonomi; bilinmeyen karantina |
+| province_code, district_id, district_name | 01..81, izinli doğrulanmış ilçe veya null; merkez uydurma yok |
+| location_tier | 1 kurum/il doğrulanmış; 2 ayrıca gösterim noktası; 3 ayrıca doğrulanmış erişim |
+| lat, lon | tier1 ikisi null; tier2/3 sonlu WGS84 doğrulanmış fiziksel nokta |
+| access_points | ayrı id, mode walking/driving, role entrance/exit/parking, lat/lon, evidence; tier1/2 boş; tier3 en az bir uygun doğrulanmış hedef |
+| attributes | izinli tür alanları brand/muzekart/charge_kw/charge_type/station_features; bilinmeyen null, puan/yorum yok |
+| links | source_url zorunlu HTTPS, official_url nullable HTTPS; maps_url yalnız doğru fiziksel hedefe, tier1 null |
+| provenance | gösterilen alan bazında source/source_id, sabit revision/hash, lisans/atıf, verified_on, kanıt; adapter rule_version + Git commit |
+| aliases | açık onaylı source/source_id eşlemesi; eski ID yeniden atanmaz; belirsiz karantina |
+
+Tier1 kurum bağlantısı; tier2 "Konumu haritada gör", rota değil; tier3 yalnız ilgili doğrulanmış mod/rol için yol tarifi, çıkış giriş değildir. İzin, dönüşüm ve fiziksel güven ayrı. Koordinat hassasiyeti ve OSM yakınlığı tanısal. Tek yeni gerçek favori deposu ID bazlı; eski sentetik veri silinmez; A→B→geri ve belirsiz alias korunur. Uygulama/test grup2.

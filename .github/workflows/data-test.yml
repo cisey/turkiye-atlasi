@@ -47,6 +47,7 @@ jobs:
           persist-credentials: false
       - run: python3 -m unittest discover -s tests -p 'test_*.py'
       - name: V14A synthetic scale baseline (10k)
+        if: github.event_name == 'workflow_dispatch' && inputs.run_scale
         run: python3 -m scripts.scale_preview --count 10000
       - name: V14B synthetic scale (200k balanced and skewed)
         if: github.event_name == 'workflow_dispatch' && inputs.run_scale

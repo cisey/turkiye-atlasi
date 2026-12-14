@@ -1,18 +1,5 @@
 name: V14 bütünleşik sentetik sürüm
 on:
-  push:
-    branches: [asama-1-mobil, main]
-    paths:
-      - 'experiments/v14-bundle/**'
-      - 'experiments/v14-discovery/**'
-      - 'experiments/v14-lifecycle/**'
-      - 'scripts/scale_preview.py'
-      - 'scripts/scale_release.py'
-      - 'scripts/place_registry.py'
-      - 'js/scale-reader.js'
-      - '.github/workflows/scale-bundle-test.yml'
-  pull_request:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read

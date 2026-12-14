@@ -1,14 +1,5 @@
 name: V14 Türkiye geneli arama ve harita indeksi
 on:
-  push:
-    branches: [asama-1-mobil, main]
-    paths:
-      - 'experiments/v14-discovery/**'
-      - 'scripts/scale_preview.py'
-      - 'js/scale-reader.js'
-      - '.github/workflows/scale-discovery-test.yml'
-  pull_request:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read

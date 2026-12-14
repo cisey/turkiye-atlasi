@@ -1,12 +1,6 @@
 name: Kaynak şema sözleşmeleri
 on:
   workflow_dispatch:
-  push:
-    branches: [asama-1-mobil]
-    paths:
-      - 'docs/contracts/**'
-      - 'scripts/source_contract.py'
-      - '.github/workflows/source-contract.yml'
 permissions:
   contents: read
 jobs:

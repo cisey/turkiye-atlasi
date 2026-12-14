@@ -1,11 +1,5 @@
 name: İlçe referans denetimi
 on:
-  push:
-    branches: [asama-1-mobil]
-    paths:
-      - 'scripts/audit_district_reference.py'
-      - 'scripts/district_index.py'
-      - '.github/workflows/district-reference-audit.yml'
   workflow_dispatch:
 permissions:
   contents: read

@@ -1,10 +1,5 @@
 name: V17 gerçek müze batch incelemesi
 on:
-  push:
-    branches: [asama-1-mobil]
-    paths:
-      - 'scripts/v17_museum_batch.py'
-      - '.github/workflows/v17-museum-batch.yml'
   workflow_dispatch:
 permissions:
   contents: read

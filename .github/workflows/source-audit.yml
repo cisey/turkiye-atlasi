@@ -1,12 +1,6 @@
 name: Kaynak veri denetimi
 on:
   workflow_dispatch:
-  push:
-    branches: [asama-1-mobil]
-    paths:
-      - 'scripts/audit_lezzet.py'
-      - 'scripts/lezzet_inventory.py'
-      - '.github/workflows/source-audit.yml'
 permissions:
   contents: read
 jobs:

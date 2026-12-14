@@ -8,6 +8,7 @@ verified institution, pin or entrance.
 import argparse
 from collections import Counter
 import hashlib
+import html
 import json
 import math
 import re
@@ -169,28 +170,116 @@ def review(selected, raw):
             "publication_approved": False, "audit": audit}, cards
 
 
+def pinned_selection(manifest_raw):
+    manifest = decode(manifest_raw)
+    audit = manifest["audit"]
+    selected, pins = {}, {}
+    if not isinstance(audit, list) or not 0 < len(audit) <= LIMIT:
+        raise ValueError("manifest_scope")
+    for entry in audit:
+        q = entry["qid"]
+        hints = set(entry["province_hints"])
+        if not QID.fullmatch(q) or q in selected or not hints or not hints <= set(HINTS):
+            raise ValueError("manifest_identity")
+        rev, sha = entry["revision"], entry["entity_sha256"]
+        if type(rev) is not int or rev <= 0 or not re.fullmatch(r"[0-9a-f]{64}", sha):
+            raise ValueError("manifest_pin")
+        selected[q], pins[q] = hints, (rev, sha)
+    if len(selected) != manifest["requested"]:
+        raise ValueError("manifest_count")
+    return selected, pins
+
+
+def verify_pins(raw, pins):
+    entities = decode(raw)["entities"]
+    if set(entities) != set(pins):
+        raise ValueError("manifest_entity_set")
+    for q, (rev, sha) in pins.items():
+        entity = entities[q]
+        if entity.get("lastrevid") != rev or digest(encode(entity)) != sha:
+            raise ValueError("manifest_revision_or_hash_mismatch")
+
+
+def local_export(directory, raw, summary, cards):
+    """Explicit local-only output. Refuse repo paths and existing directories."""
+    target = directory.resolve()
+    repo = Path(__file__).resolve().parents[1]
+    if target == repo or repo in target.parents:
+        raise ValueError("review_directory_must_be_outside_repo")
+    entities = decode(raw)["entities"]
+    by_id = {c["source_id"]: c for c in cards}
+    rows = []
+    for a in summary["audit"]:
+        q = a["qid"]
+        c = by_id.get(q)
+        label = entities.get(q, {}).get("labels", {}).get("tr", {}).get("value", q)
+        rows.append({"qid": q, "name": label if isinstance(label, str) else q,
+                     "province_hints": a["province_hints"], "status": a["status"],
+                     "reason": a.get("reason"), "point_candidate": c["map_point_candidate"] if c else None,
+                     "district_claims": c["district_claims"] if c else [],
+                     "revision": a.get("revision"), "entity_sha256": a.get("entity_sha256"),
+                     "source_url": "https://www.wikidata.org/wiki/" + q,
+                     "institution_verified": False, "map_location_verified": False,
+                     "navigation_approved": False, "publication_approved": False})
+    doc = {"format":"atlas-local-review-v1","publication_approved":False,
+           "snapshot_sha256":digest(raw),"license":"CC0-1.0","rows":rows}
+    body = []
+    for r in rows:
+        esc = html.escape
+        point = r["point_candidate"]
+        link = ""
+        if point:
+            lat, lon = point
+            url = f"https://www.openstreetmap.org/?mlat={lat}&mlon={lon}#map=18/{lat}/{lon}"
+            link = '<a rel="noopener noreferrer" target="_blank" href="'+esc(url,quote=True)+'">Aday noktayı incele (doğrulanmadı)</a>'
+        body.append("<tr><td>"+esc(r["name"])+"</td><td>"+esc(", ".join(r["province_hints"]))+
+                    "</td><td>"+esc(r["status"]+" "+(r["reason"] or ""))+"</td><td>"+
+                    esc(str(point) if point else "—")+"</td><td><a rel=\"noopener noreferrer\" target=\"_blank\" href=\""+
+                    esc(r["source_url"],quote=True)+"\">"+esc(r["qid"])+"</a> "+link+"</td></tr>")
+    page = """<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Türkiye Atlası — Yerel inceleme</title><style>body{font:16px system-ui;margin:16px;line-height:1.5}main{overflow:auto}table{border-collapse:collapse;width:100%}th,td{padding:9px;text-align:left;border-bottom:1px solid #aaa}a{display:inline-block;margin:4px}caption{text-align:left}</style>
+<h1>Gerçek aday incelemesi</h1><p>Yayın dışı. Hiçbir kurum, pin veya giriş doğrulanmış sayılmaz. Kaynak Wikidata CC0; OpenStreetMap bağlantıları yalnız aday konum incelemesi içindir, yol tarifi değildir.</p><main><table><caption>"""+str(len(rows))+""" aday</caption><thead><tr><th>Mekân</th><th>İl ipucu</th><th>Durum</th><th>Aday koordinat</th><th>Kaynak / inceleme</th></tr></thead><tbody>"""+ "".join(body)+"""</tbody></table></main></html>"""
+    target.mkdir(mode=0o700, exist_ok=False)
+    (target/"snapshot.json").write_bytes(raw)
+    (target/"review.json").write_bytes(encode(doc))
+    (target/"review.html").write_text(page,encoding="utf-8")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--discovery", type=Path, help="Optional local raw discovery response")
     parser.add_argument("--snapshot", type=Path, help="Optional local raw entity snapshot")
+    parser.add_argument("--pinned-batch", type=Path, help="Previously recorded batch manifest")
+    parser.add_argument("--review-dir", type=Path, help="New local directory outside repository; never an artifact")
     args = parser.parse_args()
     discovery = None
+    pins = None
     discovery_status = "ok"
-    try:
-        discovery = args.discovery.read_bytes() if args.discovery else fetch("https://query.wikidata.org/sparql", {"query": QUERY, "format": "json"})
-        selected = select(discovery)
-    except (OSError, ValueError, TypeError, KeyError, AttributeError):
+    if args.pinned_batch:
         if args.discovery:
-            raise
-        discovery_status = "unavailable"
-        selected = select()
+            parser.error("--pinned-batch and --discovery cannot be combined")
+        selected, pins = pinned_selection(args.pinned_batch.read_bytes())
+        discovery_status = "pinned_manifest"
+    else:
+        try:
+            discovery = args.discovery.read_bytes() if args.discovery else fetch("https://query.wikidata.org/sparql", {"query": QUERY, "format": "json"})
+            selected = select(discovery)
+        except (OSError, ValueError, TypeError, KeyError, AttributeError):
+            if args.discovery:
+                raise
+            discovery_status = "unavailable"
+            selected = select()
     raw = args.snapshot.read_bytes() if args.snapshot else fetch("https://www.wikidata.org/w/api.php", {
         "action": "wbgetentities", "ids": "|".join(selected), "props": "info|labels|claims",
         "languages": "tr", "format": "json", "formatversion": "2"})
-    summary, _cards = review(selected, raw)
+    if pins is not None:
+        verify_pins(raw, pins)
+    summary, cards = review(selected, raw)
     summary["discovery_status"] = discovery_status
     summary["discovery_sha256"] = digest(discovery) if discovery_status == "ok" else None
-    # Only metadata; no raw cards, coords or source data artifacts.
+    if args.review_dir:
+        local_export(args.review_dir, raw, summary, cards)
+    # CI still emits only metadata; explicit local export is separate.
     print("V17 BATCH " + json.dumps(summary, sort_keys=True), flush=True)
     return 0
 

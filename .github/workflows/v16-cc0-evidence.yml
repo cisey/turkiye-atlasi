@@ -1,9 +1,5 @@
 name: V16 sabit CC0 kaynak kanıtı
 on:
-  push:
-    branches: [asama-1-mobil]
-    paths:
-      - '.github/workflows/v16-cc0-evidence.yml'
   workflow_dispatch:
 permissions:
   contents: read

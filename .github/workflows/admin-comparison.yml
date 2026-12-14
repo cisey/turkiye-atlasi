@@ -1,10 +1,5 @@
 name: İdari kaynak karşılaştırması
 on:
-  push:
-    branches: [asama-1-mobil]
-    paths:
-      - 'scripts/audit_admin_comparison.py'
-      - '.github/workflows/admin-comparison.yml'
   workflow_dispatch:
 permissions:
   contents: read

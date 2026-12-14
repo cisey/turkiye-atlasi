@@ -1,11 +1,5 @@
 name: Açık mekân pilotu
 on:
-  push:
-    branches: [asama-1-mobil]
-    paths:
-      - 'scripts/audit_open_poi.py'
-      - 'geo_tests/test_audit_open_poi.py'
-      - '.github/workflows/open-poi-audit.yml'
   workflow_dispatch:
 permissions:
   contents: read

@@ -3,22 +3,39 @@ on:
   push:
     branches: [asama-1-mobil, main]
     paths:
-      - 'scripts/**'
-      - 'docs/contracts/**'
+      - 'scripts/geo_validation.py'
+      - 'scripts/topografya_review.py'
+      - 'scripts/spatial_review.py'
+      - 'scripts/district_index.py'
+      - 'scripts/audit_*.py'
+      - 'scripts/source_ingestion.py'
+      - 'scripts/review_batch.py'
+      - 'scripts/publication_policy.py'
+      - 'docs/contracts/publication-v1.json'
       - 'tests/fixtures/**'
       - 'geo_tests/**'
       - '.github/workflows/geo-audit.yml'
   pull_request:
     branches: [main]
     paths:
-      - 'scripts/**'
-      - 'docs/contracts/**'
+      - 'scripts/geo_validation.py'
+      - 'scripts/topografya_review.py'
+      - 'scripts/spatial_review.py'
+      - 'scripts/district_index.py'
+      - 'scripts/audit_*.py'
+      - 'scripts/source_ingestion.py'
+      - 'scripts/review_batch.py'
+      - 'scripts/publication_policy.py'
+      - 'docs/contracts/publication-v1.json'
       - 'tests/fixtures/**'
       - 'geo_tests/**'
       - '.github/workflows/geo-audit.yml'
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: geo-audit-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'push' && github.ref == 'refs/heads/asama-1-mobil' }}
 jobs:
   geo:
     runs-on: ubuntu-24.04

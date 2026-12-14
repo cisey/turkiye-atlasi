@@ -1,17 +1,5 @@
 name: V14 eski favori köprüsü
 on:
-  push:
-    branches: [asama-1-mobil, main]
-    paths:
-      - 'experiments/v14-favorite-bridge/**'
-      - 'scripts/**'
-      - 'js/scale-reader.js'
-      - 'tests/fixtures/**'
-      - 'tests/test_favorite_bridge.py'
-      - 'docs/contracts/**'
-      - '.github/workflows/favorite-bridge-test.yml'
-  pull_request:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read

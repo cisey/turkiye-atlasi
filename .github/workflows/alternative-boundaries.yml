@@ -1,23 +1,5 @@
 name: Alternatif sınır pilotu
 on:
-  push:
-    branches: [asama-1-mobil]
-    paths:
-      - 'scripts/source_ingestion.py'
-      - 'scripts/spatial_review.py'
-      - 'scripts/geo_validation.py'
-      - 'scripts/district_index.py'
-      - 'scripts/audit_district_reference.py'
-      - 'scripts/audit_boundary_overlap.py'
-      - 'scripts/publication_policy.py'
-      - 'scripts/review_batch.py'
-      - 'docs/contracts/publication-v1.json'
-      - 'scripts/audit_topografya.py'
-      - 'scripts/topografya_review.py'
-      - 'geo_tests/test_topografya_review.py'
-      - 'scripts/audit_overture_divisions.py'
-      - 'geo_tests/test_audit_topografya.py'
-      - '.github/workflows/alternative-boundaries.yml'
   workflow_dispatch:
 permissions:
   contents: read
