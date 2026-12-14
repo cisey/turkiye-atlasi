@@ -39,6 +39,7 @@ jobs:
       - run: node --check js/tema.js && node --check js/kesfet.js && node --check js/favoriler.js && node --check js/yolculuk.js && node --check js/rota-sozlesmesi.js && node --check js/ornek-yol-agi.js
       - run: node tests/route-contract.cjs
       - run: node --check js/scale-reader.js && node tests/scale-reader.cjs
+      - run: node --check js/corridor.js && node tests/corridor-index.cjs
       - run: node --check experiments/v14-next/scale-demo.js && node experiments/v14-next/scale-view.cjs
   browser:
     runs-on: ubuntu-24.04
