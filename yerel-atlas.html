@@ -36,7 +36,7 @@ function sources(k=type.value,city=province.value){
 }
 function choices(select,values,label){select.replaceChildren(option('',label));for(const v of [...new Set(values.filter(Boolean))].sort((a,b)=>a.localeCompare(b,'tr')))select.append(option(v,v==='__unknown__'?'İlçe belirsiz':v))}
 function renderCities(){const box=$('extra-cities');box.replaceChildren();for(const p of extraCities){const b=el('button',p+' ×','fav-action');b.onclick=()=>{extraCities.delete(p);renderCities();clear()};box.append(b)}}
-function resetDecisionFilters(){$('fuel-features-wrap').hidden=true;$('fuel-features-wrap').open=false;document.querySelectorAll('[data-fuel-feature]').forEach(x=>x.checked=false);for(const id of ['min-rating','min-reviews'])$(id).value='0';$('museum-pass').checked=false;for(const id of ['min-rating-wrap','min-reviews-wrap','museum-pass-wrap'])$(id).hidden=true}
+function resetDecisionFilters(){$('fuel-features-wrap').hidden=true;$('fuel-features-wrap').open=false;document.querySelectorAll('[data-fuel-feature]').forEach(x=>x.checked=false);$('min-rating').value='3.5';$('min-reviews').value='50';$('museum-pass').checked=false;for(const id of ['min-rating-wrap','min-reviews-wrap','museum-pass-wrap'])$(id).hidden=true}
 function clear(){$('results-bar').hidden=true;resetDecisionFilters();locationRequest++;$('location-note').textContent='';request?.abort();request=null;$('cancel-load').hidden=true;$('load').disabled=false;rows=[];page=0;active='';$('quality-sort-wrap').hidden=true;$('quality-sort').dataset.kind='';pinnedLoad=false;onlyFavorites=false;$('exit-favorites').hidden=true;$('summary').textContent='';$('plot').replaceChildren();$('plot-note').textContent='';$('cards').replaceChildren();$('pager').hidden=true;choices(district,[],'Tüm ilçeler');choices(category,[],'Tüm kategoriler');$('result-type').value='';$('low-wrap').hidden=true;$('show-low').checked=false;$('result-type-wrap').hidden=type.value!=='all';const urls=[...new Set(selectedCities().flatMap(p=>sources(type.value,p)))];$('source-links').replaceChildren(...urls.map(u=>link(sourceFilename(u),u)));$('status').textContent='';$('data-info').hidden=true;$('data-info').open=false;updateRoute()}
 // Only nationwide, pinned documents stay in this tab's memory; no persistent dataset cache.
 const sessionDocs=new Map();let sessionChars=0;
@@ -67,7 +67,7 @@ function sourceMapTarget(v,k,lat,lon){
 }
 function sourceRating(value){if(typeof value!=='number'&&typeof value!=='string'||String(value).trim()==='')return null;const n=Number(String(value).replace(',','.'));return Number.isFinite(n)&&n>0&&n<=5?n:null}
 function sourceReviews(value){if(typeof value!=='number'&&typeof value!=='string'||String(value).trim()==='')return null;const n=Number(value);return Number.isSafeInteger(n)&&n>=0?n:null}
-function decisionMatches(r,minRating,minReviews,museumOnly){if(museumOnly&&(r.k!=='gezi'||!r.museumPass))return false;if(minRating||minReviews){if(r.k!=='gezi'&&r.k!=='lezzet'||r.unrated)return false;if(minRating&&(r.rating??0)<minRating)return false;if(minReviews&&(r.reviews??0)<minReviews)return false;}return true}
+function decisionMatches(r,minRating,minReviews,museumOnly){if(museumOnly&&(r.k!=='gezi'||!r.museumPass))return false;if(minRating||minReviews){if(r.k!=='gezi'&&r.k!=='lezzet')return true;if(r.unrated)return false;if(minRating&&(r.rating??0)<minRating)return false;if(minReviews&&(r.reviews??0)<minReviews)return false;}return true}
 function qualityFields(v,k){if(k!=='gezi'&&k!=='lezzet')return {};return {rating:sourceRating(k==='gezi'?v.google_puan:v.p),reviews:sourceReviews(k==='gezi'?v.google_oy:v.y),unrated:k==='lezzet'&&!!v.u,scoreGroup:k==='lezzet'?str(v.S):'',museumPass:k==='gezi'&&v.muzekart==='evet'}}
 // Source: Lezzet rehber_uret.py populer_html_uret and ortak.py _YerelCore.
 const FAME_GROUPS=new Set(["Döner & Kebap","Çiğ Köfte","Pide & Lahmacun","Türk & Aile Restoranı","Balık & Deniz Ürünleri","Kahvaltı","Fırın & Tatlı","Kafe & Kahve","Fast food & Burger & Pizza"]);
@@ -304,15 +304,15 @@ async function buildRoute(){
  finally{clearTimeout(timeout);if(routeRequest===ctrl){routeRequest=null;$('route-build').disabled=false}}
 }
 // Province suggestions sample the route at <=1 km spacing, not the corridor. No external reverse geocoding.
-function decodeProvinceBoundaries(doc){
- if(doc?.type!=='Topology'||doc.objects?.il?.type!=='GeometryCollection'||doc.objects.il.geometries.length!==81)throw Error('İl sınırı biçimi değişmiş.');
+function decodeProvinceBoundaries(doc,districts=false){
+ const collection=doc?.objects?.[districts?'ilce':'il'];if(doc?.type!=='Topology'||collection?.type!=='GeometryCollection'||collection.geometries.length!==(districts?973:81))throw Error('İl sınırı biçimi değişmiş.');
  const scale=doc.transform?.scale,offset=doc.transform?.translate;
  if(!Array.isArray(scale)||!Array.isArray(offset)||scale.length!==2||offset.length!==2||scale.some(v=>!Number.isFinite(v)||v<=0)||offset.some(v=>!Number.isFinite(v)))throw Error('Sınır dönüşümü geçersiz.');
  const arcs=doc.arcs.map(a=>{let x=0,y=0;return a.map(([dx,dy])=>{x+=dx;y+=dy;return project(x*scale[0]+offset[0],y*scale[1]+offset[1])})});
  function ring(refs){const out=[];for(const ref of refs){const a=ref>=0?arcs[ref]:[...arcs[~ref]].reverse();out.push(...(out.length?a.slice(1):a))}return out}
  function bounds(points){let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;for(const [x,y] of points){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}return [x0,y0,x1,y1]}
  const seen=new Set();
- return doc.objects.il.geometries.map(g=>{const name=config.provinces.find(p=>fold(p.name)===fold(g.properties?.il_adi))?.name;if(!name||seen.has(name)||!['Polygon','MultiPolygon'].includes(g.type))throw Error('İl sınırı kapsamı farklı.');seen.add(name);const polys=(g.type==='Polygon'?[g.arcs]:g.arcs).map(p=>{const rings=p.map(ring);return {rings,box:bounds(rings[0])}});return {name,polys}});
+ return collection.geometries.map(g=>{const provinceName=config.provinces.find(p=>fold(p.name)===fold(g.properties?.il_adi))?.name;const name=districts&&provinceName&&g.properties?.ilce_adi?districtKey(provinceName,g.properties.ilce_adi):provinceName;if(!name||seen.has(name)||!['Polygon','MultiPolygon'].includes(g.type))throw Error('İl sınırı kapsamı farklı.');seen.add(name);const polys=(g.type==='Polygon'?[g.arcs]:g.arcs).map(p=>{const rings=p.map(ring);return {rings,box:bounds(rings[0])}});return {name,polys}});
 }
 function inRing([x,y],ring){let inside=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const [xi,yi]=ring[i],[xj,yj]=ring[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)inside=!inside}return inside}
 function provinceHits(lines,boundaries){
@@ -324,7 +324,9 @@ function provinceHits(lines,boundaries){
  const lastPoint=lines.at(-1)?.at(-1),lastName=lastPoint&&locate(lastPoint);if(lastName){result.add(lastName);if(visits.at(-1)?.name!==lastName)visits.push({name:lastName,from:along,to:along})}
  return {names:[...result],visits,unmatched,total:along};
 }
-function resetCitySuggestions(){routeVersion++;boundaryRequest?.abort();boundaryRequest=null;citySuggestions=[];$('route-city-panel').hidden=true;$('route-cities').disabled=false}
+let districtBoundaryCache=null,routeDistricts=null;
+function districtKey(p,d){return fold(p)+'/'+fold(d)}
+function resetCitySuggestions(){routeDistricts=null;routeVersion++;boundaryRequest?.abort();boundaryRequest=null;citySuggestions=[];$('route-city-panel').hidden=true;$('route-cities').disabled=false}
 async function suggestCities(){
  if(!routeLines){$('route-status').textContent='Önce rota oluştur veya bir rota dosyası aç.';return}
  if(boundaryRequest)return;
@@ -340,6 +342,7 @@ async function suggestCities(){
   }
   if(version!==routeVersion)return;
   const found=provinceHits(routeLines,boundaryCache);citySuggestions=found.names;
+  try{if(!districtBoundaryCache){const response=await fetch('https://raw.githubusercontent.com/topografya/veri/v2026.10.0/sinirlar/ilce-sade.topo.json',{signal:ctrl.signal,credentials:'omit',cache:'no-store',redirect:'error'});if(!response.ok)throw Error('İlçe sınırları HTTP '+response.status);const body=await response.text();if(body.length>2000000)throw Error('İlçe dosyası fazla büyük');districtBoundaryCache=decodeProvinceBoundaries(JSON.parse(body),true)}if(version!==routeVersion)return;const provinces=new Set(citySuggestions.map(fold));const hits=provinceHits(routeLines,districtBoundaryCache.filter(b=>provinces.has(b.name.split('/')[0])));if(hits.names.length)routeDistricts=new Set(hits.names)}catch(e){if(version!==routeVersion)return;routeDistricts=null}
   for(const v of found.visits)$('route-city-list').append(el('span',v.name+' · '+Math.round(v.from)+'–'+Math.round(v.to)+' km','action'));
   $('route-city-note').textContent=citySuggestions.length+' farklı il · geçiş sırası (yaklaşık km). Kayıtlar yükleniyor…';
   $('route-city-apply').disabled=!citySuggestions.length;if(citySuggestions.length&&journeyMode)applyCities();
@@ -351,7 +354,7 @@ function updateRoute(){
  const radius=$('route-sort').value==='food-stop'?3:Number($('route-radius').value);
  if(!routeLines){for(const r of rows){r.routeKm=null;r.routeAlong=null}$('route-status').textContent='Rota seçilmedi.';return}
  const grid=routeGrid(routeLines,radius);let n=0;
- for(const r of rows){const hit=r.lat===null?null:nearest(grid,r.lon,r.lat,radius);r.routeKm=hit?.near??null;r.routeAlong=hit?.along??null;if(hit)n++}
+ for(const r of rows){const hit=r.lat===null||routeDistricts&&!routeDistricts.has(districtKey(r.p,r.d))?null:nearest(grid,r.lon,r.lat,radius);r.routeKm=hit?.near??null;r.routeAlong=hit?.along??null;if(hit)n++}
  $('route-status').textContent=(routeLabel||'Rota açık')+' · '+radius+' km yakınlık · '+n.toLocaleString('tr-TR')+' kayıt';
 }
 function show(){
@@ -414,7 +417,7 @@ async function load(files,favoriteMode=false){
    }catch(e){if(request!==ctrl||ctrl.signal.aborted)return;if(jobs.length===1)throw e;failures.push(types[kind]+' ('+job.cities.join('/')+': '+String(e.message).slice(0,100)+')')}
   }
   if(!groups.length)throw Error('Hiçbir kaynak okunamadı.');
-  if(request!==ctrl||ctrl.signal.aborted)return;install(groups,k,p,favoriteMode,!files?.length,failures);if(journeyMode&&routeLines){$('route-city-note').textContent=cities.length+' il işlendi'+(failures.length?' · '+failures.length+' kaynak okunamadı.':'.');}
+  if(request!==ctrl||ctrl.signal.aborted)return;install(groups,k,p,favoriteMode,!files?.length,failures);if(journeyMode&&routeLines){$('route-city-note').textContent=cities.length+' il · '+(routeDistricts?routeDistricts.size+' geçilen ilçe':'ilçe sınırları alınamadı; rota yakınlığı kullanılıyor')+(failures.length?' · '+failures.length+' kaynak okunamadı.':'.');}
  }catch(e){if(request===ctrl&&!ctrl.signal.aborted){$('status').textContent='Veri açılamadı. İndirdiğin kaynak JSON dosyalarını birlikte seçebilirsin. ('+String(e.message).slice(0,150)+')';$('offline-tools').open=true;$('status').append(document.createTextNode(' Kaynak dosya araçları Hakkında bölümünde.'))}}
  finally{if(request===ctrl){request=null;$('load').disabled=false;$('cancel-load').hidden=true}}
 }

@@ -101,3 +101,5 @@ Kullanıcı talebiyle yerel uygulamanın başlangıç ili Sakarya yerine Gaziant
 - Sokak haritası: MapLibre/WebGL yerine kaynak Yakıt ve Şarj Atlası'ndaki Leaflet 1.9.4 + OSM raster harita yöntemi, mevcut sandbox korunarak uygulandı. Başlangıç/varış işaretleri ve rota çizgisi korunur; harita hazır sinyali ilk görsel yüklenince. JS syntax PASS; Android content:// harita ve GPS henüz doğrulanmadı. HTTPS/yayın kilidi değiştirilmedi.
 
 - Yolculuk başlangıç/varış aramasında açılır seçim yerine doğrudan tıklanabilir il/ilçe önerileri; JS syntax PASS, Android kontrolü bekleniyor.
+
+- Android ekranında Leaflet haritası ve rota çizgisi doğrulandı. Rota sonuçları için Topografya v2026.10.0 sade 973 ilçe sınırı kullanılarak geçilen ilçeler belirlenir; mevcut km koridoruna ek olarak kaynak il/ilçe eşleşmesi aranır. İlçe dosyası açılamazsa açık uyarıyla eski koridor kullanılır. Kaynak il dosyaları hâlâ yüklenir. Varsayılan minimum puan 3,5 ve yorum 50; yakıt/şarj puan filtresinden muaf. JS syntax ve filtre kontrolü PASS; gerçek rota ilçe sonuçları Android'de henüz doğrulanmadı.
