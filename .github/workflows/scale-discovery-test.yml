@@ -61,6 +61,11 @@ jobs:
           cp js/scale-reader.js "$target/"
           PYTHONPATH=. python3 experiments/v14-discovery/discovery_fixture.py "$target" > "$RUNNER_TEMP/discovery-pins.json"
           python3 -c 'import json,sys; print("globalThis.ATLAS_DISCOVERY_FIXTURE=Object.freeze("+json.dumps(json.load(open(sys.argv[1])))+");")' "$RUNNER_TEMP/discovery-pins.json" > "$target/trusted-fixture.js"
+          segmented="$RUNNER_TEMP/discovery-http/turkiye-atlasi/discovery-segmented"
+          mkdir -p "$segmented"
+          cp "$target"/{discovery-demo.html,discovery-demo.js,discovery-reader.js,corridor.js,scale-reader.js} "$segmented/"
+          PYTHONPATH=. python3 experiments/v14-discovery/discovery_fixture.py "$segmented" --segmented > "$RUNNER_TEMP/discovery-segmented-pins.json"
+          python3 -c 'import json,sys; print("globalThis.ATLAS_DISCOVERY_FIXTURE=Object.freeze("+json.dumps(json.load(open(sys.argv[1])))+");")' "$RUNNER_TEMP/discovery-segmented-pins.json" > "$segmented/trusted-fixture.js"
           dense="$RUNNER_TEMP/discovery-http/turkiye-atlasi/discovery-scale"
           mkdir -p "$dense"
           cp "$target"/{discovery-demo.html,discovery-demo.js,discovery-reader.js,corridor.js,scale-reader.js} "$dense/"
@@ -78,4 +83,5 @@ jobs:
           test "$ready" -eq 1
           node --check experiments/v14-discovery/discovery-demo.js
           node --unhandled-rejections=strict experiments/v14-discovery/discovery-browser.cjs
+          node --unhandled-rejections=strict experiments/v14-discovery/discovery-browser.cjs --segmented
           node --unhandled-rejections=strict experiments/v14-discovery/corridor-scale-browser.cjs
