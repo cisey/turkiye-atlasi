@@ -2,7 +2,7 @@ import copy
 import json
 import unittest
 from scripts.scale_preview import (assemble, verify, generate, encode, digest,
-                                   MAX_ROOT, MAX_PART, PAGE_SIZE, decode)
+                                   MAX_ROOT, MAX_PART, MAX_FIRST_PAGE, MAX_FIRST_VIEW, PAGE_SIZE, decode)
 
 
 def resign(index):
@@ -141,3 +141,18 @@ class ScalePreviewTests(unittest.TestCase):
             resign(damaged)
             with self.assertRaises(ValueError):
                 verify(damaged, payload)
+
+    def test_first_page_reserves_directory_and_root_budget(self):
+        name="Sentetik "+"😀"*503
+        rows=[dict(row, province_code="41", type="akaryakit", district_id="demo-41-1",
+                   name=name) for row in generate(600)]
+        index,payload=assemble(rows)
+        self.assertEqual(verify(index,payload),600)
+        group=decode(payload["provinces/41.json"])["groups"][0]
+        pages=group["pages"]
+        self.assertLessEqual(len(payload[pages[0]["path"]]),MAX_FIRST_PAGE)
+        self.assertGreater(len(payload[pages[1]["path"]]),MAX_FIRST_PAGE)
+        self.assertTrue(all(len(payload[p["path"]])<=MAX_PART for p in pages))
+        self.assertLessEqual(len(encode(index))+len(payload["provinces/41.json"])+
+                             len(payload[pages[0]["path"]]),MAX_FIRST_VIEW)
+        self.assertEqual(MAX_ROOT+MAX_PART+MAX_FIRST_PAGE,MAX_FIRST_VIEW)
