@@ -233,7 +233,13 @@ def benchmark(count, *, skew=False):
     verify_s = time.perf_counter() - started
     root = encode(index)
     sizes = [len(raw) for raw in payload.values()]
-    return {"records": verified, "provinces": len(index["provinces"]),
+    # Worst first page across all populated province/district/type groups.
+    first_bytes = max((len(root) + len(payload[d["path"]]) + len(payload[g["pages"][0]["path"]])
+                       for d in index["provinces"].values()
+                       for g in json.loads(payload[d["path"]])["groups"]), default=len(root))
+    require(first_bytes <= 512 * 1024, "first_view_budget")
+    return {"first_view_max_raw_bytes": first_bytes, "first_view_json_requests": 3 if verified else 1,
+            "records": verified, "provinces": len(index["provinces"]),
             "root_bytes": len(root), "root_gzip_bytes": len(gzip.compress(root, mtime=0)),
             "files": len(payload), "max_part_bytes": max(sizes, default=0),
             "total_raw_bytes": len(root) + sum(sizes),
