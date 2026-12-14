@@ -12,12 +12,12 @@ REVISION=re.compile(r"sha256:[0-9a-f]{64}")
 FIELDS={"id","source","source_id","name","province_code","district_id","district_name",
         "lat","lon","type","category","brand","operator","status","rating","review_count",
         "place_id","maps_url","description","image_url","geometry",
-        "muzekart","donem","donem_kaynagi","charge_kw","charge_type","source_commit","updated_at"}
+        "muzekart","donem","donem_kaynagi","charge_kw","charge_type","station_features","source_commit","updated_at"}
 # Dependencies may refer to raw input fields or explicit derivation rules. Outputs remain FIELDS.
 DEPENDENCY_FIELDS=FIELDS | {"raw.id","raw.name","raw.city","raw.district","raw.lat","raw.lon",
     "raw.tur","raw.gizli","raw.onem","raw.n","raw.root.il","raw.c","raw.e","raw.b","raw.t",
     "raw.il","raw.ic","raw.m","raw.muzekart","raw.donem","raw.donem_kaynagi","raw.kw","raw.tip",
-    "raw.root.guncelleme","raw.root.schema_version","raw.root.I","raw.snapshot","raw.station_id","raw.dataset","raw.revision","raw.row_index",
+    "raw.root.guncelleme","raw.root.schema_version","raw.root.I","raw.root.ek","raw.f","raw.snapshot","raw.station_id","raw.dataset","raw.revision","raw.row_index",
     "raw.province_code","raw.province_name","raw.district_id","raw.district_name",
     "raw.il_kodu","raw.il_adi","raw.ilceler.ilce_kodu","raw.ilceler.ilce_adi",
     "rule.adapter","rule.source_commit","rule.updated_at"}
