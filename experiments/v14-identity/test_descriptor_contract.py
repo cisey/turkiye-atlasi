@@ -65,5 +65,36 @@ class DescriptorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"part_lock"):
             v4.verify(self.index,self.new)
 
+    def test_malformed_root_fields_are_controlled(self):
+        for value in ([], None, "bad"):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                v4.verify(v4.seal(dict(self.index, provinces=value)), self.new)
+        missing = dict(self.index)
+        del missing["provinces"]
+        with self.assertRaises(ValueError):
+            v4.verify(v4.seal(missing), self.new)
+
+    def test_bad_province_hash_precedes_parsing(self):
+        desc = self.index["provinces"]["01"]
+        self.new[desc["path"]] = b'not-json'
+        with self.assertRaisesRegex(ValueError, "part_digest"):
+            v4.verify(self.index, self.new)
+
+    def test_resigned_bad_province_groups(self):
+        desc = self.index["provinces"]["01"]
+        doc = json.loads(self.new[desc["path"]])
+        doc["groups"] = "bad"
+        self.new[desc["path"]] = v4.encode(doc)
+        desc["sha256"] = v4.digest(self.new[desc["path"]])
+        with self.assertRaisesRegex(ValueError, "province_schema"):
+            v4.verify(v4.seal(self.index), self.new)
+
+    def test_resigned_duplicate_key(self):
+        desc = self.index["provinces"]["01"]
+        self.new[desc["path"]] = b'{"groups":[],"groups":[]}\n'
+        desc["sha256"] = v4.digest(self.new[desc["path"]])
+        with self.assertRaisesRegex(ValueError, "duplicate_json_key"):
+            v4.verify(v4.seal(self.index), self.new)
+
 if __name__=="__main__":
     unittest.main()
