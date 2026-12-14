@@ -47,3 +47,5 @@ Mobil hızlı geçişler, rota filtresinden bağımsız favoriler ve Google Maps
 [Dot/Claude denetim kararları](docs/V01_PRODUCT_AUDIT_DECISIONS.md): kişisel v0.1 için tek aktif ürün `yerel-atlas.html`; eski deneyler donduruldu. Düşük öncelikli Gezi kayıtları varsayılan gizli, ilçe belirsiz filtresi, oturum belleği ve dış harita bağlantısı. Telefon ve özel paylaşım henüz doğrulanmadı.
 
 Telefon denemesi: [HTML dosyasını indir](https://github.com/cisey/turkiye-atlasi/raw/refs/heads/asama-1-mobil/yerel-atlas.html), yerel tarayıcıda aç. Android content: protokolü kabul edilir ancak cihazda henüz doğrulanmadı. Ağ yoksa seçilen illerin/türlerin kendi JSON dosyalarını orijinal adlarıyla birlikte açabilirsin; eksikler belirtilir, yerel dosya favorisi kapalıdır. Yayın açılmadı.
+
+Android Chrome content: ile açılış ekranı kullanıcı tarafından gösterildi; yeni sürümde tek satırlı başlık ve footer Hakkında bağlantısı vardır. Veri yükleme ve favoriler gerçek telefonda henüz doğrulanmadı.

@@ -37,3 +37,5 @@ Dal asama-1-mobil; hedef v0.1, üretim kilidi kapalı.
 - Dot/Claude denetimi sonrası [kararlar](docs/V01_PRODUCT_AUDIT_DECISIONS.md): tek ürün yerel-atlas, eski deneyler donduruldu. Oturum cache, özgün düşük öncelik, ilçe belirsiz, kanıtlı müze çifti ve favori alias, karttan doğrulanmamış rota ucu kaldırıldı. JS ve gerçek kaynak dönüşümü PASS. Yeni Android/iOS ve paylaşım kararı açık; üretim kilidi kapalı.
 
 - Yerel JSON seçimi artık Tümü/çok il için dosya adına göre çalışır, eksik kaynak uyarısı; yükleme iptali, arama gecikmesi, Android content: protokolü kabul. Yerel dosya favori kapalı, HTTP/HTTPS kapalı. JS/eşleme kontrolü PASS; raw DNS yok, gerçek telefon testi bekliyor. Sıradaki tek telefon denemesi ve özel dağıtım.
+
+- Kullanıcı Android Chrome content: açılış ekranını gösterdi. Üst alan tek satır Türkiye Atlası, uzun açıklama footer Hakkında görünümüne taşındı (tek dosya, geri dönüş, durum korunur). Veri yükleme/favori ve yeni görünüm telefon doğrulaması bekliyor.

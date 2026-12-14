@@ -29,3 +29,6 @@ Kullanıcı hedef kitlenin kendisi ve arkadaşları olduğunu, mevcut Google kon
 
 ## Dot/Claude v0.1 kararı (14 Aralık 2026)
 Kişisel v0.1 için tek aktif ürün yerel-atlas.html. Eski üretim/deney/kimlik hattını silmeden dondur; yeni deney veya test mimarisi açma. Gerçek mobil kullanım bloklayıcıları öncelikli. Yayın ve kaynak izinleri korunur; açık Pages özel paylaşım değildir.
+
+## Mobil tasarım tercihi (14 Aralık 2026)
+Kullanıcı üstte gereksiz açıklama ve çok satırlı tanıtım istemiyor. Tek satır Türkiye Atlası başlığı; uzun kullanım/kaynak açıklamaları footer Hakkında görünümünde. Ana ekranda kısa, işlevsel içerik; mobil ekran alanını koru.
