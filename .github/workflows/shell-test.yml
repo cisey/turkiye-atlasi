@@ -55,7 +55,7 @@ jobs:
           cp *.html /tmp/atlas-preview/turkiye-atlasi/
           cp -r css js /tmp/atlas-preview/turkiye-atlasi/
           python3 -m scripts.preview_package /tmp/atlas-preview/turkiye-atlasi/preview-data
-          python3 -m scripts.shared_v3_fixture /tmp/atlas-preview/turkiye-atlasi/scale-preview-data
+          python3 -m scripts.shared_v3_fixture /tmp/atlas-preview/turkiye-atlasi/scale-preview-data --shell /tmp/atlas-preview/turkiye-atlasi/yolculuk.html
           python3 -m scripts.standalone_preview /tmp/atlas-preview/turkiye-atlasi/kesfet-demo.html
           python3 -m scripts.standalone_preview /tmp/atlas-preview/turkiye-atlasi/kimlik-demo.html --identity-v2
           mkdir -p /tmp/atlas-preview/turkiye-atlasi/identity-v2
@@ -126,7 +126,7 @@ jobs:
           cp index.html kesfet.html yolculuk.html favoriler.html preview/
           cp -r css js preview/
           python3 -m scripts.preview_package preview/preview-data
-          python3 -m scripts.shared_v3_fixture preview/scale-preview-data
+          python3 -m scripts.shared_v3_fixture preview/scale-preview-data --shell preview/yolculuk.html
           python3 -m scripts.standalone_preview preview/kesfet-demo.html
           python3 -m scripts.standalone_preview preview/kimlik-demo.html --identity-v2
           printf '%s\n' "$GITHUB_SHA" > preview/SURUM.txt
