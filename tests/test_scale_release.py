@@ -3,7 +3,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 from scripts.scale_preview import assemble, generate
-from scripts.scale_release import publish, active, restore
+from scripts.scale_release import (publish, active, restore, writer_lock,
+                                   PointerDurabilityError, sync_dir)
 
 
 class ScaleReleaseTests(unittest.TestCase):
@@ -84,3 +85,56 @@ class ScaleReleaseTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             publish(self.root, index, bad)
         self.assertEqual(active(self.root), a)
+
+    def test_concurrent_writer_rejected_and_retry(self):
+        a = publish(self.root, *self.a)
+        with writer_lock(self.root):
+            with self.assertRaisesRegex(ValueError, "release_writer_busy"):
+                publish(self.root, *self.b)
+            with self.assertRaisesRegex(ValueError, "release_writer_busy"):
+                restore(self.root, a["release"])
+            self.assertEqual(active(self.root), a)
+        b = publish(self.root, *self.b)
+        self.assertEqual(active(self.root), b)
+        self.assertTrue((self.root / ".writer.lock").is_file())
+
+    def test_post_replace_sync_failure_is_distinct(self):
+        a = publish(self.root, *self.a)
+        b = publish(self.root, *self.b)
+        restore(self.root, a["release"])
+
+        def fail_root(path):
+            if path == self.root:
+                raise OSError("injected root fsync")
+            return sync_dir(path)
+
+        with patch("scripts.scale_release.sync_dir", side_effect=fail_root):
+            with self.assertRaises(PointerDurabilityError) as exc:
+                restore(self.root, b["release"])
+        self.assertEqual(exc.exception.release, b["release"])
+        self.assertEqual(active(self.root), b)
+        self.assertEqual(restore(self.root, a["release"]), a)
+
+    def test_aggregate_release_limits(self):
+        a = publish(self.root, *self.a)
+        with patch("scripts.scale_release.MAX_RELEASE_FILES", 1):
+            with self.assertRaisesRegex(ValueError, "release_file_count"):
+                active(self.root)
+            with self.assertRaisesRegex(ValueError, "release_total_budget"):
+                publish(self.root, *self.b)
+        with patch("scripts.scale_release.MAX_RELEASE_BYTES", 1):
+            with self.assertRaisesRegex(ValueError, "release_total_budget"):
+                active(self.root)
+            with self.assertRaisesRegex(ValueError, "release_total_budget"):
+                publish(self.root, *self.b)
+        self.assertEqual(active(self.root), a)
+
+    def test_lock_symlink_rejected(self):
+        self.root.mkdir()
+        outside = Path(self.tmp.name) / "outside"
+        outside.write_text("unchanged")
+        (self.root / ".writer.lock").symlink_to(outside)
+        with self.assertRaises(OSError):
+            publish(self.root, *self.a)
+        self.assertEqual(outside.read_text(), "unchanged")
+        self.assertFalse((self.root / "index.json").exists())
