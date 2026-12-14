@@ -54,6 +54,7 @@ jobs:
           cp *.html /tmp/atlas-preview/turkiye-atlasi/
           cp -r css js /tmp/atlas-preview/turkiye-atlasi/
           python3 -m scripts.preview_package /tmp/atlas-preview/turkiye-atlasi/preview-data
+          python3 -m scripts.scale_release /tmp/atlas-preview/turkiye-atlasi/scale-preview-data --count 500 --skew
           python3 -m scripts.standalone_preview /tmp/atlas-preview/turkiye-atlasi/kesfet-demo.html
           python3 -m scripts.standalone_preview /tmp/atlas-preview/turkiye-atlasi/kimlik-demo.html --identity-v2
           mkdir -p /tmp/atlas-preview/turkiye-atlasi/identity-v2
@@ -101,6 +102,7 @@ jobs:
           for i in {1..20}; do curl -fsS http://127.0.0.1:8000/turkiye-atlasi/index.html >/dev/null && break; sleep 1; done
           node tests/browser.cjs
           node tests/discovery-browser.cjs
+          node tests/shared-v3-browser.cjs
           node tests/favorites-browser.cjs
           node tests/journey-browser.cjs
           node tests/identity-browser.cjs
@@ -123,6 +125,7 @@ jobs:
           cp index.html kesfet.html yolculuk.html favoriler.html preview/
           cp -r css js preview/
           python3 -m scripts.preview_package preview/preview-data
+          python3 -m scripts.scale_release preview/scale-preview-data --count 500 --skew
           python3 -m scripts.standalone_preview preview/kesfet-demo.html
           python3 -m scripts.standalone_preview preview/kimlik-demo.html --identity-v2
           printf '%s\n' "$GITHUB_SHA" > preview/SURUM.txt
