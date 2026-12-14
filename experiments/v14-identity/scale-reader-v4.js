@@ -36,7 +36,10 @@ async function read(path,limit,signal){
  for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.length}
  return bytes;
 }
-async function open(signal){
+// expectedRelease must come from an independently trusted application shell,
+// not the downloaded index. Without a pin this is integrity-only preview.
+async function open(signal,{expectedRelease}={}){
+ check(expectedRelease===undefined||(typeof expectedRelease==='string'&&HEX.test(expectedRelease)),'root_pin_invalid');
  const x=JSON.parse(decoder.decode(await read('index.json',ROOT_LIMIT,signal)));
  check(locked(x)&&exact(x,[...lockFields,'published_records','count','provinces','identity','release'])&&x.published_records===0&&Number.isInteger(x.count)&&x.count>=0&&x.count<=MAX&&typeof x.release==='string'&&HEX.test(x.release)&&object(x.provinces)&&object(x.identity),'root_schema');
  let count=0,ids=0;
@@ -45,6 +48,7 @@ async function open(signal){
  check(count===x.count&&ids===count,'root_count');
  const copy={...x};delete copy.release;
  check(await hash(encoder.encode(canonical(copy)+'\n'))===x.release,'root_digest');
+ check(expectedRelease===undefined||x.release===expectedRelease,'root_pin_mismatch');
  const index=freeze(x);
  async function part(d,signal,format=FORMAT){
   const bytes=await read('releases/'+index.release+'/'+d.path,PART_LIMIT,signal);
