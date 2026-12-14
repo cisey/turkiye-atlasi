@@ -39,7 +39,7 @@ async function read(path,limit,signal){
 // All lifecycle fields are integers, ASCII strings, booleans or null.
 // Exact canonical bytes reject duplicate keys and noncanonical encoding.
 function parse(raw){
- const text=decoder.decode(raw),doc=JSON.parse(text);
+ const text=decoder.decode(raw),doc=AtlasScaleReader.parseJSON(text);
  check(canonical(doc)+'\n'===text,'lifecycle_encoding');return doc;
 }
 async function open(signal,{expectedRelease,expectedDataRelease}={}){
