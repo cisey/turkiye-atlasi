@@ -6,6 +6,7 @@ on:
       - 'experiments/v14-lifecycle/**'
       - 'scripts/place_registry.py'
       - 'scripts/scale_preview.py'
+      - 'scripts/scale_release.py'
       - 'js/scale-reader.js'
       - '.github/workflows/scale-lifecycle-test.yml'
   workflow_dispatch:
