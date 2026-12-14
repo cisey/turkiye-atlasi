@@ -49,3 +49,5 @@ Mobil hızlı geçişler, rota filtresinden bağımsız favoriler ve Google Maps
 Telefon denemesi: [HTML dosyasını indir](https://github.com/cisey/turkiye-atlasi/raw/refs/heads/asama-1-mobil/yerel-atlas.html), yerel tarayıcıda aç. Android content: protokolü kabul edilir ancak cihazda henüz doğrulanmadı. Ağ yoksa seçilen illerin/türlerin kendi JSON dosyalarını orijinal adlarıyla birlikte açabilirsin; eksikler belirtilir, yerel dosya favorisi kapalıdır. Yayın açılmadı.
 
 Android Chrome content: ile açılış ekranı kullanıcı tarafından gösterildi; yeni sürümde tek satırlı başlık ve footer Hakkında bağlantısı vardır. Veri yükleme ve favoriler gerçek telefonda henüz doğrulanmadı.
+
+Mobil keşfet ekranında tek Favoriler düğmesi, arama önde, sade kart ve açılır kaynak bilgisi; ağsız JSON araçları alt bölümde. Yayın açılmadı.

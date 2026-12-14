@@ -39,3 +39,5 @@ Dal asama-1-mobil; hedef v0.1, üretim kilidi kapalı.
 - Yerel JSON seçimi artık Tümü/çok il için dosya adına göre çalışır, eksik kaynak uyarısı; yükleme iptali, arama gecikmesi, Android content: protokolü kabul. Yerel dosya favori kapalı, HTTP/HTTPS kapalı. JS/eşleme kontrolü PASS; raw DNS yok, gerçek telefon testi bekliyor. Sıradaki tek telefon denemesi ve özel dağıtım.
 
 - Kullanıcı Android Chrome content: açılış ekranını gösterdi. Üst alan tek satır Türkiye Atlası, uzun açıklama footer Hakkında görünümüne taşındı (tek dosya, geri dönüş, durum korunur). Veri yükleme/favori ve yeni görünüm telefon doğrulaması bekliyor.
+
+- Mobil keşfet sade: tek Favoriler düğmesi/sayı, arama önde, şema sonuç yanında, kaynak ayrıntıları açılır, kartta kalp ve harita bağlantısı. Hata uyarıları korunur; ağsız araçlar footer öncesinde. JS/DOM kimliği PASS, yeni Android doğrulanmadı. Sıradaki gerçek mobil yükleme/favori ve paylaşım.
