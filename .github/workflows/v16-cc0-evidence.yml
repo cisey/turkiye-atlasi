@@ -23,7 +23,10 @@ jobs:
           from pathlib import Path
           from scripts.location_access import review
           from scripts.publication_policy import load_policy, assess
-          policy = load_policy(Path('docs/contracts/publication-v16-pilot.json').read_bytes())
+          from scripts.v16_pilot_bundle import build, report
+          policy_raw = Path('docs/contracts/publication-v16-pilot.json').read_bytes()
+          policy = load_policy(policy_raw)
+          raw_by_qid = {}
           targets = {"Q28197519": 2578165491, "Q6047922": 2578164945}
           expected = {
               "Q28197519": ("0298592fd1a0da842154a6156a5bc6a9d27f13bfa185af52acca732697772a88", "Q129649", 737391255, ["Kocaeli Arkeoloji Müzesi", "Kocaeli Arkeoloji ve Etnografya Müzesi", "Kocaeli Müzesi", "İzmit Müzesi"]),
@@ -118,6 +121,7 @@ jobs:
                   aliases = [a["value"] for a in e.get("aliases", {}).get("tr", []) if a.get("language") == "tr"]
                   districts = sorted({c["mainsnak"]["datavalue"]["value"]["id"] for c in claims(e, "P131")})
                   result.update({"name_match": norm(label.get("value", "")) in names, "alias_match": any(norm(a) in names for a in aliases), "district_claim_match": districts == [district], "district_claims": districts})
+                  raw_by_qid[qid] = raw
                   print("V16 CC0 EVIDENCE " + json.dumps(result, sort_keys=True), flush=True)
                   if len(coords) == 1:
                       lat, lon = next(iter(coords))
@@ -143,5 +147,11 @@ jobs:
                   # Never print remote payload, coordinates, labels or exception body.
                   print("V16 CC0 BLOCKED " + qid + " " + type(exc).__name__, flush=True)
                   failures += 1
+          if not failures:
+              bundle = build(raw_by_qid, policy_raw, as_of="2026-12-14")
+              summary = report(bundle)
+              if summary["candidate_count"] != 2 or summary["published_records"] != 0:
+                  raise ValueError("pilot_bundle_scope")
+              print("V16 PRIVATE BUNDLE " + json.dumps(summary, sort_keys=True), flush=True)
           raise SystemExit(1 if failures else 0)
           PY
