@@ -48,5 +48,22 @@ function select(pages,points,radius,kind='',excluded=[]){
  const limit=4-excludedKeys.size,selected=hits.slice(0,limit).map(h=>h.p);
  return Object.freeze({selected:Object.freeze(selected),candidatePages:hits.length,omittedPages:hits.length-selected.length,selectedRecords:selected.reduce((sum,p)=>sum+p[4],0),complete:false});
 }
-globalThis.AtlasCorridor=Object.freeze({open,select,key});
+async function load(index,pin,signal){
+ check(typeof pin==='string'&&/^[a-f0-9]{64}:[a-f0-9]{64}$/.test(pin),'corridor_pin');
+ const [release,digest]=pin.split(':');check(release===index.release,'corridor_release');
+ const controller=new AbortController(),abort=()=>controller.abort(signal?.reason);
+ if(signal?.aborted)abort();else signal?.addEventListener('abort',abort,{once:true});
+ const timer=setTimeout(()=>controller.abort(Error('corridor_timeout')),15000);
+ try{
+  const response=await fetch(new URL('./scale-preview-data/corridor-index.json',location.href),{cache:'no-cache',redirect:'error',signal:controller.signal});
+  check(response.ok,'corridor_http_'+response.status);
+  const reader=response.body?.getReader();check(reader,'corridor_body');
+  const chunks=[];let size=0;
+  try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;check(size<=MAX_BYTES,'corridor_index_budget');chunks.push(value)}}finally{reader.cancel().catch(()=>{})}
+  const bytes=new Uint8Array(size);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.length}
+  if(controller.signal.aborted)throw controller.signal.reason;
+  return await open(bytes,index,digest);
+ }finally{clearTimeout(timer);signal?.removeEventListener('abort',abort)}
+}
+globalThis.AtlasCorridor=Object.freeze({open,select,key,load});
 })();
