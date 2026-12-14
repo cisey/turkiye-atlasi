@@ -16,6 +16,13 @@ def label(value):
         raise ValueError("empty_label")
     return key
 
+# Source-specific spelling seen in the pinned fuel/charge source profiles.
+# This is an administrative label decision, not a POI or publication approval.
+# Match only when the supplied reference independently confirms code and name.
+PROVINCE_ALIASES = {
+    ("yakit_sarj_atlasi", label("HAKKARİ")): ("30", label("Hakkâri")),
+}
+
 class DistrictIndex:
     """Index an externally supplied table; matching does not authorize publication.
 
@@ -60,7 +67,13 @@ class DistrictIndex:
             p = label(province)
         except ValueError:
             return dict(result, status="invalid_province")
-        codes = self.province_names.get(p, set())
+        canonical_codes = self.province_names.get(p, set())
+        codes = set(canonical_codes)
+        alias = PROVINCE_ALIASES.get((source, p)) if isinstance(source, str) else None
+        if alias is not None:
+            alias_code, expected_name = alias
+            if self.provinces.get(alias_code) == expected_name:
+                codes.add(alias_code)
         if len(codes) != 1:
             return dict(result, status="ambiguous_province" if codes else "unknown_province")
         code = next(iter(codes))
@@ -79,5 +92,5 @@ class DistrictIndex:
         if len(candidates) != 1:
             return dict(result, status="ambiguous_district" if candidates else "unknown_district")
         did = next(iter(candidates))
-        return dict(result, status="exact" if did in canonical else "alias",
+        return dict(result, status="exact" if did in canonical and code in canonical_codes else "alias",
                     district_id=did, district_name=self.districts[did][1])
