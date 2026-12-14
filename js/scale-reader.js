@@ -7,7 +7,7 @@ const lockFields=['format','synthetic','publication_approved'];
 const encoder=new TextEncoder(),decoder=new TextDecoder('utf-8',{fatal:true});
 const check=(ok,reason)=>{if(!ok)throw Error(reason)};
 const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
-const exact=(x,fields)=>object(x)&&Object.keys(x).sort().join('|')===fields.slice().sort().join('|');
+const exact=(x,fields)=>object(x)&&Object.keys(x).length===fields.length&&fields.every(k=>Object.prototype.hasOwnProperty.call(x,k));
 const positive=x=>Number.isInteger(x)&&x>0&&x<=MAX;
 const codeOK=x=>typeof x==='string'&&/^(0[1-9]|[1-7][0-9]|8[01])$/.test(x);
 const districtOK=(x,code)=>typeof x==='string'&&new RegExp('^demo-'+code+'-[1-4]$').test(x);
@@ -27,14 +27,23 @@ const rootURL=new URL('./scale-preview-data/',location.href);
 async function read(path,limit,signal){
  const url=new URL(path,rootURL);
  check(url.origin===rootURL.origin&&url.href.startsWith(rootURL.href),'path_scope');
- const response=await fetch(url,{cache:'no-cache',redirect:'error',signal});
- check(response.ok,'http_'+response.status);
- const reader=response.body?.getReader();check(reader,'response_body');
- const chunks=[];let size=0;
- try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;check(size<=limit,'file_budget');chunks.push(value)}}finally{await reader.cancel().catch(()=>{})}
- const bytes=new Uint8Array(size);let offset=0;
- for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.length}
- return bytes;
+ const controller=new AbortController();
+ const abort=()=>controller.abort(signal?.reason);
+ if(signal?.aborted)abort();else signal?.addEventListener('abort',abort,{once:true});
+ const timer=setTimeout(()=>controller.abort(Error('network_timeout')),15000);
+ try{
+  if(controller.signal.aborted)throw controller.signal.reason;
+  const response=await fetch(url,{cache:'no-cache',redirect:'error',signal:controller.signal});
+  check(response.ok,'http_'+response.status);
+  const reader=response.body?.getReader();check(reader,'response_body');
+  const chunks=[];let size=0;
+  try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;check(size<=limit,'file_budget');chunks.push(value)}}finally{reader.cancel().catch(()=>{})}
+  if(controller.signal.aborted)throw controller.signal.reason;
+  const bytes=new Uint8Array(size);let offset=0;
+  for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.length}
+  return bytes;
+ }catch(e){if(controller.signal.aborted)throw controller.signal.reason;throw e}
+ finally{clearTimeout(timer);signal?.removeEventListener('abort',abort)}
 }
 async function open(signal){
  const x=JSON.parse(decoder.decode(await read('index.json',ROOT_LIMIT,signal)));
@@ -80,11 +89,36 @@ async function open(signal){
   }
   return freeze({release:index.release,page:n,pages:g.pages.length,count:g.count,records:x.records});
  }
- // Expose only a validated directory from the pinned release; callers cannot inject descriptors.
- let cachedCode=null,cachedDirectory=null;
+ // Cache only verified, immutable province directories in this release.
+ // Bound memory by both entry count and the raw per-part limit (8 x 256 KiB).
+ const cache=new Map(),pending=new Map(),CACHE_LIMIT=8;
+ function remember(code,directory){
+  if(!directory)return directory;
+  cache.delete(code);cache.set(code,directory);
+  if(cache.size>CACHE_LIMIT)cache.delete(cache.keys().next().value);
+  return directory;
+ }
+ function waitFor(task,signal){
+  if(!signal)return task;
+  if(signal.aborted)return Promise.reject(signal.reason);
+  return new Promise((resolve,reject)=>{
+   const abort=()=>{signal.removeEventListener('abort',abort);reject(signal.reason)};
+   signal.addEventListener('abort',abort,{once:true});
+   task.then(v=>{signal.removeEventListener('abort',abort);resolve(v)},e=>{signal.removeEventListener('abort',abort);reject(e)});
+  });
+ }
  async function getProvince(code,signal){
-  if(cachedCode===code&&cachedDirectory)return cachedDirectory;
-  const x=await province(code,signal);cachedCode=code;cachedDirectory=x;return x;
+  check(codeOK(code),'province_code');
+  if(signal?.aborted)throw signal.reason;
+  if(cache.has(code))return remember(code,cache.get(code));
+  let task=pending.get(code);
+  if(!task){
+   // Shared requests have their own 15-second deadline; cancelling one
+   // waiter cannot cancel another waiter or poison the cache.
+   task=province(code).then(x=>remember(code,x)).finally(()=>pending.delete(code));
+   pending.set(code,task);
+  }
+  return waitFor(task,signal);
  }
  async function page(code,kind,district,n=0,signal){
   return pageFrom(await getProvince(code,signal),kind,district,n,signal);
