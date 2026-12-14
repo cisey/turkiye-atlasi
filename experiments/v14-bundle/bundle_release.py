@@ -27,7 +27,7 @@ MAX_SHELL = 2 * 1024 * 1024
 MAX_HISTORY = 128
 SHELL_PATHS = {"discovery-demo.html", "discovery-demo.js", "scale-reader.js",
                "discovery-reader.js", "corridor.js", "lifecycle-reader.js",
-               "favorite-review.html", "favorite-review.js"}
+               "favorite-review.html", "favorite-review.js", "bundle-demo.html", "bundle-demo.js"}
 
 
 def require(ok, code):
