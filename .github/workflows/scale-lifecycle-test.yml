@@ -27,6 +27,16 @@ jobs:
         run: |
           node --check experiments/v14-lifecycle/lifecycle-reader.js
           PYTHONPATH=. node --unhandled-rejections=strict experiments/v14-lifecycle/lifecycle-reader-test.cjs
+  scale:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    needs: lifecycle
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Measure full synthetic lifecycle capacity
+        run: PYTHONPATH=. python3 experiments/v14-lifecycle/lifecycle_benchmark.py
   browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
