@@ -39,6 +39,10 @@ jobs:
       - run: python3 -m unittest discover -s tests -p 'test_*.py'
       - name: V14A synthetic scale baseline (10k)
         run: python3 -m scripts.scale_preview --count 10000
+      - name: V14B synthetic scale (200k balanced and skewed)
+        run: |
+          python3 -m scripts.scale_preview --count 200000
+          python3 -m scripts.scale_preview --count 200000 --skew
       - run: node tests/route-contract.cjs
       - name: Build synthetic static preview packages
         if: github.ref == 'refs/heads/asama-1-mobil'
