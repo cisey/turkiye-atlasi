@@ -50,9 +50,7 @@ function draw(points,candidates){
  const scale=Math.min(264/Math.max(maxx-minx,1),146/Math.max(maxy-miny,1));
  const pos=p=>{const [x,y]=project(p);return [160+(x-(minx+maxx)/2)*scale,100-(y-(miny+maxy)/2)*scale]};
  plot.append(svg('polyline',{points:points.map(p=>pos(p).join(',')).join(' '),fill:'none',stroke:'#17664e','stroke-width':3,'stroke-dasharray':'6 4'}));
- const shown=scaleMode?candidates.slice(0,50):candidates;
- if(scaleMode&&candidates.length>shown.length)nearby.append(element('p','İlk '+shown.length+' / '+candidates.length+' sayfa içi örnek sonuç.'));
- for(const c of shown){const [x,y]=pos(c.row);plot.append(svg('circle',{cx:x,cy:y,r:4,fill:'#c47b28'}))}
+ for(const c of candidates){const [x,y]=pos(c.row);plot.append(svg('circle',{cx:x,cy:y,r:4,fill:'#c47b28'}))}
  // Multiple stops at identical coordinates stay separate in the list; group their map labels.
  const groups=new Map();points.forEach((p,i)=>{const key=p.lat+','+p.lon;if(!groups.has(key))groups.set(key,{p,labels:[]});groups.get(key).labels.push(i+1)});
  for(const g of groups.values()){const [x,y]=pos(g.p);plot.append(svg('circle',{cx:x,cy:y,r:9,fill:'#17664e',stroke:'#fff','stroke-width':2}),svg('text',{x,y:y+3,'text-anchor':'middle',fill:'#fff','font-size':8},g.labels.length===1?String(g.labels[0]):String(g.labels.length)+'×'))}
@@ -90,7 +88,9 @@ function render(){
   if(best&&best.d<=radius)candidates.push({row,...best});
  }
  candidates.sort((a,b)=>a.along-b.along||a.d-b.d||a.row.id.localeCompare(b.row.id));
- for(const c of candidates){const card=element('article');card.className='favorite-card';card.append(element('h3',c.row.name),element('p',names[c.row.type]+' · '+c.d.toFixed(1)+' km çizgiye uzaklık'),button('Ara durağa ekle',()=>{if(!stale&&stops.length<MAX_STOPS&&!stops.includes(c.row.id)&&c.row.id!==start.value&&c.row.id!==end.value){stops.push(c.row.id);render()}}));nearby.append(card)}
+ const shown=scaleMode?candidates.slice(0,50):candidates;
+ if(scaleMode&&candidates.length>shown.length)nearby.append(element('p','İlk '+shown.length+' / '+candidates.length+' sayfa içi örnek sonuç.'));
+ for(const c of shown){const card=element('article');card.className='favorite-card';card.append(element('h3',c.row.name),element('p',names[c.row.type]+' · '+c.d.toFixed(1)+' km çizgiye uzaklık'),button('Ara durağa ekle',()=>{if(!stale&&stops.length<MAX_STOPS&&!stops.includes(c.row.id)&&c.row.id!==start.value&&c.row.id!==end.value){stops.push(c.row.id);render()}}));nearby.append(card)}
  if(!candidates.length)nearby.append(element('p','Seçilen yakınlıkta örnek kayıt yok.'));
  draw(points,shown);
 }
