@@ -10,7 +10,9 @@ const MAX_STOPS=10;
 const scaleMode=new URLSearchParams(location.search).get('veri')==='v3'&&!globalThis.ATLAS_PREVIEW_BYTES;
 let scaleReader=null,scaleDirectory=null;
 const MAX_SCALE_PAGES=4,MAX_SCALE_ROWS=1000;
-let loadedPages=new Map(),appendPageButton=null;
+let loadedPages=new Map(),appendPageButton=null,scanButton=null,scanStatus=null,scanSignature=null;
+function planSignature(){return JSON.stringify([release,start.value,...stops,end.value,$('trip-radius').value,$('trip-type').value])}
+function updateScan(){if(!scanButton)return;scanButton.disabled=loading||stale||!release||!start.value||!end.value||start.value===end.value;if(scanSignature&&scanSignature!==planSignature()){scanStatus.textContent='Plan veya filtre değişti; çevre aramasını yeniden yapabilirsin.';scanSignature=null}}
 const start=$('trip-start'),end=$('trip-end'),stop=$('trip-stop'),status=$('trip-status');
 const rad=v=>v*Math.PI/180,R=6371.0088;
 function distance(a,b){
@@ -60,7 +62,7 @@ function draw(points,candidates){
 }
 function render(){
  const list=$('trip-stops'),nearby=$('trip-nearby');list.replaceChildren();nearby.replaceChildren();
- stopChoices();
+ stopChoices();updateScan();
  if(!start.value||!end.value||start.value===end.value){$('trip-distance').textContent='Farklı başlangıç ve varış kayıtları seç.';draw([],[]);return}
  const ids=[start.value,...stops,end.value],points=ids.map(id=>byId.get(id));
  if(points.some(p=>!p)){ $('trip-distance').textContent='Durak bulunamadı.';draw([],[]);return}
@@ -109,6 +111,8 @@ if(scaleMode){
  $('trip-only-favorites').checked=false;
  $('trip-load').textContent='Veri dizinini aç';
  appendPageButton=button('Seçili sayfayı plana ekle',appendPage);appendPageButton.id='trip-v3-append';appendPageButton.disabled=true;panel.append(appendPageButton);
+ scanButton=button('Güzergâh çevresindeki örnekleri ara',scanCorridor);scanButton.id='trip-v3-corridor';scanButton.disabled=true;
+ scanStatus=element('p','Önce başlangıç ve varış seç. Arama düz çizgi çevresinde ve veri bütçesiyle sınırlıdır.');scanStatus.id='trip-corridor-status';scanStatus.className='notice';scanStatus.setAttribute('role','status');$('trip-nearby').before(scanButton,scanStatus);
  for(const s of [scaleProvince,scaleKind,scaleDistrict,scalePage])s.disabled=true;
  function pages(){
   const group=scaleDirectory?.groups.find(g=>g.kind===scaleKind.value&&g.district===scaleDistrict.value);
@@ -135,8 +139,43 @@ if(scaleMode){
   await directory();lockControls(false);
   return {release:scaleReader.index.release,rows:[]};
  }
+ async function scanCorridor(){
+  if(loading||stale||!release||!start.value||!end.value||start.value===end.value)return;
+  const signature=planSignature(),currentReader=scaleReader;
+  const points=[start.value,...stops,end.value].map(id=>byId.get(id));
+  const radius=Number($('trip-radius').value),kind=$('trip-type').value;
+  loading=true;lockControls(true);$('trip-load').disabled=true;updateAppend();updateScan();
+  scanStatus.textContent='Güzergâh adayları doğrulanıyor…';scanSignature=null;
+  try{
+   const pin=document.querySelector('meta[name="atlas-corridor-pin"]')?.content;
+   const pages=await AtlasCorridor.load(currentReader.index,pin);
+   const choice=AtlasCorridor.select(pages,points,radius,kind,[...loadedPages.keys()]);
+   const batch=[],seen=new Set(byId.keys());
+   for(const p of choice.selected){
+    const [code,type,district,n,count,s,w,north,east]=p;
+    const result=await currentReader.page(code,type,district,n);
+    if(!result||result.release!==release||result.records.length!==count)throw Error('corridor_page_mismatch');
+    for(const row of result.records){
+     if(seen.has(row.id)||row.lat<s/100000||row.lat>north/100000||row.lon<w/100000||row.lon>east/100000)throw Error('corridor_record_mismatch');
+     seen.add(row.id);
+    }
+    batch.push({key:AtlasCorridor.key(p),rows:result.records});
+   }
+   if(stale||currentReader!==scaleReader||signature!==planSignature())throw Error('plan_changed');
+   if(loadedPages.size+batch.length>MAX_SCALE_PAGES||seen.size>MAX_SCALE_ROWS)throw Error('corridor_budget');
+   // All pages verified before committing any. Existing selected stops are not changed.
+   if(batch.length){
+    rows=[...rows,...batch.flatMap(p=>p.rows)];byId=new Map(rows.map(r=>[r.id,r]));
+    for(const p of batch)loadedPages.set(p.key,p.rows.length);
+    fill(start,rows,'Başlangıç seç');fill(end,rows,'Varış seç');render();
+   }
+   scanSignature=signature;
+   scanStatus.textContent=batch.length+' yeni veri sayfası eklendi · '+choice.omittedPages+' aday sayfa bütçe nedeniyle yüklenmedi. Yalnız sentetik düz çizgi yakınlığı; gerçek yol veya tam ülke taraması değildir.';
+  }catch(e){scanStatus.textContent='Çevre araması tamamlanamadı; mevcut plan korunuyor. ('+e.message+')'}
+  finally{loading=false;lockControls(false);$('trip-load').disabled=false;updateAppend();updateScan()}
+ }
  function pageKey(){return [scaleProvince.value,scaleKind.value,scaleDistrict.value,scalePage.value].join(':')}
- function updateAppend(){appendPageButton.disabled=loading||stale||!release||!rows.length||loadedPages.size>=MAX_SCALE_PAGES||!scalePage.value}
+ function updateAppend(){appendPageButton.disabled=loading||stale||!release||!rows.length||loadedPages.size>=MAX_SCALE_PAGES||!scalePage.value;updateScan()}
  async function appendPage(){
   if(loading||stale||!release||!rows.length||loadedPages.size>=MAX_SCALE_PAGES)return;
   const key=pageKey();
@@ -178,7 +217,7 @@ async function load(){
   fill(start,rows,'Başlangıç seç');fill(end,rows,'Varış seç');start.value='';end.value='';
   $('trip-controls').hidden=false;status.textContent=rows.length+' doğrulanmış sentetik kayıt. Gerçek yolculuk için kullanma.';$('trip-load').textContent=scaleMode?'Seçili sayfayı yükle':'Örnek veriyi yenile';render();
  }catch(e){stale=true;status.textContent='Veri doğrulanamadı; önceki plan varsa bellekte korunuyor. ('+e.message+')'}
- finally{loading=false;$('trip-load').disabled=false;if(appendPageButton)appendPageButton.disabled=stale||!rows.length||!release||loadedPages.size>=MAX_SCALE_PAGES||!scalePage.value}
+ finally{loading=false;$('trip-load').disabled=false;updateScan();if(appendPageButton)appendPageButton.disabled=stale||!rows.length||!release||loadedPages.size>=MAX_SCALE_PAGES||!scalePage.value}
 }
 for(const s of [start,end])s.addEventListener('change',()=>{stops=stops.filter(id=>id!==start.value&&id!==end.value);render()});
 $('trip-add').addEventListener('click',()=>{const id=stop.value;if(!stale&&stops.length<MAX_STOPS&&byId.has(id)&&id!==start.value&&id!==end.value&&!stops.includes(id)){stops.push(id);render()}});
