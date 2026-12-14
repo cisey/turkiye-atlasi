@@ -1,18 +1,20 @@
 name: V14 Türkiye geneli arama ve harita indeksi
 on:
   push:
-    branches: [asama-1-mobil]
+    branches: [asama-1-mobil, main]
     paths:
       - 'experiments/v14-discovery/**'
       - 'scripts/scale_preview.py'
       - 'js/scale-reader.js'
       - '.github/workflows/scale-discovery-test.yml'
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
   group: scale-discovery-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'push' && github.ref == 'refs/heads/asama-1-mobil' }}
 jobs:
   discovery:
     runs-on: ubuntu-24.04
