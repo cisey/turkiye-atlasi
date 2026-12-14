@@ -12,11 +12,18 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
       - name: Compare two pinned CC0 records and two ODbL map ways; metadata only
         run: |
           set -eu
           python3 - <<'PY'
           import hashlib, json, math, urllib.request, unicodedata
+          from pathlib import Path
+          from scripts.location_access import review
+          from scripts.publication_policy import load_policy
+          policy = load_policy(Path('docs/contracts/publication-v1.json').read_bytes())
           targets = {"Q28197519": 2578165491, "Q6047922": 2578164945}
           expected = {
               "Q28197519": ("0298592fd1a0da842154a6156a5bc6a9d27f13bfa185af52acca732697772a88", "Q129649", 737391255, ["Kocaeli Arkeoloji Müzesi", "Kocaeli Arkeoloji ve Etnografya Müzesi", "Kocaeli Müzesi", "İzmit Müzesi"]),
@@ -109,6 +116,13 @@ jobs:
                   result.update({"name_match": norm(label.get("value", "")) in names, "alias_match": any(norm(a) in names for a in aliases), "district_claim_match": districts == [district], "district_claims": districts})
                   print("V16 CC0 EVIDENCE " + json.dumps(result, sort_keys=True), flush=True)
                   if len(coords) == 1:
+                      lat, lon = next(iter(coords))
+                      location = {"place_id": "wikidata:" + qid, "map_point": {
+                          "lat": lat, "lon": lon, "evidence_url": url,
+                          "lineage": {k: [{"source": "wikidata", "revision": "sha256:" + digest, "field": k}] for k in ("lat", "lon")}
+                      }, "access_points": []}
+                      gate = review(location, policy, as_of="2026-12-14")
+                      print("V16 ACCESS REVIEW " + qid + " " + json.dumps(gate, sort_keys=True), flush=True)
                       try:
                           geo = geometry(qid, next(iter(coords)), wayid, names)
                           print("V16 OSM DIAGNOSTIC " + qid + " " + json.dumps(geo, sort_keys=True), flush=True)
