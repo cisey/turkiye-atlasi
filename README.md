@@ -30,3 +30,6 @@ bu dizin veya üretilen ledger hiçbir zaman canlı yayın paketi değildir.
 - `DEVIR.md`: kullanıcı ve sonraki model için başlangıç talimatı
 
 Güncel görev ve test kanıtı DEVIR.md / STATUS.md'dedir.
+
+## Kişisel mevcut veri görüntüleyicisi
+[yerel-atlas.html](yerel-atlas.html) dosyasını indirip yerel tarayıcıda aç. Mevcut üç atlasın sabit kaynak dosyalarını il ve tür seçimine göre okur; yeni public paket değildir. Google Haritalar bağlantısı kaynak konumunu incelemek içindir. [Kaynak sayımları](docs/contracts/existing-sources-v1.json). GitHub Pages özel erişim değildir; canlı yayın kilidi kapalı.

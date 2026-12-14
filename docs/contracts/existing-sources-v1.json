@@ -1,0 +1,349 @@
+{
+  "format": "atlas-existing-sources-v1",
+  "reviewed_on": "2026-12-14",
+  "publication_approved": false,
+  "source_counts": {
+    "gezi_main": 8799,
+    "gezi_other": 6981,
+    "gezi_hidden": 1479,
+    "gezi_visible": 14301,
+    "gezi_google_identity": 1639,
+    "gezi_google_rating": 4987,
+    "lezzet": 174310,
+    "fuel": 8461,
+    "charge": 8536,
+    "total": 207087
+  },
+  "source_revisions": {
+    "gezi": "d90b364b24e48ebd95fa5eae4718d1604f92a2c4",
+    "lezzet": "a629c9246a48df354c86900022d386e0ae09292c",
+    "station": "c55d6785cf69e244ede102bfd54510e965788d51"
+  },
+  "provinces": [
+    {
+      "name": "Adana",
+      "file": "data/iller/Adana.json"
+    },
+    {
+      "name": "Adıyaman",
+      "file": "data/iller/Adiyaman.json"
+    },
+    {
+      "name": "Afyonkarahisar",
+      "file": "data/iller/Afyonkarahisar.json"
+    },
+    {
+      "name": "Ağrı",
+      "file": "data/iller/Agri.json"
+    },
+    {
+      "name": "Aksaray",
+      "file": "data/iller/Aksaray.json"
+    },
+    {
+      "name": "Amasya",
+      "file": "data/iller/Amasya.json"
+    },
+    {
+      "name": "Ankara",
+      "file": "data/iller/Ankara.json"
+    },
+    {
+      "name": "Antalya",
+      "file": "data/iller/Antalya.json"
+    },
+    {
+      "name": "Ardahan",
+      "file": "data/iller/Ardahan.json"
+    },
+    {
+      "name": "Artvin",
+      "file": "data/iller/Artvin.json"
+    },
+    {
+      "name": "Aydın",
+      "file": "data/iller/Aydin.json"
+    },
+    {
+      "name": "Balıkesir",
+      "file": "data/iller/Balikesir.json"
+    },
+    {
+      "name": "Bartın",
+      "file": "data/iller/Bartin.json"
+    },
+    {
+      "name": "Batman",
+      "file": "data/iller/Batman.json"
+    },
+    {
+      "name": "Bayburt",
+      "file": "data/iller/Bayburt.json"
+    },
+    {
+      "name": "Bilecik",
+      "file": "data/iller/Bilecik.json"
+    },
+    {
+      "name": "Bingöl",
+      "file": "data/iller/Bingol.json"
+    },
+    {
+      "name": "Bitlis",
+      "file": "data/iller/Bitlis.json"
+    },
+    {
+      "name": "Bolu",
+      "file": "data/iller/Bolu.json"
+    },
+    {
+      "name": "Burdur",
+      "file": "data/iller/Burdur.json"
+    },
+    {
+      "name": "Bursa",
+      "file": "data/iller/Bursa.json"
+    },
+    {
+      "name": "Çanakkale",
+      "file": "data/iller/Canakkale.json"
+    },
+    {
+      "name": "Çankırı",
+      "file": "data/iller/Cankiri.json"
+    },
+    {
+      "name": "Çorum",
+      "file": "data/iller/Corum.json"
+    },
+    {
+      "name": "Denizli",
+      "file": "data/iller/Denizli.json"
+    },
+    {
+      "name": "Diyarbakır",
+      "file": "data/iller/Diyarbakir.json"
+    },
+    {
+      "name": "Düzce",
+      "file": "data/iller/Duzce.json"
+    },
+    {
+      "name": "Edirne",
+      "file": "data/iller/Edirne.json"
+    },
+    {
+      "name": "Elazığ",
+      "file": "data/iller/Elazig.json"
+    },
+    {
+      "name": "Erzincan",
+      "file": "data/iller/Erzincan.json"
+    },
+    {
+      "name": "Erzurum",
+      "file": "data/iller/Erzurum.json"
+    },
+    {
+      "name": "Eskişehir",
+      "file": "data/iller/Eskisehir.json"
+    },
+    {
+      "name": "Gaziantep",
+      "file": "data/iller/Gaziantep.json"
+    },
+    {
+      "name": "Giresun",
+      "file": "data/iller/Giresun.json"
+    },
+    {
+      "name": "Gümüşhane",
+      "file": "data/iller/Gumushane.json"
+    },
+    {
+      "name": "Hakkâri",
+      "file": "data/iller/Hakkari.json"
+    },
+    {
+      "name": "Hatay",
+      "file": "data/iller/Hatay.json"
+    },
+    {
+      "name": "Iğdır",
+      "file": "data/iller/Igdir.json"
+    },
+    {
+      "name": "Isparta",
+      "file": "data/iller/Isparta.json"
+    },
+    {
+      "name": "İstanbul",
+      "file": "data/iller/Istanbul.json"
+    },
+    {
+      "name": "İzmir",
+      "file": "data/iller/Izmir.json"
+    },
+    {
+      "name": "Kahramanmaraş",
+      "file": "data/iller/Kahramanmaras.json"
+    },
+    {
+      "name": "Karabük",
+      "file": "data/iller/Karabuk.json"
+    },
+    {
+      "name": "Karaman",
+      "file": "data/iller/Karaman.json"
+    },
+    {
+      "name": "Kars",
+      "file": "data/iller/Kars.json"
+    },
+    {
+      "name": "Kastamonu",
+      "file": "data/iller/Kastamonu.json"
+    },
+    {
+      "name": "Kayseri",
+      "file": "data/iller/Kayseri.json"
+    },
+    {
+      "name": "Kilis",
+      "file": "data/iller/Kilis.json"
+    },
+    {
+      "name": "Kırıkkale",
+      "file": "data/iller/Kirikkale.json"
+    },
+    {
+      "name": "Kırklareli",
+      "file": "data/iller/Kirklareli.json"
+    },
+    {
+      "name": "Kırşehir",
+      "file": "data/iller/Kirsehir.json"
+    },
+    {
+      "name": "Kocaeli",
+      "file": "data/iller/Kocaeli.json"
+    },
+    {
+      "name": "Konya",
+      "file": "data/iller/Konya.json"
+    },
+    {
+      "name": "Kütahya",
+      "file": "data/iller/Kutahya.json"
+    },
+    {
+      "name": "Malatya",
+      "file": "data/iller/Malatya.json"
+    },
+    {
+      "name": "Manisa",
+      "file": "data/iller/Manisa.json"
+    },
+    {
+      "name": "Mardin",
+      "file": "data/iller/Mardin.json"
+    },
+    {
+      "name": "Mersin",
+      "file": "data/iller/Mersin.json"
+    },
+    {
+      "name": "Muğla",
+      "file": "data/iller/Mugla.json"
+    },
+    {
+      "name": "Muş",
+      "file": "data/iller/Mus.json"
+    },
+    {
+      "name": "Nevşehir",
+      "file": "data/iller/Nevsehir.json"
+    },
+    {
+      "name": "Niğde",
+      "file": "data/iller/Nigde.json"
+    },
+    {
+      "name": "Ordu",
+      "file": "data/iller/Ordu.json"
+    },
+    {
+      "name": "Osmaniye",
+      "file": "data/iller/Osmaniye.json"
+    },
+    {
+      "name": "Rize",
+      "file": "data/iller/Rize.json"
+    },
+    {
+      "name": "Sakarya",
+      "file": "data/iller/Sakarya.json"
+    },
+    {
+      "name": "Samsun",
+      "file": "data/iller/Samsun.json"
+    },
+    {
+      "name": "Siirt",
+      "file": "data/iller/Siirt.json"
+    },
+    {
+      "name": "Sinop",
+      "file": "data/iller/Sinop.json"
+    },
+    {
+      "name": "Sivas",
+      "file": "data/iller/Sivas.json"
+    },
+    {
+      "name": "Şanlıurfa",
+      "file": "data/iller/Sanliurfa.json"
+    },
+    {
+      "name": "Şırnak",
+      "file": "data/iller/Sirnak.json"
+    },
+    {
+      "name": "Tekirdağ",
+      "file": "data/iller/Tekirdag.json"
+    },
+    {
+      "name": "Tokat",
+      "file": "data/iller/Tokat.json"
+    },
+    {
+      "name": "Trabzon",
+      "file": "data/iller/Trabzon.json"
+    },
+    {
+      "name": "Tunceli",
+      "file": "data/iller/Tunceli.json"
+    },
+    {
+      "name": "Uşak",
+      "file": "data/iller/Usak.json"
+    },
+    {
+      "name": "Van",
+      "file": "data/iller/Van.json"
+    },
+    {
+      "name": "Yalova",
+      "file": "data/iller/Yalova.json"
+    },
+    {
+      "name": "Yozgat",
+      "file": "data/iller/Yozgat.json"
+    },
+    {
+      "name": "Zonguldak",
+      "file": "data/iller/Zonguldak.json"
+    }
+  ],
+  "notes": "Kaynak satır sayıları benzersiz doğrulanmış mekân sayısı değildir. Gezi/yakıt/şarj dosyaları yeniden okundu; lezzet aynı commit üzerinde önceki 81 il envanteri. Google kimliği/puanı son koordinat kökenini kanıtlamaz. Yerel kişisel görüntüleyici yeni yayın değildir; kaynak değerleri yeni repoya kopyalanmaz."
+}
