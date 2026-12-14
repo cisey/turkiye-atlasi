@@ -33,6 +33,10 @@ def build_review(snapshots, reference, ref_rev, bindings, bindings_rev, policy, 
         if total>MAX_ROWS:
             raise ValueError("batch_row_limit")
         results.append(r)
+    return _summarize_results(results, total)
+
+
+def _summarize_results(results, total):
     counts=Counter(key for r in results for key in r["identity_keys"] if key is not None)
     duplicates={k for k,n in counts.items() if n>1}
     snapshots_out=[]
