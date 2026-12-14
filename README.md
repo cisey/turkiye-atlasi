@@ -23,4 +23,4 @@ bu dizin veya üretilen ledger hiçbir zaman canlı yayın paketi değildir.
 - `STATUS.md`: ilerleme kaydı
 - `DEVIR.md`: kullanıcı ve sonraki model için başlangıç talimatı
 
-Sonraki kabul kapısı: birleşik disk ve V4 ağ regresyonlarını doğrulama; ardından ortak sentetik HTTP okuyucu entegrasyonu ve gerçek favori geçişi. Kaynak depolara yazma veya izinsiz veri kopyalama yok.
+Sonraki kabul kapısı: yeni CI kapsamını doğrulama, eski favoriler için kanıtlı kimlik geçişi (farklı sentetik kimlik evrenleri karıştırılmaz) ve bağımsız tekrar denetim. Ortak sentetik HTTP entegrasyonu ve birleşik disk testleri geçti. Kaynak depolara yazma veya izinsiz veri kopyalama yok.
