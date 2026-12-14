@@ -9,6 +9,7 @@ on:
       - 'assets/**'
       - 'vendor/**'
       - 'tests/*.cjs'
+      - 'experiments/v14/**'
       - 'scripts/**'
       - 'tests/fixtures/**'
       - 'docs/contracts/**'
@@ -59,6 +60,17 @@ jobs:
           cp -r css js /tmp/atlas-preview/turkiye-atlasi/identity-v2/
           python3 -m scripts.preview_package /tmp/atlas-preview/turkiye-atlasi/identity-v2/identity-preview-data --identity-v2
           mv /tmp/atlas-preview/turkiye-atlasi/identity-v2/identity-preview-data /tmp/atlas-preview/turkiye-atlasi/identity-v2/preview-data
+          for scenario in scale-balanced scale-skewed; do
+            target="/tmp/atlas-preview/turkiye-atlasi/$scenario"
+            mkdir -p "$target/js"
+            cp experiments/v14/scale-demo.html experiments/v14/scale-demo.js "$target/"
+            cp js/scale-reader.js "$target/js/"
+            if [ "$scenario" = scale-skewed ]; then
+              python3 -m scripts.scale_release "$target/scale-preview-data" --count 200000 --skew
+            else
+              python3 -m scripts.scale_release "$target/scale-preview-data" --count 200000
+            fi
+          done
           python3 -m http.server 8000 --bind 127.0.0.1 --directory /tmp/atlas-preview &
           for i in {1..20}; do curl -fsS http://127.0.0.1:8000/turkiye-atlasi/index.html >/dev/null && break; sleep 1; done
           node tests/browser.cjs
@@ -68,6 +80,7 @@ jobs:
           node tests/identity-browser.cjs
           node tests/migration-browser.cjs
           node tests/migration-http.cjs
+          node experiments/v14/scale-browser.cjs
   preview:
     needs: [test, browser]
     runs-on: ubuntu-24.04
