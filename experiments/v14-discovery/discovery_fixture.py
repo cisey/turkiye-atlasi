@@ -4,7 +4,7 @@ from pathlib import Path
 from scripts import scale_preview as v3
 from discovery_contract import assemble, verify
 
-def main(root):
+def main(root, dense=False):
     root=Path(root)
     if not root.is_dir() or any(p.is_symlink() for p in (root,*root.parents)):
         raise ValueError("fixture_directory")
@@ -14,6 +14,8 @@ def main(root):
                  (40.25,30.25),(35,25),(43,46))
     rows=[dict(row,name="Sentetik "+labels[i%8],lat=coordinates[i%8][0],lon=coordinates[i%8][1])
           for i,row in enumerate(v3.generate(2000))]
+    if dense:
+        rows=v3.generate(200_000,skew=True)
     index,payload=v3.assemble(rows)
     side,parts=assemble(index,payload)
     verify(side,parts,index,payload)
@@ -28,4 +30,4 @@ def main(root):
     print(v3.encode(dict(expectedRelease=side["release"],expectedDataRelease=index["release"])).decode(),end="")
 
 if __name__=="__main__":
-    main(sys.argv[1])
+    main(sys.argv[1], dense='--dense' in sys.argv[2:])
