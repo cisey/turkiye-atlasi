@@ -94,11 +94,25 @@ def assemble(records):
     for (code, kind, district), rows in sorted(groups.items()):
         rows.sort(key=lambda r: r["id"])
         pages = []
-        for offset in range(0, len(rows), PAGE_SIZE):
-            chunk = rows[offset:offset + PAGE_SIZE]
-            path = f"data/{code}/{kind}/{district}/{offset // PAGE_SIZE:04d}.json"
-            pages.append(put(path, dict(LOCK, province=code, kind=kind,
-                                       district=district, records=chunk), len(chunk)))
+        envelope = dict(LOCK, province=code, kind=kind, district=district, records=[])
+        empty_size = len(encode(envelope))
+
+        def chunks():
+            chunk, size = [], empty_size
+            for row in rows:
+                row_size = len(encode(row)) - 1  # omit the standalone trailing newline
+                require(empty_size + row_size <= MAX_PART, "single_record_budget")
+                if chunk and (len(chunk) == PAGE_SIZE or size + 1 + row_size > MAX_PART):
+                    yield chunk
+                    chunk, size = [], empty_size
+                size += row_size + bool(chunk)  # JSON separator between records
+                chunk.append(row)
+            if chunk:
+                yield chunk
+
+        for number, chunk in enumerate(chunks()):
+            path = f"data/{code}/{kind}/{district}/{number:04d}.json"
+            pages.append(put(path, dict(envelope, records=chunk), len(chunk)))
             for row in chunk:
                 pid = row["id"]
                 identities[bucket(pid)].append({"id": pid, "province": code, "kind": kind,
