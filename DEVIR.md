@@ -27,3 +27,5 @@ Dal asama-1-mobil; hedef v0.1, üretim kilidi kapalı.
 - Yerel favoriler: tür/il/sabit SHA/kayıt referansı, yedek içe/dışa aktar, eski sürüm ayrı. İstasyon satır numarası yalnız sabit SHA için; elle yüklenen JSON favorilenmez. Sayfa başına 40 aday koordinat şeması, gerçek harita/rota değil. JS syntax PASS, telefon/kalıcı depo denenmedi. Sıradaki çok tür ortak görünüm ve güzergâh yakınlığı.
 
 - Ortak yerel ekran: Tümü (tek il, dört tür), ortak filtre, eksik kaynak uyarısı. GPX/GeoJSON izini bellekte aç, 1–20 km kuş uçuşu rota koridoru; sürüş sapması/rota üretimi değil. JS syntax ve üç nokta hesap kontrolü PASS; telefon/CORS/gerçek GPX bekliyor. Sıradaki gerçek tarayıcı ve kolay rota seçimi/çok il. Main/üç atlas/yayın korunur.
+
+- Çok il (en fazla 8), karttan başlangıç/varış veya elle koordinat; kullanıcı isteğiyle ücretsiz OSRM demo araç rotası (atıf, timeout, GPX alternatif), rota yakınındaki kayıtlar seçili illerde. JS syntax/uç sırası PASS, canlı OSRM/CORS/telefon bekliyor. Sıradaki gerçek kullanım doğrulaması ve rota boyunca sıralama/şema. Main/üç atlas/yayın korunur.

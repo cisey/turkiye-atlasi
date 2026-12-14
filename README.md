@@ -37,3 +37,5 @@ Güncel görev ve test kanıtı DEVIR.md / STATUS.md'dedir.
 Yerel ekran favorileri kaynak referansı olarak saklar, JSON yedeği alabilir; kayıtlar aynı sabit kaynak sürümünde açılır. Konum şeması yalnız mevcut sayfadaki aday noktaları gösterir; yol tarifi değildir.
 
 Tümü seçeneği ile seçili ilde dört tür birlikte okunur; GPX iz veya GeoJSON çizgisiyle 1–20 km yaklaşık koridor filtresi vardır. Rota çizgisi yerelde kalır, sürüş mesafesi değildir; çok il ve otomatik rota üretimi henüz yok.
+
+Yerel ekranda en fazla 8 il seçilebilir; karttan veya koordinatla başlangıç/varış belirlenip yalnız düğmeye basıldığında OSRM demo servisinden araç rotası istenir. Servis ücretsiz, makul kişisel kullanımla sınırlı ve garantisizdir; GPX/GeoJSON alternatifi korunur. Koridor mesafesi sürüş sapması değildir.
