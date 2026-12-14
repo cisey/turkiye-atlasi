@@ -73,7 +73,7 @@ async function open(signal){
   const g=directory.groups.find(g=>g.kind===kind&&g.district===district),d=g?.pages[n];
   if(!d)return null;
   const records=await dataPage(d,code,kind,district,signal);
-  return freeze({release:index.release,page:n,pages:g.pages.length,count:g.count,records});
+  return freeze({release:index.release,page:n,offset:g.pages.slice(0,n).reduce((sum,p)=>sum+p.count,0),pages:g.pages.length,count:g.count,records});
  }
  async function dataPage(d,code,kind,district,signal){
   const x=await part(d,signal,DATA_FORMAT);
