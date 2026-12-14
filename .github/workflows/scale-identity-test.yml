@@ -1,17 +1,19 @@
 name: V14 kimlik dizini deneyi
 on:
   push:
-    branches: [asama-1-mobil]
+    branches: [asama-1-mobil, main]
     paths:
       - 'experiments/v14-identity/**'
       - 'scripts/scale_preview.py'
       - '.github/workflows/scale-identity-test.yml'
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
   group: scale-identity-test-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'push' && github.ref == 'refs/heads/asama-1-mobil' }}
 jobs:
   descriptor:
     runs-on: ubuntu-24.04
