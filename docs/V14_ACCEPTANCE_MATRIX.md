@@ -11,7 +11,7 @@ Yalnız sentetik veri. Ücretsiz statik mimari, main ve kaynak atlaslar korunur.
 | V14-002 V4 split view | Geçti | 49267753257, cold/warm/başka il cache durumları | Üretim okuyucusu seçimi |
 | V14-003 şema/descriptor | Geçti | 49267753257, 10 Python ve Node | Gerçek adaptörler ayrı |
 | V14-004 byte ve dizin sınırı | Kısmi | 49269821116, 200k UTF8/NFD ve 49269138125 parçalı arama | 49272785338 contract: toplam yerel paket bütçesi ve matematiksel il dizini üst sınırı; 49270576504 parçalı HTTP geçti. Birleşik HTTP/export ve gerçek şema ayrı |
-| V14-005 favori devamlılığı | Kısmi | 49267745280 V1/V2 HTTP ve 49267693515 izole redirect onayı | V3 ile gerçek favori entegrasyonu, koordinat ve snapshot doğruluğu |
+| V14-005 favori devamlılığı | Kısmi | 49267745280 V1/V2 HTTP ve 49267693515 izole redirect onayı | Ortak sentetik önizleme: discovery + lifecycle ve koordinat snapshot onayı kodlandı; yeni browser gate; mevcut V1/V2 uygulama migrasyonu ayrı |
 | V14-006 sürüm güveni | Kısmi | 49267753257 ve 49267693515 bağımsız test pinleri | Yerel bundle CAS + history + ledger high-water 49272785338 contract geçti; güvenilir üretim pin kaynağı ve dağıtım ayrı |
 | V14-007 JSON | Geçti (V14 okuyucuları) | Dört CI49267745280/49267753257/49267693515/49267685108 | V1/V2 ayrı; sayı/Unicode canonicalization tüm dillerde eşdeğerlik iddiası yok |
 | V14-008 Unicode | Geçti (tanımlı testler) | 49267745280 ve 49269821116 | Runtime Unicode sürümü ve normalization parity |
@@ -38,13 +38,12 @@ ayrı koşular; aynı testin tekrarlarını toplam olarak sayma. Fiziksel telefo
    Yeni bundle 512 MiB/10000 dosya, saklanan toplam 768 MiB/20000 dosya,
    discovery/lifecycle/data/shell/ledger ortak doğrulama. Unicode uç senaryosu
    1.338 GB data+discovery reddedilir. Sessiz kayıt kaybı veya ad kısaltma yok.
-   HTTP export henüz yok; ledger asla public değil.
+   HTTP export kodlandı: bağımsız aday pin + verified bundle allowlist, salt yeni release dizini, private ledger ve yerel manifest/pointer dışarıda. CI geçici HTTP; gerçek yayın yok.
 2. V3 il dizini: mevcut record sözleşmesinde 2278 B azami satır, tam sayfada
    en az 114 kayıt, 16 grup ve 200k kayıtla en çok 1786 sayfa, muhafazakâr
    245913 B dizin <262144 B. 49272785338 contract geçti. Gerçek şema değişirse
    hesap yeniden yapılmalı; V4 descriptor uyumu korunmalı.
-3. Yerel pin/CAS ve rollback high-water hazır; ortak HTTP shell pin kaynağı,
-   private ledger dışarı çıkmadan export, gerçek favori entegrasyonu açık.
+3. Yerel pin/CAS ve rollback high-water hazır; ortak HTTP shell pinleri build-time verified bundle'dan, private ledger dışarı çıkmadan export ve sentetik favori akışı kodlandı. Yeni test sonuçları ve mevcut V1/V2 geçişi açık.
 4. V4 ağ/cache CI sonucunu doğrula; CI/branch protection eksiklerini kapat;
    gerçek kullanıcı kabuğu için bütünleşik sentetik test.
 5. Bağımsız tekrar denetim; C-003/C-004 için koşullu kararın yeniden incelenmesi.
@@ -61,3 +60,10 @@ doğrulanmalı; V16 gerçek pilot ve yayın kilidi değişmez.
   ledger geçmişi geri almayla kısalmaz, dosya/işlem hatası. Büyük disk işi/job151595154149 başarı; 208742185 B, 5557 dosya; iki sürüm 216221918 B; build32.18s, publish53.07s, active16.237s, rollback1.837s, RSS1954292 KiB.
 - 49273074451: V4 ağ/önbellek descriptor/job151596068579 geçti, browser geçti.
 - 309 Python (önceki 299 + 10 ayrı bundle testi), tek koşu değil.
+
+## Ortak sentetik önizleme
+
+- `experiments/v14-bundle/preview_export.py`: tam doğrulanmış bundle'dan izinli shell ve üç veri dizini; ledger/local manifest/pointer dışarıda, yeni immutable release yoluna staged rename; no deploy.
+- `bundle-demo.html/js`: aynı pinned data release üzerinden arama adayı + lifecycle active doğrulaması; koordinat, ad, tür, il/ilçe ve release snapshot; ayrı localStorage anahtarı; explicit redirect/metadata review, CAS + Web Locks; retired/unknown korunur. Eski V1/V2 anahtarlarına dokunulmaz.
+- `preview_fixture.py`, `test_preview_export.py`, `preview-browser.cjs`: iki sürümle arama→favori→yeni sürüm, değişen koordinat, redirect, tombstone, mixed root, cross-tab, no ledger HTTP. CI sonuçları STATUS'ta.
+- Bu, bağımsız güven kaynağı olan production deployment veya eski gerçek favorilerin migration'ı değildir; same-origin shell güven varsayımı, rollback policy for browser, gerçek cihaz ve V15 izin kapısı ayrı.
