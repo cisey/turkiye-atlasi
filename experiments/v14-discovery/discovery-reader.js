@@ -69,19 +69,39 @@ async function open(signal,{expectedRelease,expectedDataRelease}={}){
   check(await hash(raw)===d.sha256,'discovery_digest');
   const doc=AtlasScaleReader.parseJSON(decoder.decode(raw));check(locked(doc),'discovery_lock');return doc;
  }
+ function ranges(p,last){
+  check(typeof p.first==='string'&&typeof p.last==='string'&&[...p.first].length<=16&&[...p.last].length<=16&&compare(p.first,p.last)<=0&&(last===null||compare(last,p.first)<=0),'discovery_range');
+ }
+ function validatePages(pages,mode,group,start,count){
+  check(Array.isArray(pages)&&pages.length>0,'discovery_directory');
+  let total=0,last=null;
+  pages.forEach((p,i)=>{
+   descriptor(p,mode+'/'+group+'/'+String(start+i).padStart(4,'0')+'.json',mode==='names'?['first','last']:[]);
+   check(p.count<=250,'discovery_page_count');total+=p.count;
+   if(mode==='names'){ranges(p,last);last=p.last}
+  });
+  check(total===count,'discovery_count');return pages;
+ }
  async function directory(mode,group,signal){
   const d=root[mode][group],doc=await part(d,signal);
-  check(exact(doc,[...lock,'mode','group','pages'])&&doc.mode===mode&&doc.group===group&&Array.isArray(doc.pages)&&doc.pages.length>0,'discovery_directory');
-  let total=0,last=null;
-  doc.pages.forEach((p,i)=>{
-   descriptor(p,mode+'/'+group+'/'+String(i).padStart(4,'0')+'.json',mode==='names'?['first','last']:[]);
-   check(p.count<=250,'discovery_page_count');total+=p.count;
-   if(mode==='names'){
-    check(typeof p.first==='string'&&typeof p.last==='string'&&[...p.first].length<=16&&[...p.last].length<=16&&compare(p.first,p.last)<=0&&(last===null||compare(last,p.first)<=0),'discovery_range');
-    last=p.last;
-   }
+  check(doc.mode===mode&&doc.group===group,'discovery_directory');
+  if(exact(doc,[...lock,'mode','group','pages']))return {pages:validatePages(doc.pages,mode,group,0,d.count)};
+  check(exact(doc,[...lock,'mode','group','blocks'])&&Array.isArray(doc.blocks)&&doc.blocks.length>0,'discovery_directory');
+  let total=0,start=0,last=null;
+  doc.blocks.forEach((b,i)=>{
+   descriptor(b,mode+'/'+group+'/directories/'+String(i).padStart(4,'0')+'.json',['start','page_count',...(mode==='names'?['first','last']:[])]);
+   check(b.start===start&&Number.isInteger(b.page_count)&&b.page_count>0&&b.page_count<=250,'discovery_block_range');
+   start+=b.page_count;total+=b.count;
+   if(mode==='names'){ranges(b,last);last=b.last}
   });
-  check(total===d.count,'discovery_count');return doc.pages;
+  check(total===d.count,'discovery_count');return {blocks:doc.blocks};
+ }
+ async function block(mode,group,b,signal){
+  const doc=await part(b,signal);
+  check(exact(doc,[...lock,'mode','group','start','pages'])&&doc.mode===mode&&doc.group===group&&doc.start===b.start&&Array.isArray(doc.pages)&&doc.pages.length===b.page_count,'discovery_block');
+  const pages=validatePages(doc.pages,mode,group,b.start,b.count);
+  if(mode==='names')check(pages[0].first===b.first&&pages[pages.length-1].last===b.last,'discovery_block_range');
+  return pages;
  }
  async function page(mode,group,d,signal){
   const doc=await part(d,signal);
@@ -102,21 +122,36 @@ async function open(signal,{expectedRelease,expectedDataRelease}={}){
   return freeze(doc.entries);
  }
  function cursor(mode,groups,select,match,limit=50){
-  // Only one directory and one page retained. Each explicit next() scans at
-  // most 4 new parts (1 MiB), yields at most 50 rows, and is transactional.
-  let state={g:0,pages:null,p:0,rows:null,i:0},busy=false;
+  // One group directory, one descriptor block and one data page retained.
+  // Four new parts maximum per explicit step, with transactional retry.
+  let state={g:0,dir:null,b:0,pages:null,p:0,rows:null,i:0},busy=false;
   async function next(signal){
    check(!busy,'discovery_cursor_busy');busy=true;
    const s={...state},results=[];let requests=0,examined=0;
+   function finish(){
+    while(s.dir&&s.pages&&s.p>=s.pages.length){
+     s.pages=null;s.p=0;s.rows=null;s.i=0;s.b++;
+     if(!s.dir.blocks||s.b>=s.dir.blocks.length){s.g++;s.dir=null;s.b=0}
+    }
+    if(s.dir?.blocks&&s.b>=s.dir.blocks.length){s.g++;s.dir=null;s.b=0}
+   }
    try{
     while(s.g<groups.length&&results.length<limit&&examined<1000){
      if(signal?.aborted)throw signal.reason;
+     finish();if(s.g>=groups.length)break;
      const group=groups[s.g];
+     if(!s.dir){
+      if(requests===4)break;
+      const d=await directory(mode,group,signal);requests++;
+      s.dir=d.blocks?{blocks:select(d.blocks)}:{direct:true};
+      if(d.pages)s.pages=select(d.pages);
+      finish();if(!s.dir)continue;
+     }
      if(!s.pages){
       if(requests===4)break;
-      s.pages=select(await directory(mode,group,signal));requests++;
+      s.pages=select(await block(mode,group,s.dir.blocks[s.b],signal));requests++;
+      finish();if(!s.pages)continue;
      }
-     if(s.p>=s.pages.length){s.g++;s.pages=null;s.p=0;s.rows=null;s.i=0;continue}
      if(!s.rows){
       if(requests===4)break;
       s.rows=await page(mode,group,s.pages[s.p],signal);requests++;
@@ -126,8 +161,7 @@ async function open(signal,{expectedRelease,expectedDataRelease}={}){
      }
      if(s.i===s.rows.length){s.p++;s.rows=null;s.i=0}
     }
-    if(s.pages&&s.p>=s.pages.length){s.g++;s.pages=null;s.p=0}
-    if(signal?.aborted)throw signal.reason;
+    finish();if(signal?.aborted)throw signal.reason;
     state=s;
     return freeze({status:s.g>=groups.length?'complete':'partial',results,requests,examined});
    }finally{busy=false}
