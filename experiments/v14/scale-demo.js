@@ -14,7 +14,7 @@ function fail(e,ticket){if(ticket!==generation)return;cards.replaceChildren();re
 function render(){
  const start=chunk*50,rows=result.records.slice(start,start+50);cards.replaceChildren();
  for(const row of rows){const a=document.createElement('article');a.dataset.id=row.id;const h=document.createElement('h2');h.textContent=row.name;const s=document.createElement('small');s.textContent=labels[row.type]+' · '+row.district_id;const b=document.createElement('button');b.type='button';b.textContent='Kimliği seç';b.addEventListener('click',()=>{$('lookup').value=row.id});a.append(h,s,document.createElement('br'),b);cards.append(a)}
- const offset=result.page*250+start;
+ const offset=result.offset+start;
  summary.textContent=(offset+1)+'–'+(offset+rows.length)+' / '+result.count+' kayıt · '+(result.page+1)+'/'+result.pages+' veri sayfası';
  prev.disabled=result.page===0&&chunk===0;next.disabled=result.page===result.pages-1&&start+50>=result.records.length;
  state.textContent='Doğrulanan örnek kayıtlar';state.dataset.status='ready';province.disabled=kind.disabled=district.disabled=false;$('resolve').disabled=false;
@@ -30,7 +30,7 @@ async function chooseProvince(preferredKind='sarj',preferredDistrict=''){
 }
 async function boot(){
  const {ticket,signal}=begin();reader=null;directory=null;$('total').textContent='Veri dizini yükleniyor…';
- try{const x=await AtlasScaleReader.open(signal);if(ticket!==generation)return;reader=x;$('total').textContent=x.index.count+' sentetik kayıt · '+Object.keys(x.index.provinces).length+' il';const codes=Object.keys(x.index.provinces).sort();province.replaceChildren(...codes.map(c=>option(c,c)));if(codes.includes('41'))province.value='41';await chooseProvince('sarj','demo-41-1')}catch(e){fail(e,ticket)}
+ try{const x=await AtlasScaleReader.open(signal);if(ticket!==generation)return;reader=x;$('total').textContent=x.index.count+' sentetik kayıt · '+Object.keys(x.index.provinces).length+' il';const codes=Object.keys(x.index.provinces).sort();province.replaceChildren(...codes.map(c=>option(c,c)));if(!codes.length){kind.replaceChildren();district.replaceChildren();state.textContent='Bu sürümde örnek kayıt yok.';state.dataset.status='empty';return}if(codes.includes('41'))province.value='41';await chooseProvince('sarj','demo-41-1')}catch(e){fail(e,ticket)}
 }
 province.addEventListener('change',()=>chooseProvince());kind.addEventListener('change',()=>{districts();loadPage()});district.addEventListener('change',()=>loadPage());$('retry').addEventListener('click',boot);
 prev.addEventListener('click',()=>{if(!result)return;if(chunk>0){chunk--;render()}else if(result.page>0)loadPage(result.page-1,true)});
