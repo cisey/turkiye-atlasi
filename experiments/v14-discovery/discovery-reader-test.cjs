@@ -5,7 +5,7 @@ const {execFileSync}=require('node:child_process');
 const temp=fs.mkdtempSync(path.join(os.tmpdir(),'atlas-discovery-'));
 const base='http://127.0.0.1/turkiye-atlasi/';
 (async()=>{
- const pins=JSON.parse(execFileSync('python3',['experiments/v14-discovery/discovery_fixture.py',temp],{encoding:'utf8'}));
+ const pins=JSON.parse(execFileSync('python3',['experiments/v14-discovery/discovery_fixture.py',temp,...(process.argv.includes('--segmented')?['--segmented']:[])],{encoding:'utf8'}));
  const requests=[];let corrupt=null,missing=null;
  const ctx={crypto:webcrypto,TextEncoder,TextDecoder,Uint8Array,URL,AbortController,setTimeout,clearTimeout,
   location:{href:base+'demo.html'},fetch:async url=>{
@@ -57,6 +57,15 @@ const base='http://127.0.0.1/turkiye-atlasi/';
  missing='/cells/';await assert.rejects(routeRetry.next(),/discovery_http_404/);missing=null;
  await collect(routeRetry,1000);
  console.log('CORRIDOR CURSOR PASS: 1000 matching IDs, bounded reads, unrelated cells omitted, selection verification and transactional retry');
+ if(process.argv.includes('--segmented')){
+  assert.ok(requests.some(p=>p.includes('/directories/')),'segmented directories actually read');
+  const segmentedRetry=await reader.search('izmit');
+  missing='/directories/';await assert.rejects(segmentedRetry.next(),/discovery_http_404/);missing=null;
+  await collect(segmentedRetry,750);
+  const corruptBlock=await reader.search('izmit');
+  corrupt='/directories/';await assert.rejects(corruptBlock.next(),/discovery_digest/);corrupt=null;
+  await collect(corruptBlock,750);
+ }
  const beforeOverview=requests.length;
  const national=reader.overview(35,25,43,46);
  assert.equal(national.lower,2000);assert.equal(national.upper,2000);assert.equal(national.exact,true);
