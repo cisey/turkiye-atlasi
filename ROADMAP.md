@@ -28,8 +28,12 @@ Kullanıcı kararı: public depo, sıfır ücretli servis. Üretim kilidi açık
 | V14 | C-003/C-004 küçük manifest, parçalı kimlik ve veri dizinleri, 10k/200k sentetik yük testi |
 | V15 | C-005/C-007/C-008 zorunlu yayın izni ve veri kalite kapıları; kaynak alan kaybı ve alias düzeltmesi |
 | V16 | Kocaeli/Sakarya izinli gerçek pilot; doğru mekan ve giriş noktası teyidi |
-| V17 | Yerel yolculuk saklama/paylaşım, veri kaybı testleri |
-| V18 | Ücretsiz ve izinli rota sağlayıcısı kalibrasyonu; yoksa harita bağlantısı/kuş uçuşu açık etiketli |
-| V19–20 | Kalan Carbon bulguları (ilgili önkoşullarda erkene alınır), otomasyon, PWA, fiziksel telefon ve yayın denetimi |
+| V17 | Yayın dışı 20–30 müze batch, gerçek kimlik/alias ve kayıt muhasebesi; kurum/konum/giriş ayrı, iki zor vaka paralel |
+| V18 | İlk gerçek kartlar, tek Keşfet/Favoriler yolu, il/ilçe/ad filtresi ve doğrulanmış pin; iki sürüm ve geri dönüş |
+| V19 | 100–300 aday, ardından izinli üç atlas dilimleri; izin yoksa kaynak bağlantısı |
+| V20 | Ücretsiz izinli gerçek rota ve erişim, yolculuk saklama/paylaşım; yoksa açık etiketli harita bağlantısı |
+| V21 | Fiziksel cihaz, CI/PR, Pages, geri dönüş, güvenli yayın ve PWA; ilk dar yayın için zorunlu kapılar erkene alınır |
 
 Ücretli API, VPS veya ücret aşımı riski olan hizmet kurulmaz. Ücretsiz hizmetin koşulları, kotaları ve veri izinleri doğrulanamazsa özellik ertelenir. Yayın izni olan alanlar dahi kimlik ve konum doğrulamasından geçmeden yayımlanmaz.
+
+V16 bağımsız denetim kararı: [V17 kararları](docs/V17_DOT_DECISIONS.md). Aday aktarımı için tüm girişlerin doğrulanması gerekmez; yalnız güvenilir ve izinli kart alanları gösterilir. Pin ve navigasyon ayrı kabul. İlk dar yayın, V21'e kadar beklemek zorunda değildir; zorunlu yayın kapıları önce kapanır.

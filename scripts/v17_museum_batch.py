@@ -1,0 +1,199 @@
+"""V17 bounded CC0 museum discovery and unpublished candidate review.
+
+No production writer, no artifacts, no coordinates or names in CI output.
+Run one discovery request and one bounded entity snapshot; old 18 hints
+remain even if discovery returns no extra QIDs. A source candidate is not a
+verified institution, pin or entrance.
+"""
+import argparse
+from collections import Counter
+import hashlib
+import json
+import math
+import re
+from pathlib import Path
+import urllib.parse
+import urllib.request
+
+from scripts.publication_policy import unique
+from scripts.source_ingestion import clean, coordinates, reject_constant
+from scripts.v16_pilot_bundle import values
+from scripts.v16_normalization import RESERVED
+
+HINTS = {
+    "41": ("Q5237722","Q6009286","Q106114079","Q27890315","Q28197519",
+           "Q106624186","Q106858914","Q108802041","Q101265669","Q104669707",
+           "Q132681939","Q118955894","Q132681828","Q132681829","Q132681998"),
+    "54": ("Q6047922","Q28136525","Q20476230"),
+}
+LIMIT = 30
+MAX_BYTES = 8 * 1024 * 1024
+QID = re.compile(r"Q[1-9][0-9]*")
+LICENSE = "https://www.wikidata.org/wiki/Wikidata:Licensing"
+PROVINCES = {"Q83965": "41", "Q83069": "54"}
+QUERY = """SELECT DISTINCT ?item ?province WHERE {
+ VALUES ?province { wd:Q83965 wd:Q83069 }
+ { ?item wdt:P131 ?province }
+ UNION { ?item wdt:P131/wdt:P131 ?province }
+ ?item wdt:P31/wdt:P279* wd:Q33506 .
+} ORDER BY ?item ?province LIMIT 60"""
+
+
+def digest(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+
+def encode(doc):
+    return json.dumps(doc, sort_keys=True, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode()
+
+
+def decode(raw):
+    if not isinstance(raw, bytes) or not 0 < len(raw) <= MAX_BYTES:
+        raise ValueError("snapshot_size")
+    return json.loads(raw.decode("utf-8"), object_pairs_hook=unique, parse_constant=reject_constant)
+
+
+def fetch(url, params):
+    request = urllib.request.Request(url + "?" + urllib.parse.urlencode(params),
+        headers={"User-Agent": "TurkiyeAtlasiPilot/0.1 (https://github.com/cisey/turkiye-atlasi)", "Accept": "application/json"})
+    with urllib.request.urlopen(request, timeout=30) as response:
+        raw = response.read(MAX_BYTES + 1)
+    if not 0 < len(raw) <= MAX_BYTES:
+        raise ValueError("response_size")
+    return raw
+
+
+def select(discovery=None):
+    selected = {qid: {code} for code, ids in HINTS.items() for qid in ids}
+    if discovery is not None:
+        extra = {code: set() for code in HINTS}
+        for row in decode(discovery)["results"]["bindings"]:
+            item = row["item"]["value"].rsplit("/", 1)[-1]
+            province = row["province"]["value"].rsplit("/", 1)[-1]
+            if not QID.fullmatch(item) or province not in PROVINCES:
+                raise ValueError("discovery_shape")
+            code = PROVINCES[province]
+            if item in selected:
+                selected[item].add(code)
+            else:
+                extra[code].add(item)
+        # Alternate provinces when adding new candidates; retain duplicate
+        # province hints as a conflict, not as two separate places.
+        for i in range(max(map(len, extra.values()), default=0)):
+            for code in sorted(extra):
+                ids = sorted(extra[code], key=lambda q: int(q[1:]))
+                if i < len(ids):
+                    q = ids[i]
+                    if q in selected:
+                        selected[q].add(code)
+                    elif len(selected) < LIMIT:
+                        selected[q] = {code}
+    return selected
+
+
+def candidate(qid, entity, provinces):
+    if not isinstance(entity, dict) or entity.get("id") != qid or entity.get("type") != "item" or "missing" in entity:
+        raise ValueError("missing_or_redirect")
+    rev = entity.get("lastrevid")
+    if type(rev) is not int or rev <= 0:
+        raise ValueError("revision_missing")
+    name = clean(entity.get("labels", {}).get("tr", {}).get("value"))
+    if entity["labels"]["tr"].get("language") != "tr":
+        raise ValueError("label_language")
+    types = {v["id"] for v in values(entity, "P31")}
+    if not types or not all(QID.fullmatch(t) for t in types):
+        raise ValueError("class_missing")
+    districts = {v["id"] for v in values(entity, "P131")}
+    if not all(QID.fullmatch(d) for d in districts):
+        raise ValueError("district_claim")
+    if len(provinces) != 1:
+        raise ValueError("province_hint_conflict")
+    if "Q33506" not in types:
+        raise ValueError("category_review_required")
+    # Missing coordinates do not disqualify an address-only review card.
+    points = set()
+    for v in values(entity, "P625"):
+        if v.get("globe") not in ("http://www.wikidata.org/entity/Q2", "https://www.wikidata.org/entity/Q2"):
+            raise ValueError("coordinate_globe")
+        points.add(coordinates(v.get("latitude"), v.get("longitude")))
+    if len(points) > 1:
+        raise ValueError("coordinate_conflict")
+    point = next(iter(points)) if points else None
+    if point and not (35 <= point[0] <= 43 and 25 <= point[1] <= 46):
+        raise ValueError("coordinate_outside_broad_bounds")
+    # This broad box is a reject-only filter, never an administrative match.
+    return {"id": RESERVED.get(qid, "wikidata:" + qid), "source_id": qid, "name": name,
+            "source_revision": rev, "province_hint": next(iter(provinces)),
+            "district_claims": sorted(districts), "category": "museum",
+            "map_point_candidate": point, "source_url": "https://www.wikidata.org/wiki/" + qid,
+            "institution_verified": False, "map_location_verified": False,
+            "navigation_approved": False, "publication_approved": False}
+
+
+def review(selected, raw):
+    doc = decode(raw)
+    entities = doc.get("entities")
+    if "error" in doc or not isinstance(entities, dict) or set(entities) - set(selected):
+        raise ValueError("entity_response_scope")
+    cards, audit = [], []
+    for qid, hints in selected.items():
+        entity = entities.get(qid)
+        meta = {"qid": qid, "province_hints": sorted(hints)}
+        if isinstance(entity, dict):
+            meta["entity_sha256"] = digest(encode(entity))
+            rev = entity.get("lastrevid")
+            if type(rev) is int and rev > 0:
+                meta["revision"] = rev
+        try:
+            card = candidate(qid, entity, hints)
+            cards.append(card)
+            meta["status"] = "review_candidate"
+            meta["has_coordinate_candidate"] = card["map_point_candidate"] is not None
+        except (ValueError, TypeError, KeyError, AttributeError) as exc:
+            # Only fixed internal reasons; no remote names/error payloads.
+            meta["status"] = "quarantine"
+            meta["reason"] = str(exc) if isinstance(exc, ValueError) and str(exc) in {
+                "missing_or_redirect","revision_missing","label_language","class_missing",
+                "district_claim","province_hint_conflict","category_review_required",
+                "coordinate_globe","coordinate_conflict","coordinate_outside_broad_bounds"} else "malformed_or_missing_field"
+        audit.append(meta)
+    counts = Counter(a["status"] for a in audit)
+    if len(selected) != len(cards) + counts["quarantine"]:
+        raise ValueError("batch_accounting")
+    return {"format": "atlas-v17-unpublished-review-v1", "source": "wikidata",
+            "license": "CC0-1.0", "license_reference": LICENSE,
+            "source_snapshot_sha256": digest(raw), "requested": len(selected),
+            "review_candidates": len(cards), "quarantine": counts["quarantine"],
+            "excluded": 0, "published_records": 0, "institution_verified": 0,
+            "map_location_verified": 0, "navigation_approved": 0,
+            "publication_approved": False, "audit": audit}, cards
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--discovery", type=Path, help="Optional local raw discovery response")
+    parser.add_argument("--snapshot", type=Path, help="Optional local raw entity snapshot")
+    args = parser.parse_args()
+    discovery = None
+    discovery_status = "ok"
+    try:
+        discovery = args.discovery.read_bytes() if args.discovery else fetch("https://query.wikidata.org/sparql", {"query": QUERY, "format": "json"})
+        selected = select(discovery)
+    except (OSError, ValueError, TypeError, KeyError, AttributeError):
+        if args.discovery:
+            raise
+        discovery_status = "unavailable"
+        selected = select()
+    raw = args.snapshot.read_bytes() if args.snapshot else fetch("https://www.wikidata.org/w/api.php", {
+        "action": "wbgetentities", "ids": "|".join(selected), "props": "info|labels|claims",
+        "languages": "tr", "format": "json", "formatversion": "2"})
+    summary, _cards = review(selected, raw)
+    summary["discovery_status"] = discovery_status
+    summary["discovery_sha256"] = digest(discovery) if discovery_status == "ok" else None
+    # Only metadata; no raw cards, coords or source data artifacts.
+    print("V17 BATCH " + json.dumps(summary, sort_keys=True), flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

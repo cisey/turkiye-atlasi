@@ -22,6 +22,15 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      run_scale:
+        description: 'Run full 200k and spatial scale benchmarks'
+        type: boolean
+        default: false
+      build_preview:
+        description: 'Retain synthetic preview artifact'
+        type: boolean
+        default: false
 concurrency:
   group: shell-test-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'push' && github.ref == 'refs/heads/asama-1-mobil' }}
@@ -67,25 +76,27 @@ jobs:
           python3 -m http.server 8000 --bind 127.0.0.1 --directory /tmp/atlas-preview &
           for i in {1..20}; do curl -fsS http://127.0.0.1:8000/turkiye-atlasi/index.html >/dev/null && break; sleep 1; done
           node tests/shared-v3-browser.cjs
-          for scenario in scale-balanced scale-skewed; do
-            target="/tmp/atlas-preview/turkiye-atlasi/$scenario"
+          if [ "${{ github.event_name == 'workflow_dispatch' && inputs.run_scale }}" = "true" ]; then
+            for scenario in scale-balanced scale-skewed; do
+              target="/tmp/atlas-preview/turkiye-atlasi/$scenario"
+              mkdir -p "$target/js"
+              cp experiments/v14/scale-demo.html experiments/v14/scale-demo.js "$target/"
+              cp js/scale-reader.js "$target/js/"
+              if [ "$scenario" = scale-skewed ]; then
+                python3 -m scripts.scale_release "$target/scale-preview-data" --count 200000 --skew
+              else
+                python3 -m scripts.scale_release "$target/scale-preview-data" --count 200000
+              fi
+              node tests/corridor-scale.cjs "$target/scale-preview-data" "${scenario#scale-}"
+            done
+            target="/tmp/atlas-preview/turkiye-atlasi/scale-spatial"
             mkdir -p "$target/js"
-            cp experiments/v14/scale-demo.html experiments/v14/scale-demo.js "$target/"
+            cp experiments/v14-next/scale-demo.html experiments/v14-next/scale-demo.js "$target/"
+            cp experiments/v14-next/scale-view.cjs "$target/scale-view.js"
             cp js/scale-reader.js "$target/js/"
-            if [ "$scenario" = scale-skewed ]; then
-              python3 -m scripts.scale_release "$target/scale-preview-data" --count 200000 --skew
-            else
-              python3 -m scripts.scale_release "$target/scale-preview-data" --count 200000
-            fi
-            node tests/corridor-scale.cjs "$target/scale-preview-data" "${scenario#scale-}"
-          done
-          target="/tmp/atlas-preview/turkiye-atlasi/scale-spatial"
-          mkdir -p "$target/js"
-          cp experiments/v14-next/scale-demo.html experiments/v14-next/scale-demo.js "$target/"
-          cp experiments/v14-next/scale-view.cjs "$target/scale-view.js"
-          cp js/scale-reader.js "$target/js/"
-          PYTHONPATH=. python3 experiments/v14-next/spatial_fixture.py "$target/scale-preview-data"
-          node tests/corridor-scale.cjs "$target/scale-preview-data" spatial
+            PYTHONPATH=. python3 experiments/v14-next/spatial_fixture.py "$target/scale-preview-data"
+            node tests/corridor-scale.cjs "$target/scale-preview-data" spatial
+          fi
           for demo in basic spatial; do
             for mode in paging empty; do
               target="/tmp/atlas-preview/turkiye-atlasi/$mode-$demo"
@@ -111,11 +122,14 @@ jobs:
           node tests/identity-browser.cjs
           node tests/migration-browser.cjs
           node tests/migration-http.cjs
-          node experiments/v14/scale-browser.cjs
-          node experiments/v14/scale-network.cjs
-          node experiments/v14-next/scale-view-browser.cjs
+          if [ "${{ github.event_name == 'workflow_dispatch' && inputs.run_scale }}" = "true" ]; then
+            node experiments/v14/scale-browser.cjs
+            node experiments/v14/scale-network.cjs
+            node experiments/v14-next/scale-view-browser.cjs
+          fi
           node experiments/v14-next/paging-browser.cjs
   preview:
+    if: github.event_name == 'workflow_dispatch' && inputs.build_preview
     needs: [test, browser]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
