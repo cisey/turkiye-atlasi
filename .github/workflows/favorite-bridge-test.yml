@@ -1,0 +1,47 @@
+name: V14 eski favori köprüsü
+on:
+  push:
+    branches: [asama-1-mobil, main]
+    paths:
+      - 'experiments/v14-favorite-bridge/**'
+      - 'scripts/**'
+      - 'js/scale-reader.js'
+      - 'tests/fixtures/**'
+      - 'tests/test_favorite_bridge.py'
+      - 'docs/contracts/**'
+      - '.github/workflows/favorite-bridge-test.yml'
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: favorite-bridge-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'push' && github.ref == 'refs/heads/asama-1-mobil' }}
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: npm install --no-save --ignore-scripts playwright@1.51.1
+      - run: npx playwright install --with-deps chromium webkit
+      - run: |
+          node --check experiments/v14-favorite-bridge/review.js
+          target="$RUNNER_TEMP/bridge-http/turkiye-atlasi/favorite-bridge"
+          mkdir -p "$target"
+          cp experiments/v14-favorite-bridge/{review.html,review.js} js/scale-reader.js "$target/"
+          PYTHONPATH=. python3 experiments/v14-favorite-bridge/fixture.py "$target"
+          python3 -m http.server 8000 --bind 127.0.0.1 --directory "$RUNNER_TEMP/bridge-http" > "$RUNNER_TEMP/bridge-http.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; cat "$RUNNER_TEMP/bridge-http.log" >&2' EXIT
+          ready=0
+          for i in {1..20}; do
+            kill -0 "$pid" || exit 1
+            if curl -fsS --max-time 2 http://127.0.0.1:8000/turkiye-atlasi/favorite-bridge/review.html > "$RUNNER_TEMP/bridge-probe.html" && cmp -s "$RUNNER_TEMP/bridge-probe.html" "$target/review.html"; then ready=1; break; fi
+            sleep 1
+          done
+          test "$ready" -eq 1
+          node --unhandled-rejections=strict experiments/v14-favorite-bridge/review-browser.cjs
