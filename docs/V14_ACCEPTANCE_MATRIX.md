@@ -15,8 +15,8 @@ Yalnız sentetik veri. Ücretsiz statik mimari, main ve kaynak atlaslar korunur.
 | V14-006 sürüm güveni | Kısmi | 49267753257 ve 49267693515 bağımsız test pinleri | Yerel bundle CAS + history + ledger high-water 49272785338 contract geçti; güvenilir üretim pin kaynağı ve dağıtım ayrı |
 | V14-007 JSON | Geçti (V14 okuyucuları) | Dört CI49267745280/49267753257/49267693515/49267685108 | V1/V2 ayrı; sayı/Unicode canonicalization tüm dillerde eşdeğerlik iddiası yok |
 | V14-008 Unicode | Geçti (tanımlı testler) | 49267745280 ve 49269821116 | Runtime Unicode sürümü ve normalization parity |
-| V14-009 disk | Kısmi | 49259407244, 49259889400 ve 49269590185 | Yerel bundle 512MiB/768MiB toplam ve eski sürüm koruma testleri geçti; 200k+200k disk-scale henüz kesin değil; retention/GC, hostile FS ve güç kaybı açık |
-| V14-010 ağ/cache | Kısmi | 49267745280 V3 timeout, dedup/LRU, abort | V4 timeout/LRU/abort eklendi, CI49273074451 henüz kesin değil; farklı ağ ve cihaz; discovery CPU bütçesi |
+| V14-009 disk | Kısmi | 49259407244, 49259889400 ve 49269590185 | Yerel bundle 512MiB/768MiB toplam ve eski sürüm koruma testleri geçti; 200k+200k disk-scale geçti; retention/GC, hostile FS ve güç kaybı açık |
+| V14-010 ağ/cache | Kısmi | 49267745280 V3 timeout, dedup/LRU, abort | V4 timeout/LRU/abort Node geçti, CI49273074451 browser geçti; farklı ağ ve cihaz; discovery CPU bütçesi |
 | V14-011 sayfalama | Kısmi | 49269590159 Chromium/WebKit 500 byte-packed ve SVG | Üretim keşif ekranı, gerçek erişilebilir harita, cihaz |
 | V14-012 genel arama/rota | Kısmi | 49266070455 ve 49269821116 | Prefix dışında token/substring; gerçek harita; 200k tam ranking, gerçek sürüş erişimi ve provider kalibrasyonu |
 | V14-013 CI/depo | Kısmi | Son başarılı iş akışları, read-only sentetik CI | Branch protection, PR/main trigger kapsamı, otomasyon başarısızlıkları, artifact politikası |
@@ -58,6 +58,6 @@ doğrulanmalı; V16 gerçek pilot ve yayın kilidi değişmez.
 - 49270576504 tüm işler başarı; SEGMENTED DISCOVERY HTTP PASS Chromium/WebKit.
 - 49272785338 contract/job151595069210: 10 test başarılı; yeni local bundle,
   bütçe, bağımsız aday pin, expected pointer CAS, rollback only history,
-  ledger geçmişi geri almayla kısalmaz, dosya/işlem hatası. Büyük disk işi beklemede.
-- 49273074451: V4 ağ/önbellek yeni regresyonu beklemede.
+  ledger geçmişi geri almayla kısalmaz, dosya/işlem hatası. Büyük disk işi/job151595154149 başarı; 208742185 B, 5557 dosya; iki sürüm 216221918 B; build32.18s, publish53.07s, active16.237s, rollback1.837s, RSS1954292 KiB.
+- 49273074451: V4 ağ/önbellek descriptor/job151596068579 geçti, browser geçti.
 - 309 Python (önceki 299 + 10 ayrı bundle testi), tek koşu değil.
