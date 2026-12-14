@@ -1,4 +1,6 @@
 import unittest
+from unittest.mock import patch
+from discovery_contract import directory_pages
 from scripts import scale_preview as v3
 from discovery_contract import (assemble, verify, normalize, name_key, name_plan,
                                 candidate_name_pages, bbox_plan, cell)
@@ -21,13 +23,13 @@ class DiscoveryTests(unittest.TestCase):
         if not desc:
             return []
         directory=v3.decode(self.files[desc["path"]])
-        return [e for p in candidate_name_pages(directory,key)
+        return [e for p in directory_pages(directory,self.files,key)
                 for e in v3.decode(self.files[p["path"]])["entries"] if e["key"].startswith(key)]
 
     def spatial_results(self,bounds):
         s,w,n,e=bounds
         return [row for d in bbox_plan(self.root,*bounds)
-                for p in v3.decode(self.files[d["path"]])["pages"]
+                for p in directory_pages(v3.decode(self.files[d["path"]]),self.files)
                 for row in v3.decode(self.files[p["path"]])["entries"]
                 if s<=row["lat"]<=n and w<=row["lon"]<=e]
 
@@ -97,3 +99,18 @@ class DiscoveryTests(unittest.TestCase):
         self.assertEqual(name_plan(root,"izmit")[1],None)
         self.assertEqual(bbox_plan(root,35,25,43,46),[])
         self.assertEqual(files,{})
+
+    def test_segmented_directory_coverage_and_tamper(self):
+        with patch("discovery_contract.DIRECTORY_LIMIT", 256), patch("discovery_contract.DIRECTORY_BLOCK_PAGES", 1):
+            self.root,self.files=assemble(self.index,self.payload)
+            self.assertEqual(verify(self.root,self.files,self.index,self.payload),610)
+            self.assertTrue(any("/directories/" in p for p in self.files))
+            self.assertEqual(len(self.name_results("izmit")),len([r for r in self.rows if name_key(r["name"]).startswith("izmit")]))
+            self.assertEqual(len(self.spatial_results((35,25,43,46))),610)
+            self.assertEqual(len({r["id"] for r in self.spatial_results((35,25,43,46))}),610)
+            for d in list(self.root["names"].values())+list(self.root["cells"].values()):
+                directory=v3.decode(self.files[d["path"]])
+                self.assertEqual(sum(p["count"] for p in directory_pages(directory,self.files)),d["count"])
+            path=next(p for p in self.files if "/directories/" in p)
+            with self.assertRaisesRegex(ValueError,"discovery_mismatch"):
+                verify(self.root,dict(self.files,**{path:b"{}"}),self.index,self.payload)
