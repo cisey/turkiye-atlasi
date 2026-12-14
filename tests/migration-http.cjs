@@ -13,11 +13,27 @@ const key='turkiye-atlasi:synthetic-favorites:v1',backup=key+':corrupt-backup';
    await page.locator('.favorite-toggle[aria-pressed=true]').waitFor();
    const original=await page.evaluate(k=>localStorage.getItem(k),key);
    await other.goto(base+'kesfet-demo.html');
+   // Populate v1 session cache before opening v2 in the same tab.
+   await page.goto(base+'kesfet.html?il=54&tur=sarj');
+   await page.waitForFunction(()=>document.querySelectorAll('.explore-card').length===2);
+   assert.ok(await page.evaluate(()=>[...document.querySelectorAll('.explore-card')].every(x=>x.dataset.recordId.startsWith('synthetic:sarj:'))));
+   const v1Cache=await page.evaluate(()=>sessionStorage.getItem('turkiye-atlasi:synthetic-index:v3:'+new URL('./preview-data/',location.href).href));
+   assert.equal(JSON.parse(v1Cache).format,'atlas-synthetic-preview-v1');
    // Use actual HTTP v2 packages in a separate preview path.
    await page.goto(base+'identity-v2/kesfet.html?il=54&tur=sarj');
    await page.locator('#favorites-migrate').waitFor();
    await page.waitForFunction(()=>document.querySelectorAll('.explore-card').length===2);
    assert.ok(await page.evaluate(()=>[...document.querySelectorAll('.explore-card')].every(x=>x.dataset.recordId.startsWith('synthetic:place:'))));
+   const v2Cache=await page.evaluate(()=>sessionStorage.getItem('turkiye-atlasi:synthetic-index:v3:'+new URL('./preview-data/',location.href).href));
+   assert.equal(JSON.parse(v2Cache).format,'atlas-synthetic-preview-v2');
+   await page.goto(base+'kesfet.html?il=54&tur=sarj');
+   await page.waitForFunction(()=>document.querySelectorAll('.explore-card').length===2);
+   assert.ok(await page.evaluate(()=>[...document.querySelectorAll('.explore-card')].every(x=>x.dataset.recordId.startsWith('synthetic:sarj:'))));
+   assert.equal(await page.evaluate(()=>sessionStorage.getItem('turkiye-atlasi:synthetic-index:v3:'+new URL('./preview-data/',location.href).href)),v1Cache);
+   await page.goto(base+'identity-v2/kesfet.html?il=54&tur=sarj');
+   await page.locator('#favorites-migrate').waitFor();
+   await page.waitForFunction(()=>document.querySelectorAll('.explore-card').length===2);
+   assert.equal(await page.evaluate(()=>sessionStorage.getItem('turkiye-atlasi:synthetic-index:v3:'+new URL('./preview-data/',location.href).href)),v2Cache);
    // A tampered migration document is rejected without any local write.
    const glob='**/identity-migration.json';
    await page.route(glob,r=>r.fulfill({status:200,body:'{}',contentType:'application/json'}));
