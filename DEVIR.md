@@ -9,3 +9,5 @@ Dal asama-1-mobil; hedef v0.1, üretim kilidi kapalı.
 - D-01 tarihsel artifact ve D-06 main zorunlu PR sahip işlemi, ilk dış yayın öncesi. Ücretli servis yok, üç atlas ve main değişmez.
 
 - Yerel `scripts/atlas-compiler.cjs` eklendi; `atlas-identity-v1` eklemeli sicil, SHA bağlı ayrı onay, ortak reader doğrulayıcı ve bütün paket kontrolü. Shell CI bekliyor. Gerçek 10 kart için sicil/onay/paket yok; D-01/D-06 ve yayın kapısı açık değil. Sıradaki CI, gerçek alan onayı ve kimlik sicili, sonra gerçek paket ve favori geçişi.
+
+- Derleyici commit 2d73c299: shell test ve data job success, browser in_progress. Yerel büyük girdinin 256 KiB tarayıcı sınırına takılması düzeltildi; 300 kayıt regresyonu yeni SHA CI bekliyor. Üretim onayı/pin yok.

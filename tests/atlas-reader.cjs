@@ -67,6 +67,11 @@ function compilerTest(){
  compiler.assertAppendOnly(ledger,next);assert.throws(()=>compiler.assertAppendOnly(next,ledger),/registry_history_changed/);
  const retired={...ledger,events:[...ledger.events,{op:'retire',id:a.id,evidence_url:'https://example.invalid/decision'},{op:'attach',id:b.id,alias:a.aliases[0],evidence_url:'https://example.invalid/decision'}]};
  assert.throws(()=>compiler.registry(retired),/registry_alias_reserved/);
+ const many=compilerFixture(Array.from({length:300},(_,i)=>row(i+10)));
+ assert.ok(many.recordsRaw.length>256*1024);
+ const large=compiler.compile(many),largeManifest=JSON.parse(large.files.get('index.json'));
+ assert.equal(largeManifest.parts.reduce((n,p)=>n+p.count,0),300);
+ assert.ok(largeManifest.parts.length>1&&largeManifest.parts.every(p=>p.bytes<=256*1024&&p.count<=250));
  console.log('ATLAS COMPILER PASS: deterministic package, whole-release identity, approval digest, append-only registry');
 }
 compilerTest();

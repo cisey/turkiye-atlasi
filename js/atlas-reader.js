@@ -4,8 +4,8 @@
 const FORMAT='atlas-data-v1', ROOT_LIMIT=100*1024, PART_LIMIT=256*1024, MAX=5000, PAGE=250;
 const KINDS=['gezi','lezzet','akaryakit','sarj'], HEX=/^[a-f0-9]{64}$/, ID=/^place:[a-f0-9]{32}$/;
 const check=(ok,reason)=>{if(!ok)throw Error(reason)};
-function strictJSON(text){
- check(typeof text==='string'&&text.length<=256*1024,'json_budget');
+function strictJSON(text,limit=256*1024){
+ check(typeof text==='string'&&text.length<=limit,'json_budget');
  let i=0;
  const ws=()=>{while(i<text.length&&' \t\r\n'.includes(text[i]))i++};
  const string=/\"(?:[^\"\\\u0000-\u001f]|\\(?:[\"\\/bfnrt]|u[0-9a-fA-F]{4}))*\"/y;

@@ -50,8 +50,8 @@ function assertAppendOnly(previous,next){
 // Explicit human decision bound to exact input and registry bytes. This checks structure,
 // not authorization or accuracy of the external evidence. D-01/D-06 and release review remain external.
 function compile({recordsRaw,registryRaw,approvalRaw,previousRegistryRaw}){
- const decode=b=>parseJSON(new TextDecoder('utf-8',{fatal:true}).decode(b));
- const input=decode(recordsRaw),ledger=decode(registryRaw),approval=decode(approvalRaw);
+ const decode=(b,limit=32*1024*1024)=>{check(b.byteLength<=limit,'compiler_input_budget');return parseJSON(new TextDecoder('utf-8',{fatal:true}).decode(b),limit)};
+ const input=decode(recordsRaw),ledger=decode(registryRaw),approval=decode(approvalRaw,16*1024);
  check(exact(input,['format','records'])&&input.format==='atlas-approved-records-v1'&&Array.isArray(input.records)&&input.records.length>0&&input.records.length<=5000,'input_schema');
  check(exact(approval,['format','records_sha256','registry_sha256','publication_approved','generated_on','evidence_url'])&&approval.format==='atlas-release-approval-v1'&&approval.publication_approved===true&&approval.records_sha256===sha(recordsRaw)&&approval.registry_sha256===sha(registryRaw)&&date(approval.generated_on)&&evidence(approval.evidence_url),'approval_required');
  const {places}=registry(ledger);

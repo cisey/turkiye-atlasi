@@ -25,3 +25,5 @@ Güvenilir HTML `atlas-data-pin` meta değeri `release:manifest_sha256` (iki 64 
 
 ## Yerel derleyici ve gerçek kimlik sicili
 `scripts/atlas-compiler.cjs` tek okuyucunun record validator'ını kullanır; tüm parçalar arası ID/alias çakışması, kayıt/manifest boyutu, kaynak sicili ve byte SHA bağlı açık onay kontrol edilir. `atlas-identity-v1` olayları allocate/attach/retire; UUID bağımsızdır, eski alias emekli kimlikten bile başka kimliğe atanamaz. Önceki sicil verilirse append-only geçmiş doğrulanır; ilk gerçek sicil henüz oluşturulmadı. `atlas-approved-records-v1` ve `atlas-release-approval-v1` ayrı girdilerdir, kurum adayları doğrudan kabul edilmez. Onay belgesi yetki veya fiziksel doğruluk kanıtının yerine geçmez; D-01/D-06 ve gerçek alan incelemesi dış kapıdır. CLI yeni yerel dizine yazar, pin/HTML/main/yayın değiştirmez. Gerçek onay girdisi olmadan çalıştırılmayacak. İlk sürüm için önceki sicil yok, sonraki sürümlerde önceki sicil karşılaştırması zorunlu işletim kuralıdır.
+
+Yerel derleyici girdi/sicil üst sınırı 32 MiB, onay belgesi 16 KiB; tarayıcıdaki 256 KiB parça ve 100 KiB manifest sınırları değişmez.
