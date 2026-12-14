@@ -47,3 +47,5 @@ Dal asama-1-mobil; hedef v0.1, üretim kilidi kapalı.
 - Kullanıcı Android'de Sakarya Gezi 75/81 yükleme ekranını gösterdi. Kompakt kart: isim + kısa metadata + sağda harita/kalp ikonları, Kaynak bilgisi ve rozet yok. Kaynaklar Hakkında altında. JS syntax PASS; yeni görünüm/telefon favorisi ve rota henüz doğrulanmadı.
 
 - Kritik kullanıcı geri bildirimi: Gezi 304 İslam Bilim Tarihi Müzesi koordinat araması açıyordu. Eski Gezi CID/Place ID ve Lezzet l bağlantısı artık öncelikli, kimlik yoksa Yalnız koordinat. Kaynak koordinat değişmedi. İki gerçek Gezi dosyası/Sakarya lezzet ile bağlantı kontrolü PASS; Android Maps doğrulaması bekliyor.
+
+- Lezzet bağlantı kontrolü ortamdan bağımsız hale getirildi; gerçek Sakarya kaynağında 3146 URL aynen korundu. Önceki 0 sayımı kontrol ortamı URL globali eksikliğiydi.

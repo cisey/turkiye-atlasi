@@ -53,7 +53,8 @@ function sourceMapTarget(v,k,lat,lon){
   if(/^[A-Za-z0-9_-]{8,512}$/.test(pid))return {url:search(coords||[v.name,v.district,v.city].filter(Boolean).join(', '),pid),kind:'place'};
  }
  if(k==='lezzet'&&typeof v.l==='string'){
-  try{const u=new URL(v.l);if(u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&((['www.google.com','google.com','maps.google.com','www.google.com.tr','maps.google.com.tr'].includes(u.hostname)&&(/^\/maps(?:\/|$)/.test(u.pathname)||u.hostname.startsWith('maps.')))||(u.hostname==='maps.app.goo.gl'&&u.pathname.length>1)||(u.hostname==='goo.gl'&&u.pathname.startsWith('/maps/'))))return {url:v.l,kind:'source'}}catch{}
+  // Strict scheme, exact host and Maps path; no credentials, custom ports, or control characters.
+  if(/^https:\/\/(?:(?:www\.)?google\.com(?:\.tr)?\/maps(?:[/?#]|$)|maps\.google\.com(?:\.tr)?\/|maps\.app\.goo\.gl\/[^/?#]|goo\.gl\/maps\/)[^\s\\]*$/i.test(v.l))return {url:v.l,kind:'source'};
  }
  return coords?{url:search(coords),kind:'coordinate'}:null;
 }
