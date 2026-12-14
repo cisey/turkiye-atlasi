@@ -38,6 +38,20 @@ def charging_type(value):
         raise ValueError("unknown_charge_type")
     return "AC/DC" if "/" in v else v
 
+STATION_FEATURES = {"fuel": frozenset(("market","yikama","lpg","sarj")),
+                    "charge": frozenset(("sarj","dc","ac"))}
+
+def station_features(dataset, row):
+    # Missing is unknown; an empty list only means no listed features.
+    if "f" not in row:
+        return None
+    value = row["f"]
+    if (not isinstance(value, list) or
+            any(not isinstance(v, str) or v not in STATION_FEATURES[dataset] for v in value) or
+            len(set(value)) != len(value)):
+        raise ValueError("invalid_station_features")
+    return list(value)
+
 def declared_update(value):
     if value is None or value=="":
         return None
@@ -106,7 +120,10 @@ def rows_for(dataset,doc):
     if dataset=="lezzet":
         if not isinstance(doc,dict) or type(doc.get("schema_version")) is not int or doc["schema_version"]!=2 or not isinstance(doc.get("I"),list):
             raise ValueError("lezzet_schema")
-        return clean(doc.get("il")),doc["I"]
+        extra=doc.get("ek",[])
+        if not isinstance(extra,list):
+            raise ValueError("lezzet_extra_schema")
+        return clean(doc.get("il")),doc["I"]+extra
     if not isinstance(doc,list):
         raise ValueError("root_rows")
     return None,doc
@@ -132,7 +149,7 @@ def candidate_identity(dataset,row,index,source_rev,station_bindings):
     except ValueError:
         return None
 
-def convert(dataset,row,root_province,index,source_rev,reference,ref_rev,station_bindings,bindings_rev,*,root_update=None):
+def convert(dataset,row,root_province,index,source_rev,reference,ref_rev,station_bindings,bindings_rev,*,root_update=None,root_collection="I"):
     if not isinstance(row,dict):
         raise ValueError("row_shape")
     source=SOURCES[dataset]
@@ -185,6 +202,9 @@ def convert(dataset,row,root_province,index,source_rev,reference,ref_rev,station
     raw_fields = ({"source_id":"id","name":"name","province_code":"city","district_name":"district","lat":"lat","lon":"lon","category":"tur"} if dataset.startswith("gezi_") else
                   {"source_id":"id","name":"n","province_code":"$root.il","district_name":"c","lat":"e","lon":"b","category":"t"} if dataset=="lezzet" else
                   {"source_id":"$binding.station_id","name":"n","province_code":"il","district_name":"ic","lat":"e","lon":"b","category":"tur","brand":"m"})
+    if dataset in ("fuel","charge") and "f" in row:
+        record["station_features"]=station_features(dataset,row)
+        raw_fields["station_features"]="f"
     if dataset.startswith("gezi_"):
         museum=optional_text(row.get("muzekart"))
         record["muzekart"]=True if museum=="evet" else None
@@ -220,7 +240,7 @@ def convert(dataset,row,root_province,index,source_rev,reference,ref_rev,station
             lineage[k]+=reference_dependencies(reference,ref_rev,("province_code","district_name","district_id"))
         lineage[k].append(adapter)
     # Include the actual record selection fields in every lineage; not invented normalized source columns.
-    selection=[raw(k) for k in ("gizli","onem")] if dataset.startswith("gezi_") else ([raw("root.schema_version"),raw("root.I")] if dataset=="lezzet" else [raw("tur")])
+    selection=[raw(k) for k in ("gizli","onem")] if dataset.startswith("gezi_") else ([raw("root.schema_version"),raw("root."+root_collection)] if dataset=="lezzet" else [raw("tur")])
     for k in record:
         for dependency in selection:
             if dependency not in lineage[k]:
@@ -256,10 +276,16 @@ def review_snapshot(dataset,path,expected_revision,reference,ref_rev,bindings,bi
     root_update=doc.get("guncelleme") if dataset=="lezzet" else None
     candidates,rejected=[],[]
     identity_keys=[]
+    collections={"I":len(doc["I"]),"ek":len(doc.get("ek",[]))} if dataset=="lezzet" else {"rows":len(rows)}
+    unmapped=Counter()
     for i,row in enumerate(rows):
         identity_keys.append(candidate_identity(dataset,row,i,expected_revision,bindings))
+        collection="ek" if dataset=="lezzet" and i>=collections["I"] else "I"
+        origin={"dataset":dataset,"revision":expected_revision,"row_index":i}
+        if collection=="ek":
+            origin.update(collection="ek",collection_index=i-collections["I"])
         try:
-            record,lineage,location_status,raw_fields=convert(dataset,row,root,i,expected_revision,reference,ref_rev,bindings,bindings_rev,root_update=root_update)
+            record,lineage,location_status,raw_fields=convert(dataset,row,root,i,expected_revision,reference,ref_rev,bindings,bindings_rev,root_update=root_update,root_collection=collection)
         except ValueError as exc:
             # Controlled errors contain no row values.
             rejected.append({"row_index":i,"reason":str(exc)})
@@ -272,12 +298,15 @@ def review_snapshot(dataset,path,expected_revision,reference,ref_rev,bindings,bi
             except ValueError as exc:
                 rejected.append({"row_index":i,"reason":str(exc)})
                 continue
+        # Count omitted raw field names only, never their values or source IDs.
+        unmapped.update(set(row)-set(raw_fields.values()))
         result=assess(policy,lineage,as_of=as_of)
         candidates.append({"record":record,"lineage":lineage,
-            "row_origin":{"dataset":dataset,"revision":expected_revision,"row_index":i},
+            "row_origin":origin,
             "raw_field_map":raw_fields,"district_status":location_status,"spatial_status":spatial_status,"permission":result,"publication_approved":False})
     return {"dataset":dataset,"revision":expected_revision,"total":len(rows),"review_candidates":candidates,
-            "rejected":rejected,"identity_keys":identity_keys,"publication_approved":False}
+            "rejected":rejected,"identity_keys":identity_keys,"source_collection_counts":collections,
+            "candidate_unmapped_field_counts":dict(sorted(unmapped.items())),"publication_approved":False}
 
 def summarize(result):
     return {"dataset":result["dataset"],"total":result["total"],
