@@ -31,7 +31,7 @@ const base='http://127.0.0.1:8000/turkiye-atlasi/';
    await page.locator('#explore-query').fill('');
    await page.locator('#scale-prev').click();
    await page.waitForFunction(()=>document.querySelector('#explore-summary').textContent.includes('veri sayfası 1/'));
-   await page.locator('[data-kind=gezi]').click();
+   await page.locator('[data-kind=lezzet]').click();
    await page.waitForFunction(()=>document.querySelector('#explore-state').textContent.includes('örnek veri yok'));
    assert.equal(await page.locator('.explore-card').count(),0);
    assert.equal(await page.evaluate(()=>localStorage.getItem('turkiye-atlasi:synthetic-favorites:v1')),'{"format":"atlas-synthetic-favorites-v1","items":[]}');
