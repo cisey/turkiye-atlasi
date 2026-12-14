@@ -2,7 +2,7 @@ import copy
 import json
 import unittest
 from scripts.scale_preview import (assemble, verify, generate, encode, digest,
-                                   MAX_ROOT, MAX_PART, PAGE_SIZE)
+                                   MAX_ROOT, MAX_PART, PAGE_SIZE, decode)
 
 
 def resign(index):
@@ -118,3 +118,26 @@ class ScalePreviewTests(unittest.TestCase):
         self.assertEqual(verify(index, payload), 0)
         self.assertEqual(index["provinces"], {})
         self.assertEqual(payload, {})
+
+    def test_strict_json_rejects_duplicate_constant_and_deep_input(self):
+        for raw in (b'{"a":1,"a":2}\n', b'{"a":NaN}\n',
+                    b'{"a":Infinity}\n', b'[' * 1500 + b'0' + b']' * 1500):
+            with self.subTest(length=len(raw)), self.assertRaises(ValueError):
+                decode(raw)
+
+    def test_unicode_name_code_points_and_controls(self):
+        row = next(generate(1))
+        for ch in ("\u202e", "\u007f", "\u0080", "\u200b", "\ud800"):
+            with self.subTest(ch=repr(ch)), self.assertRaisesRegex(ValueError, "record_name"):
+                assemble([dict(row, name="Sentetik " + ch + "A")])
+        self.assertEqual(verify(*assemble([dict(row, name="Sentetik " + "😀" * 400)])), 1)
+        with self.assertRaisesRegex(ValueError, "record_name"):
+            assemble([dict(row, name="Sentetik A ")])
+
+    def test_malformed_v3_manifest_controlled(self):
+        index, payload = assemble(generate(10))
+        for value in ([], None, "bad"):
+            damaged = dict(index, provinces=value)
+            resign(damaged)
+            with self.assertRaises(ValueError):
+                verify(damaged, payload)
