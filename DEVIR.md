@@ -1,8 +1,110 @@
-# Kullanıcı ve sonraki model için devir
+# Türkiye Atlası — proje hafızası ve kaldığın yerden devam rehberi
 
-1. https://github.com/new adresini aç. Owner cisey, Repository name turkiye-atlasi; başlangıçta Private önerilir, Add README seçeneğini aç, Create repository düğmesine bas. Private GitHub Pages için hesabın uygunluğu doğrulanmadan yayın sözü verme; izinli veri ve yayın ayarları tamamlandığında public seçeneğini değerlendir.
-2. ZIP'i aç. Yeni depoda Add file > Upload files ile içindeki altı Markdown dosyasını yükle (README varsa üzerine yazmayı doğrula). Commit changes. Alternatif: erişimi olan ChatGPT'ye dosyaları yüklet.
-3. GPT-6.2 Instant'a geç ve aşağıdaki mesajı gönder. Model seçeneği yoksa mevcut hızlı modeli kullan. Hiçbir modelin sınırsız kota garantisi yoktur.
+> Güncel çalışma dalı: `asama-1-mobil`. Bu belge, sohbet geçmişine veya belirli bir yapay zekâ modeline ihtiyaç duymadan projeyi devralmak için ilk okunacak dosyadır. Son durum: 14 Aralık 2026. Ayrıntılı ve kronolojik tek kayıt: [STATUS.md](STATUS.md). Her geliştirme oturumu bu iki belgeyi günceller.
 
-## Kopyalanacak mesaj
-Türkiye Atlası projesine devam ediyoruz. Depom https://github.com/cisey/turkiye-atlasi. Önce README.md, AGENTS.md, ROADMAP.md, ARCHITECTURE.md ve STATUS.md dosyalarını oku. GitHub erişimini ve depo durumunu doğrula. Mevcut üç canlı projeyi ve Local Radar veri motorunu değiştirme. ROADMAP'teki Aşama 0 ile başla: kaynak JSON şemalarını, kayıt sayılarını, güncel commitleri, lisans/Google veri kullanım koşullarını ve rota servislerini denetle; docs/SOURCE_AUDIT.md dosyasında sonuçları ve eksikleri belgele. Henüz toplu veri kopyalama veya yayın yapma. Küçük ve test edilebilir adımlarla ilerle. Yaptığın işleri GitHub'a kaydet, STATUS.md güncelle. Ben kodlama bilmiyorum; yalnız benim yapmam gereken işlemleri tek tek ve Türkçe anlat. Bir işlem yapamadıysan açıkça söyle. Sonraki adımı belirt.
+## 1. En önemli bağlantılar
+
+- [Bütün ayrıntılı çalışma geçmişi — STATUS.md](STATUS.md): ilk karardan bugüne commit SHA'ları, test/run/job numaraları, hatalar, düzeltmeler, engeller ve sonraki adımlar. Eski kayıtlar silinmez; son eklenen kayıt güncel durumu belirtir.
+- [Geliştirme kuralları — AGENTS.md](AGENTS.md): kullanıcı kararları ve zorunlu çalışma disiplini.
+- [Yol haritası — ROADMAP.md](ROADMAP.md), [mimari — ARCHITECTURE.md](ARCHITECTURE.md), [güncel kabul matrisi — V14](docs/V14_ACCEPTANCE_MATRIX.md).
+- [Geliştirme dalı](https://github.com/cisey/turkiye-atlasi/tree/asama-1-mobil), [commit geçmişi](https://github.com/cisey/turkiye-atlasi/commits/asama-1-mobil/), [Actions testleri](https://github.com/cisey/turkiye-atlasi/actions), [tüm teknik belgeler](docs/).
+
+Ana dalın eski kod/durum belgeleri aktif geliştirme dalının yerine geçmez. Bu rehber ve STATUS.md aktif daldan okunmalıdır. Repo zaten oluşturuldu ve public; yeniden oluşturma, ZIP yükleme veya Aşama 0'a sıfırlama gerekmiyor.
+
+## 2. Proje amacı ve değişmez kararlar
+
+Gezi Atlası, Lezzet Atlası ve Yakıt ve Şarj Atlası'nı mevcut siteleri ve veri üreticilerini bozmadan, mobil öncelikli tek bir statik Türkiye Atlası arayüzünde birleştirmek. Ortak keşif, harita, kategori/il/ilçe filtreleri, yakın yerler, güzergâh üzerindeki duraklar, favoriler, ileride paylaşım ve PWA. Kaynaklar kendi bağımsız depolarında kalır.
+
+| Kaynak | Depo | Canlı site |
+|---|---|---|
+| Gezi | [gezi-atlasi](https://github.com/cisey/gezi-atlasi) | [Gezi Atlası](https://cisey.github.io/gezi-atlasi/) |
+| Lezzet | [lezzet-atlasi](https://github.com/cisey/lezzet-atlasi) | [Lezzet Atlası](https://cisey.github.io/lezzet-atlasi/) |
+| Yakıt ve şarj | [yakit-sarj-atlasi](https://github.com/cisey/yakit-sarj-atlasi) | [Yakıt ve Şarj Atlası](https://cisey.github.io/yakit-sarj-atlasi/) |
+| Veri üreticisi | [local-radar](https://github.com/cisey/local-radar) | Ayrı işleyiş korunur |
+
+- Sıfır ücret: ücretli API/sunucu, ödeme bilgisi isteyen deneme ve ücret aşımı riski yok. Ücretsiz hizmetlerin izinleri ve kotaları kontrol edilir. Gerekirse özellik kapalı kalır.
+- Konum ve mekân kimliği doğruluğu görsel tasarımdan önceliklidir. Puan, yorum, koordinat veya kimlik uydurulmaz. Google puanı/yorum sayısı/Place ID ve diğer alanlar yalnız açıkça izinli ise kullanılabilir. Repo public olması kaynak verisinin yayın izni değildir.
+- Kaynaklar salt okunur; izinli alanlar sabit kaynak commit'inden dönüştürülür. Şimdilik üretim yayın kilidi kapalı. Gerçek kayıtlar/özel pilot çıktıları ve gizli ledger public artifact veya canlı site yapılmaz.
+- Statik HTML/CSS/JS, Python dönüştürücüler, GitHub Actions; Pages alt yolu ve mobil/erişilebilir tasarım gözetilir. Sunucu veya ücretli bağımlılık eklenmez.
+
+## 3. Başlangıçtan bugüne yapılan işler (ayrıntılar STATUS.md'de)
+
+| Dönem | Yapılanlar ve sınırlar |
+|---|---|
+| Aşama 0 | Kaynak envanteri, sabit SHA/blob ve lisans profili. Lezzet 81 il, 174.276 kayıt, 7 tekrar, 6 çift-null koordinat; şema testi başarılı, kalite/yayın kapısı değil. Gezi görünürlük kuralları ve istasyon şemaları incelendi. |
+| Aşama 1 | Dört sayfalı mobil kabuk, ortak alt menü, tema, önizleme; Chromium/WebKit, 5 genişlik ve iki tema. Fiziksel cihaz kabulü açık. |
+| Aşama 2A | Sentetik adaptörler, doğrulama, karantina, kaynak sözleşmesi, il/ilçe eşleme, sınır/geometri kontrolleri, istasyon sicili, alan bazlı yayın politikası, ortak dönüştürme/inceleme raporu. Gemini/Claude/Dot denetim bulguları ve koşullu kararlar kaydedildi. |
+| Aşama 2B | Sınırlı Wikidata/müze adayları ve kurum/konum karşılaştırması, açık POI, EPDK ve sınır kaynakları araştırması; gerçek veri izni/kalitesi ve yayın onayı açık. Özel pilot genel veri aktarımı değildir. |
+| V3–V6 | Sentetik statik paket, ortak keşif/harita ve kategori filtreleri. Tam gerçek harita veya gerçek mekân gösterimi değil. |
+| V7–V10 | Yerel favoriler, yolculuk planı, rota sağlayıcı sözleşmesi, yönlü kurgusal yol ağı ve bağımsız rota denetimi düzeltmeleri. Gerçek sürüş sapması kanıtlanmadı. |
+| V11–V12 | Carbon bağımsız denetimi, C-001/002/006/010/011 düzeltmeleri ve tarayıcı regresyonları. Üretim kabulü yok. |
+| V13 | Kalıcı kimlik sicili, detach/redirect/tombstone, izole V1→V2 kimlik migrasyonu ve yedekli favori geçişi, cache ve geri dönüş testleri. V2 opt-in; V14'e gerçek geçiş ayrı. |
+| V14A/B/C | 10k/200k sentetik veri, 81 il, SHA256, küçük dizin/parçalı paket, V3 ve V4 okuyucular, ağ/önbellek/kimlik sınırları, byte-sayfalama, mobil deneyler. |
+| V14 ekleri | 400k kimlik (200k aktif + 200k pasif), lifecycle ve paired release; ülke çapı prefix arama, hücre/koridor, sıralama, segmented directory, katı JSON/Unicode stres, toplam bundle bütçesi, atomik pointer/CAS ve rollback. |
+| V14 bütünleşik | İzole HTTP preview'da iki sabit sürüm, arama → doğrulanmış favori → yeni sürüm; koordinat değişimi/redirect için açık onay, kaldırılanlar korunur, karışık root ve sekme çakışması reddedilir. Ledger dışarı verilmez. |
+| Son CI düzenlemesi | Dört V14 workflow için main PR ve ilgili main push kapsamı; sadece geliştirme push'ları otomatik iptal edilir. Dört yeni push koşusu, 12 görev başarılı. Gerçek PR ve zorunlu dal koruması açık. |
+
+Bu tablo bir indeks ve özet; bütün işlem ayrıntıları, eski başarısız denemeler, test logları ve commit numaraları [STATUS.md](STATUS.md) dosyasında korunur. Yeni tarihli doğrulama eski "bekliyor" kaydından üstündür. Sohbetin tam dökümü veya depo dışındaki erişilemeyen raporların tamamı olduğu iddia edilmez.
+
+## 4. Teknik dosya rehberi
+
+| Konu | Dosyalar |
+|---|---|
+| Kaynak incelemesi | [SOURCE_AUDIT](docs/SOURCE_AUDIT.md), [source sözleşmesi](docs/contracts/source-v1.json), [ingestion planı](docs/SOURCE_INGESTION_PLAN.md), [scripts](scripts/) |
+| İdari sınır ve konum | [ilçe planı](docs/DISTRICT_REFERENCE_PLAN.md), [geo_tests](geo_tests/), [müze konum incelemesi](docs/MUSEUM_LOCATION_REVIEW.md) |
+| Veri izni ve kalite | [publication planı](docs/PUBLICATION_POLICY_PLAN.md), [publication sözleşmesi](docs/contracts/publication-v1.json), [inceleme planı](docs/REVIEW_BATCH_PLAN.md) |
+| Kimlik | [station registry](docs/STATION_REGISTRY_PLAN.md), [place_registry.py](scripts/place_registry.py), [place_migration.py](scripts/place_migration.py), [kimlik/yolculuk denetimi](docs/IDENTITY_AND_SAVED_TRIP_REVIEW.md) |
+| Arayüz ve rota | [index.html](index.html), [kesfet.html](kesfet.html), [yolculuk.html](yolculuk.html), [favoriler.html](favoriler.html), [js](js/), [css](css/), [rota sağlayıcı incelemesi](docs/ROUTE_PROVIDER_REVIEW.md) |
+| Paket | [static preview](docs/STATIC_PREVIEW_PACKAGE.md), [scale_preview.py](scripts/scale_preview.py), [scale_release.py](scripts/scale_release.py), [scale-reader.js](js/scale-reader.js) |
+| V14 deneyleri | [scale planı](docs/V14_SCALE_PLAN.md), [V14C notları](docs/V14C_ACCEPTANCE_NOTES.md), [V4 kimlik](experiments/v14-identity/), [lifecycle](experiments/v14-lifecycle/), [discovery](experiments/v14-discovery/), [bundle](experiments/v14-bundle/) |
+| Bağımsız denetimler | [Gemini kararları](docs/GEMINI_AUDIT_DECISIONS.md), [takip](docs/INDEPENDENT_AUDIT_FOLLOWUP.md), [Carbon denetim görevi](docs/CARBON_DENETIM_GOREVI.txt), [V14 bağımsız inceleme](docs/V14_INDEPENDENT_REVIEW.md), [kabul matrisi](docs/V14_ACCEPTANCE_MATRIX.md) |
+| Testler | [tests](tests/), [geo_tests](geo_tests/), [CI workflow dosyaları](.github/workflows/) |
+
+## 5. Son doğrulanmış kontrol noktası
+
+14 Aralık 2026: 312 Python testi ayrı kümelerde (198 data + 69 geo + 14 lifecycle + 10 V4 + 8 discovery + 13 bundle; tekrarlar sayılmaz). Bu tek koşu veya 312 kullanıcı mesajı değildir. [Bütünleşik koşu 49274669562](https://github.com/cisey/turkiye-atlasi/actions/runs/49274669562) üç görev başarılı; Chromium/WebKit HTTP testi geçti; 200.000 aktif + 200.000 pasif kimlik, 208.742.185 B paket, 5.557 dosya, iki saklanan sürüm 216.221.918 B, rollback 1,293 sn (CI bilgisayarı, fiziksel telefon değil).
+
+Son CI kapsam düzeltmeleri:
+- [Bundle 49276197929](https://github.com/cisey/turkiye-atlasi/actions/runs/49276197929): 3/3 başarılı.
+- [Identity 49276206451](https://github.com/cisey/turkiye-atlasi/actions/runs/49276206451): 2/2 başarılı.
+- [Discovery 49276215765](https://github.com/cisey/turkiye-atlasi/actions/runs/49276215765): 4/4 başarılı.
+- [Lifecycle 49276222537](https://github.com/cisey/turkiye-atlasi/actions/runs/49276222537): 3/3 başarılı.
+
+V14 13 bulgulu kabul matrisinde 5 sentetik kapsamda geçti, 8 kısmi (geliştirici değerlendirmesi); V14 kapanmadı. 512 MiB/10.000 dosya aday ve 768 MiB/20.000 dosya saklanan yerel paket sınırı var. Aşırı NFD Unicode 200k primary+discovery yaklaşık 1,34 GB olduğundan dağıtım için reddedilir; kayıt/ad sessizce kısaltılmaz. Yerel/HTTP testleri yayın veya gerçek veri performans garantisi değildir.
+
+## 6. Kaldığımız yer ve sıradaki işler
+
+1. **İlk iş:** V1/V2 eski favorileri V14'e güvenli geçirme sözleşmesi ve regresyon testleri. V14 sıralı sentetik ID ile V2 ID biçimi aynı diye aynı mekân kabul edilemez. Eski kaynak release/kimlik evreni, kayıt defteri ve hedef release arasında kanıtlı eşleme gerekir. Eşleşmeyenler eski listede, değişen kimlik/konum açık incelemede; kaynak/hedef snapshot, CAS/sekme kilidi, kota ve çakışma testleri. Kanıt yoksa aktarım yok.
+2. V14 kalan kabul koşulları: gerçek PR/main trigger ve zorunlu dal koruması; güvenilir üretim pin kaynağı; disk retention/GC ve hata güvenliği; arama/rota tam ölçek ve performans, gerçek keşif kabuğu entegrasyonu. Kalanları kabul matrisine göre önceliklendir; bağımsız tekrar denetim olmadan kapatma.
+3. V15 — alan bazında yayın izni ve kalite kapıları, kaynak kökeni/alan kaybı/alias; C-005/007/008.
+4. V16 — yalnız izinli Kocaeli/Sakarya gerçek pilotu, mekân ve giriş koordinatlarının teyidi. V17 yolculuk paylaşımı, V18 ücretsiz rota sağlayıcı kalibrasyonu; yoksa dış harita bağlantısı ve açık kuş uçuşu etiketi. V19–20 otomasyon/PWA/fiziksel telefon ve yayın denetimi.
+5. Türkiye geneli gerçek yayın ancak izin, doğruluk, ücretsiz hizmet koşulları, cihaz ve kullanıcı kabulü geçtikten sonra. Main'e kod birleştirme/deploy bu rehber güncellemesiyle yapılmaz.
+
+## 7. Kota dolarsa / yeni sohbet veya model açılırsa
+
+GitHub'da depo ana sayfasındaki README → **Proje hafızası ve devir rehberi** bağlantısını aç. Kodlama aracı GitHub erişimine sahipse yeni sohbete aşağıdaki metni ver. Erişim yoksa GitHub'ı bağla veya ilgili dalın dosyalarını paylaş; yeni repo açma. Kendin incelemek için dal seçicisinden asama-1-mobil'i, sonra Actions'ı aç; yeşil/kırmızı sonuçları STATUS ile karşılaştır. GitHub Actions'ta manuel çalıştırma veya ayar değişikliği yalnız gerçekten gerekiyorsa yapılır; gerekmedikçe main'e merge/publish yapılmaz.
+
+```
+Türkiye Atlası projesini kaldığı yerden devam ettir.
+Depo: https://github.com/cisey/turkiye-atlasi
+Aktif dal: asama-1-mobil
+İlk olarak DEVIR.md, STATUS.md (tam tarihçe ve son kayıt), AGENTS.md,
+README.md, ROADMAP.md, ARCHITECTURE.md ve V14 kabul matrisini oku.
+Güncel commit ve CI durumunu GitHub'dan doğrula. Eski adımları tekrarlama.
+DEVIR/STATUS'taki sıradaki işi yap; ilgili işleri toplu, test edilebilir
+adımlarla ilerlet. Ücretli servis kullanma, kaynak atlasları değiştirme,
+gerçek yayın kilidini açma. Veri/kimlik/konum doğruluğunu koru.
+Her anlamlı çalışma sonunda STATUS.md'ye ayrıntıları ekle, DEVIR.md'nin
+güncel kontrol noktası ve sıradaki işlerini güncelle. Bunu hatırlatmamı
+bekleme. Commit ve test kanıtlarını, hataları, bekleyenleri açıkça yaz.
+Test edilmemiş işi tamamlandı sayma. Türkçe ve sade anlat.
+```
+
+## 8. Sürekli kayıt tutma protokolü (zorunlu)
+
+Bu dosya ve STATUS.md kullanıcıya ait kalıcı proje hafızasıdır. Her anlamlı çalışma grubunda, kullanıcı yeniden istemeden:
+- STATUS.md sonuna tarih/saat (biliniyorsa), hedef, karar ve gerekçesi, değişen dosyalar ve commit/PR, test komutu ve doğrulanmış sonuç/CI bağlantısı, hata ve düzeltme, ölçümler, açık engel ve sıradaki iş eklenir. Başarısız/iptal/çalışıyor testler ayrı gösterilir. Eski geçmiş silinmez, yanlış kayıt yeni düzeltme ile açıklanır.
+- DEVIR.md bölüm 5–6 güncel durum ve sıradaki işi yansıtır; önemli yeni mimari karar ve dosya yolu bölümler 2–4'e eklenir. Kabul matrisi ve README gerekiyorsa eş zamanlı güncellenir.
+- Kod değişikliği yapılamadıysa veya kota/yetki nedeniyle kesildiyse son doğrulanmış checkpoint ve yapılmayan işler kaydedilir. İş başka sohbete taşınabilmeli; kullanıcıdan geçmişi yeniden anlatması beklenmez.
+- Public depoya token, özel bilgi, ham üçüncü taraf veri, private ledger veya izinsiz rapor konulmaz. Teknik kayıt ve izinli bağlantılar yeterlidir.
+- Kayıt dosyaları mümkünse aynı PR/çalışma grubunda, son testler geldikten sonra tamamlanır. Geri okuma ile doğrula. Bu bir arka plan otomasyonu değildir; her gelecekteki çalışma oturumunun bitiş kuralıdır.
