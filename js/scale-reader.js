@@ -87,7 +87,7 @@ async function open(signal){
   for(const r of x.records){
    check(exact(r,['id','province_code','type','district_id','name','lat','lon','synthetic','publication_approved'])&&idOK(r.id)&&r.id>previous&&r.province_code===code&&r.type===kind&&r.district_id===district&&typeof r.name==='string'&&r.name.startsWith('Sentetik ')&&r.name.length<=512&&!/[\u0000-\u001f]/u.test(r.name)&&Number.isFinite(r.lat)&&r.lat>=35&&r.lat<=43&&Number.isFinite(r.lon)&&r.lon>=25&&r.lon<=46&&r.synthetic===true&&r.publication_approved===false,'record_schema');previous=r.id;
   }
-  return freeze({release:index.release,page:n,pages:g.pages.length,count:g.count,records:x.records});
+  return freeze({release:index.release,page:n,offset:g.pages.slice(0,n).reduce((sum,p)=>sum+p.count,0),pages:g.pages.length,count:g.count,records:x.records});
  }
  // Cache only verified, immutable province directories in this release.
  // Bound memory by both entry count and the raw per-part limit (8 x 256 KiB).
