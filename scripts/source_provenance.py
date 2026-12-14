@@ -6,7 +6,7 @@ import re
 import subprocess
 from pathlib import PurePosixPath
 
-from scripts.publication_policy import assess, validate_policy, REVISION, unique
+from scripts.publication_policy import assess, validate_policy, REVISION, unique, FIELDS, day
 from scripts.source_ingestion import SOURCES, rows_for, MAX_BYTES, reject_constant
 
 SHA = re.compile(r"[0-9a-f]{40}")
@@ -40,7 +40,7 @@ def inspect_pin(root, contract, dataset, path, digest, policy, file_id,
     if not isinstance(commit, str) or not SHA.fullmatch(commit):
         raise ValueError("commit_pin_required")
     if (not isinstance(path, str) or not PATH.fullmatch(path)
-            or any(p in (".", "..") for p in PurePosixPath(path).parts)
+            or any(p in (".", "..") for p in path.split("/"))
             or not fnmatch.fnmatchcase(path, spec["path"])
             or len(PurePosixPath(path).parts) != len(PurePosixPath(spec["path"]).parts)):
         raise ValueError("path_outside_contract")
@@ -78,6 +78,9 @@ def inspect_pin(root, contract, dataset, path, digest, policy, file_id,
     if (not isinstance(fields, dict) or not fields or
             any(not isinstance(v, str) or not v.startswith("raw.") for v in fields.values())):
         raise ValueError("requested_raw_fields")
+    day(as_of)
+    if any(k not in FIELDS for k in fields):
+        raise ValueError("requested_output_fields")
     if bound:
         result = assess(policy, {
             output: [{"source": source, "file": file_id, "revision": digest, "field": field}]
