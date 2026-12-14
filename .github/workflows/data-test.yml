@@ -43,6 +43,9 @@ jobs:
         run: |
           python3 -m scripts.scale_preview --count 200000
           python3 -m scripts.scale_preview --count 200000 --skew
+      - name: V14B repeated measurements and isolated disk rollback
+        if: github.ref == 'refs/heads/asama-1-mobil'
+        run: python3 -m scripts.scale_benchmark
       - run: node tests/route-contract.cjs
       - name: Build synthetic static preview packages
         if: github.ref == 'refs/heads/asama-1-mobil'
