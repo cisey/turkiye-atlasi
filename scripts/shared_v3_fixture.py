@@ -8,13 +8,17 @@ from scripts.corridor_index import build as build_corridor
 
 def build(root, shell=None):
     rows = []
-    for i, row in enumerate(generate(500)):
+    for i, row in enumerate(generate(530)):
         if i < 300:
             row.update(province_code="41", type="sarj", district_id="demo-41-1",
                        lat=40.0, lon=30.0)
-        else:
+        elif i < 500:
             row.update(province_code="54", type="gezi", district_id="demo-54-1",
                        lat=40.0 + (i % 10) / 100, lon=30.0 + (i % 20) / 100)
+        else:
+            code = ("06", "07", "08")[(i - 500) // 10]
+            row.update(province_code=code, type="gezi", district_id=f"demo-{code}-1",
+                       lat=40.0, lon=30.0)
         rows.append(row)
     index, payload = assemble(rows)
     publish(root, index, payload)
