@@ -72,9 +72,11 @@ Son CI kapsam düzeltmeleri:
 
 V14 13 bulgulu kabul matrisinde 5 sentetik kapsamda geçti, 8 kısmi (geliştirici değerlendirmesi); V14 kapanmadı. 512 MiB/10.000 dosya aday ve 768 MiB/20.000 dosya saklanan yerel paket sınırı var. Aşırı NFD Unicode 200k primary+discovery yaklaşık 1,34 GB olduğundan dağıtım için reddedilir; kayıt/ad sessizce kısaltılmaz. Yerel/HTTP testleri yayın veya gerçek veri performans garantisi değildir.
 
+Yeni kontrol noktası: [V14 eski favori köprüsü](docs/FAVORITE_BRIDGE.md) kodlandı; 10 yeni regresyon, V1/V2 ve sabit ledger'dan ayrı V3 hedefi, 5 inceleme + 1 retain. [CI 49277754396](https://github.com/cisey/turkiye-atlasi/actions/runs/49277754396) Python ve 10k/200k ölçek adımları başarılı; tam job ve sayısal log teyidi bekliyor. 322 test hedefi, son tamamen doğrulanmış toplam 312. Gerçek favori taşıma yapılmadı.
+
 ## 6. Kaldığımız yer ve sıradaki işler
 
-1. **İlk iş:** V1/V2 eski favorileri V14'e güvenli geçirme sözleşmesi ve regresyon testleri. V14 sıralı sentetik ID ile V2 ID biçimi aynı diye aynı mekân kabul edilemez. Eski kaynak release/kimlik evreni, kayıt defteri ve hedef release arasında kanıtlı eşleme gerekir. Eşleşmeyenler eski listede, değişen kimlik/konum açık incelemede; kaynak/hedef snapshot, CAS/sekme kilidi, kota ve çakışma testleri. Kanıt yoksa aktarım yok.
+1. **İlk iş:** [Çevrimdışı favori köprüsü](docs/FAVORITE_BRIDGE.md) için CI49277754396 tam sonucu ve test sayısını doğrula. İlçesi belirsiz eski kimliği tam lifecycle kapsamından düşürmeden destekle; beş kayıtlık projection tam release değildir. Sonra bağımsız pinli izole HTTP hedefinde açık kullanıcı incelemesi, V1/V2 kaynak ve hedef raw CAS/Web Locks, kota, duplicate hedef ve iptal testleri. Sıralı ölçek evrenine otomatik eşleme veya eski listeyi silme yok.
 2. V14 kalan kabul koşulları: gerçek PR/main trigger ve zorunlu dal koruması; güvenilir üretim pin kaynağı; disk retention/GC ve hata güvenliği; arama/rota tam ölçek ve performans, gerçek keşif kabuğu entegrasyonu. Kalanları kabul matrisine göre önceliklendir; bağımsız tekrar denetim olmadan kapatma.
 3. V15 — alan bazında yayın izni ve kalite kapıları, kaynak kökeni/alan kaybı/alias; C-005/007/008.
 4. V16 — yalnız izinli Kocaeli/Sakarya gerçek pilotu, mekân ve giriş koordinatlarının teyidi. V17 yolculuk paylaşımı, V18 ücretsiz rota sağlayıcı kalibrasyonu; yoksa dış harita bağlantısı ve açık kuş uçuşu etiketi. V19–20 otomasyon/PWA/fiziksel telefon ve yayın denetimi.
