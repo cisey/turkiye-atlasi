@@ -97,9 +97,41 @@ const base='http://127.0.0.1:8000/turkiye-atlasi/';
    assert.ok((await page.locator('#trip-status').textContent()).includes('2 il'));
 
    assert.equal(await page.evaluate(()=>localStorage.getItem('turkiye-atlasi:synthetic-favorites:v1')),'{"format":"atlas-synthetic-favorites-v1","items":[]}');
+   // Separate plan: let the corridor choose the other two pages automatically.
+   await page.goto(base+'yolculuk.html?veri=v3');
+   await page.locator('#trip-load').click();
+   await page.waitForFunction(()=>!document.querySelector('#trip-v3-province').disabled);
+   await page.locator('#trip-load').click();
+   await page.locator('#trip-controls').waitFor({state:'visible'});
+   await page.locator('#trip-start').selectOption({index:1});
+   await page.locator('#trip-end').selectOption({index:2});
+   await page.locator('#trip-radius').selectOption('25');
+   const beforeScan=requests.length;
+   const startId=await page.locator('#trip-start').inputValue(),endId=await page.locator('#trip-end').inputValue();
+   const indexPattern='**/scale-preview-data/corridor-index.json';
+   await page.route(indexPattern,route=>route.fulfill({status:200,contentType:'application/json',body:'{}'}));
+   await page.locator('#trip-v3-corridor').click();
+   await page.waitForFunction(()=>document.querySelector('#trip-corridor-status').textContent.includes('corridor_digest'));
+   assert.equal(await page.locator('#trip-start option').count(),251);
+   assert.equal(await page.locator('#trip-start').inputValue(),startId);
+   assert.equal(await page.locator('#trip-end').inputValue(),endId);
+   assert.equal(requests.length,beforeScan+1,'invalid sidecar cannot fetch pages');
+   await page.unroute(indexPattern);
+   await page.locator('#trip-v3-corridor').click();
+   await page.waitForFunction(()=>document.querySelector('#trip-corridor-status').textContent.includes('2 yeni veri sayfası eklendi'));
+   assert.equal(await page.locator('#trip-start option').count(),501);
+   assert.equal(await page.locator('#trip-start').inputValue(),startId);
+   assert.equal(await page.locator('#trip-end').inputValue(),endId);
+   assert.equal(await page.locator('#trip-stops li').count(),2);
+   assert.equal(requests.length,beforeScan+5,'one sidecar, two pages and one new province');
+   assert.ok(await page.locator('#trip-nearby article').count()<=50);
+   const afterScan=requests.length;
+   await page.locator('#trip-v3-corridor').click();
+   await page.waitForFunction(()=>document.querySelector('#trip-corridor-status').textContent.includes('0 yeni veri sayfası eklendi'));
+   assert.equal(requests.length,afterScan+1,'no duplicate page reads');
    assert.deepEqual(errors,[]);
    await page.close();
-   console.log(engine.name()+' SHARED V3 DISCOVERY JOURNEY FAVORITES PASS');
+   console.log(engine.name()+' SHARED V3 DISCOVERY JOURNEY FAVORITES CORRIDOR PASS');
   }finally{await browser.close()}
  }
 })().catch(e=>{console.error(e);process.exitCode=1});
