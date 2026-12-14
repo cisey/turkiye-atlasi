@@ -15,7 +15,7 @@ Başlangıçtan bugüne yapılan işler, commit ve test kanıtları, kararlar, h
 - https://github.com/cisey/local-radar — lezzet veri üreticisi; mevcut işleyiş korunacak.
 
 ## Güncel durum — 14 Aralık 2026
-Geliştirme dalı `asama-1-mobil`: V15 sentetik altyapısı kapatıldı; V16 iki gerçek müze inceleme hattı doğrulandı, fiziksel konum/giriş 0/2. V17'de yayın dışı 20–30 müze adayına geçiliyor. [Bağımsız V16 denetim kararları](docs/V17_DOT_DECISIONS.md). V3 ana okuyucu, V4 deney; `main` ve kaynak atlaslar korunur, üretim veri kilidi kapalı ve ücretli servis yok.
+Geliştirme dalı `asama-1-mobil`: V15 sentetik altyapısı kapatıldı; V16 iki gerçek müze inceleme hattı doğrulandı, fiziksel konum/giriş 0/2. V17 ilk yayın dışı 24 müze adayını işledi (21 inceleme adayı, 3 kategori karantinası, 0 doğrulanmış pin/yayın). [Bağımsız V16 denetim kararları](docs/V17_DOT_DECISIONS.md). V3 ana okuyucu, V4 deney; `main` ve kaynak atlaslar korunur, üretim veri kilidi kapalı ve ücretli servis yok.
 
 Son doğrulanmış kabul durumu: [V14 kabul matrisi](docs/V14_ACCEPTANCE_MATRIX.md).
 Büyük paketlerin toplam boyutunu, kimlik geçmişini ve geri alma işlemini
