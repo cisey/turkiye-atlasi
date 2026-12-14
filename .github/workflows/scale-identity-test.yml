@@ -22,5 +22,9 @@ jobs:
           persist-credentials: false
       - name: Verify separately versioned identity contract
         run: PYTHONPATH=. python3 -m unittest discover -s experiments/v14-identity -p 'test_*.py' -v
+      - name: Verify V4 lazy reader and three-request contract
+        run: |
+          node --check experiments/v14-identity/scale-reader-v4.js
+          PYTHONPATH=. node experiments/v14-identity/reader-test.cjs
       - name: Measure 10k and 200k identity descriptor overhead
         run: PYTHONPATH=. python3 experiments/v14-identity/descriptor_contract.py
