@@ -1,0 +1,125 @@
+/* V14C/1 isolated synthetic V3 reader. No real data, external API or all-record loader. */
+(() => {
+'use strict';
+const FORMAT='atlas-synthetic-scale-v3',ROOT_LIMIT=100*1024,PART_LIMIT=256*1024,MAX=200000,PAGE=250;
+const KINDS=['gezi','lezzet','akaryakit','sarj'],HEX=/^[a-f0-9]{64}$/,ID=/^synthetic:place:[a-f0-9]{32}$/;
+const lockFields=['format','synthetic','publication_approved'];
+const encoder=new TextEncoder(),decoder=new TextDecoder('utf-8',{fatal:true});
+const check=(ok,reason)=>{if(!ok)throw Error(reason)};
+const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+const exact=(x,fields)=>object(x)&&Object.keys(x).sort().join('|')===fields.slice().sort().join('|');
+const positive=x=>Number.isInteger(x)&&x>0&&x<=MAX;
+const codeOK=x=>typeof x==='string'&&/^(0[1-9]|[1-7][0-9]|8[01])$/.test(x);
+const districtOK=(x,code)=>typeof x==='string'&&new RegExp('^demo-'+code+'-[1-4]$').test(x);
+const idOK=x=>typeof x==='string'&&ID.test(x);
+const locked=x=>object(x)&&x.format===FORMAT&&x.synthetic===true&&x.publication_approved===false;
+const canonical=x=>Array.isArray(x)?'['+x.map(canonical).join(',')+']':object(x)?'{'+Object.keys(x).sort().map(k=>JSON.stringify(k)+':'+canonical(x[k])).join(',')+'}':JSON.stringify(x);
+async function hash(bytes){
+ check(globalThis.crypto?.subtle,'crypto_unavailable');
+ return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+}
+function descriptor(d,path,extra=[]){
+ check(exact(d,['path','sha256','count',...extra])&&d.path===path&&typeof d.sha256==='string'&&HEX.test(d.sha256)&&positive(d.count),'descriptor');
+}
+const numbered=n=>String(n).padStart(4,'0');
+function freeze(x){if(object(x)||Array.isArray(x)){for(const v of Object.values(x))freeze(v);Object.freeze(x)}return x}
+const rootURL=new URL('./scale-preview-data/',location.href);
+async function read(path,limit,signal){
+ const url=new URL(path,rootURL);
+ check(url.origin===rootURL.origin&&url.href.startsWith(rootURL.href),'path_scope');
+ const response=await fetch(url,{cache:'no-cache',redirect:'error',signal});
+ check(response.ok,'http_'+response.status);
+ const reader=response.body?.getReader();check(reader,'response_body');
+ const chunks=[];let size=0;
+ try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;check(size<=limit,'file_budget');chunks.push(value)}}finally{await reader.cancel().catch(()=>{})}
+ const bytes=new Uint8Array(size);let offset=0;
+ for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.length}
+ return bytes;
+}
+async function open(signal){
+ const x=JSON.parse(decoder.decode(await read('index.json',ROOT_LIMIT,signal)));
+ check(locked(x)&&exact(x,[...lockFields,'published_records','count','provinces','identity','release'])&&x.published_records===0&&Number.isInteger(x.count)&&x.count>=0&&x.count<=MAX&&typeof x.release==='string'&&HEX.test(x.release)&&object(x.provinces)&&object(x.identity),'root_schema');
+ let count=0,ids=0;
+ for(const [code,d] of Object.entries(x.provinces)){check(codeOK(code),'province_code');descriptor(d,'provinces/'+code+'.json');count+=d.count}
+ for(const [prefix,d] of Object.entries(x.identity)){check(/^[a-f0-9]{2}$/.test(prefix),'bucket_name');descriptor(d,'identity/'+prefix+'/index.json');ids+=d.count}
+ check(count===x.count&&ids===count,'root_count');
+ const copy={...x};delete copy.release;
+ check(await hash(encoder.encode(canonical(copy)+'\n'))===x.release,'root_digest');
+ const index=freeze(x);
+ async function part(d,signal){
+  const bytes=await read('releases/'+index.release+'/'+d.path,PART_LIMIT,signal);
+  check(await hash(bytes)===d.sha256,'part_digest');
+  const doc=JSON.parse(decoder.decode(bytes));check(locked(doc),'part_lock');return doc;
+ }
+ async function province(code,signal){
+  check(codeOK(code),'province_code');
+  const d=index.provinces[code];if(!d)return null;
+  const x=await part(d,signal);
+  check(exact(x,[...lockFields,'province','groups'])&&x.province===code&&Array.isArray(x.groups),'province_schema');
+  let total=0;const seen=new Set();
+  for(const g of x.groups){
+   check(exact(g,['kind','district','count','pages'])&&KINDS.includes(g.kind)&&districtOK(g.district,code)&&positive(g.count)&&Array.isArray(g.pages)&&g.pages.length>0,'group_schema');
+   const key=g.kind+':'+g.district;check(!seen.has(key),'group_duplicate');seen.add(key);
+   let count=0;
+   g.pages.forEach((d,n)=>{descriptor(d,'data/'+code+'/'+g.kind+'/'+g.district+'/'+numbered(n)+'.json');check(d.count<=PAGE,'page_count');count+=d.count});
+   check(count===g.count,'group_count');total+=count;
+  }
+  check(total===d.count,'province_count');return freeze(x);
+ }
+ async function pageFrom(directory,kind,district,n,signal){
+  check(KINDS.includes(kind)&&Number.isInteger(n)&&n>=0,'selection');
+  if(!directory)return null;
+  const code=directory.province;check(districtOK(district,code),'district');
+  const g=directory.groups.find(g=>g.kind===kind&&g.district===district),d=g?.pages[n];
+  if(!d)return null;
+  const x=await part(d,signal);
+  check(exact(x,[...lockFields,'province','kind','district','records'])&&x.province===code&&x.kind===kind&&x.district===district&&Array.isArray(x.records)&&x.records.length===d.count,'page_schema');
+  let previous='';
+  for(const r of x.records){
+   check(exact(r,['id','province_code','type','district_id','name','lat','lon','synthetic','publication_approved'])&&idOK(r.id)&&r.id>previous&&r.province_code===code&&r.type===kind&&r.district_id===district&&typeof r.name==='string'&&r.name.startsWith('Sentetik ')&&r.name.length<=512&&!/[\u0000-\u001f]/u.test(r.name)&&Number.isFinite(r.lat)&&r.lat>=35&&r.lat<=43&&Number.isFinite(r.lon)&&r.lon>=25&&r.lon<=46&&r.synthetic===true&&r.publication_approved===false,'record_schema');previous=r.id;
+  }
+  return freeze({release:index.release,page:n,pages:g.pages.length,count:g.count,records:x.records});
+ }
+ // Expose only a validated directory from the pinned release; callers cannot inject descriptors.
+ let cachedCode=null,cachedDirectory=null;
+ async function getProvince(code,signal){
+  if(cachedCode===code&&cachedDirectory)return cachedDirectory;
+  const x=await province(code,signal);cachedCode=code;cachedDirectory=x;return x;
+ }
+ async function page(code,kind,district,n=0,signal){
+  return pageFrom(await getProvince(code,signal),kind,district,n,signal);
+ }
+ async function resolve(id,signal){
+  check(idOK(id),'place_id');
+  const prefix=(await hash(encoder.encode(id))).slice(0,2),d=index.identity[prefix];if(!d)return null;
+  const dir=await part(d,signal);
+  check(exact(dir,[...lockFields,'bucket','parts'])&&dir.bucket===prefix&&Array.isArray(dir.parts),'bucket_schema');
+  let total=0,previous='';let chosen=null;
+  dir.parts.forEach((p,n)=>{
+   descriptor(p,'identity/'+prefix+'/'+numbered(n)+'.json',['first','last']);
+   check(p.count<=PAGE&&idOK(p.first)&&idOK(p.last)&&p.first<=p.last&&p.first>previous,'identity_range');
+   previous=p.last;total+=p.count;if(p.first<=id&&id<=p.last)chosen=p;
+  });
+  check(total===d.count,'bucket_count');if(!chosen)return null;
+  const shard=await part(chosen,signal);
+  check(exact(shard,[...lockFields,'bucket','entries'])&&shard.bucket===prefix&&Array.isArray(shard.entries)&&shard.entries.length===chosen.count,'identity_part');
+  previous='';let found=null;
+  for(const e of shard.entries){
+   check(exact(e,['id','province','kind','district','page'])&&idOK(e.id)&&e.id>previous&&codeOK(e.province)&&KINDS.includes(e.kind)&&districtOK(e.district,e.province)&&typeof e.page==='string'&&new RegExp('^data/'+e.province+'/'+e.kind+'/'+e.district+'/[0-9]{4}\\.json$').test(e.page),'identity_entry');
+   check((await hash(encoder.encode(e.id))).slice(0,2)===prefix,'identity_bucket');previous=e.id;if(e.id===id)found=e;
+  }
+  check(shard.entries[0].id===chosen.first&&previous===chosen.last,'identity_range');if(!found)return null;
+  // Cold lookup uses FOUR requests after root: directory, shard, province, page.
+  // The extra province read is intentional: authenticate the page hash via the root.
+  const directory=await getProvince(found.province,signal);
+  const group=directory?.groups.find(g=>g.kind===found.kind&&g.district===found.district);
+  const n=group?.pages.findIndex(p=>p.path===found.page)??-1;
+  check(n>=0,'identity_target');
+  const result=await pageFrom(directory,found.kind,found.district,n,signal);
+  const row=result.records.find(r=>r.id===id);check(row,'identity_target');
+  return freeze({release:index.release,record:row});
+ }
+ return Object.freeze({index,province:getProvince,page,resolve});
+}
+globalThis.AtlasScaleReader=Object.freeze({open});
+})();
