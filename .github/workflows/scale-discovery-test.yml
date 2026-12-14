@@ -1,0 +1,24 @@
+name: V14 Türkiye geneli arama ve harita indeksi
+on:
+  push:
+    branches: [asama-1-mobil]
+    paths:
+      - 'experiments/v14-discovery/**'
+      - 'scripts/scale_preview.py'
+      - '.github/workflows/scale-discovery-test.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: scale-discovery-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  discovery:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: PYTHONPATH=. python3 -m unittest discover -s experiments/v14-discovery -p 'test_*.py' -v
+      - run: PYTHONPATH=. python3 experiments/v14-discovery/discovery_benchmark.py
