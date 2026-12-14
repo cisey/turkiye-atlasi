@@ -9,7 +9,152 @@ const validText=(v)=>typeof v==='string'&&v.length>0&&v.length<=512&&!/[\u0000-\
 const exact=(v,fields)=>v!==null&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).sort().join('|')===fields.slice().sort().join('|');
 function valid(item){
  return exact(item,['id','type','province_code','name','district_name','release'])&&Object.hasOwn(TYPES,item.type)&&Object.hasOwn(PROVINCES,item.province_code)&&
- typeof item.id==='string'&&new RegExp('^synthetic:'+item.type+':[a-f0-9]{24}$').test(item.id)&&
+ typeof item.id==='string'&&(new RegExp('^synthetic:'+item.type+':[a-f0-9]{24}
+ validText(item.name)&&item.name.startsWith('Sentetik ')&&(item.district_name===null||validText(item.district_name))&&
+ typeof item.release==='string'&&/^[a-f0-9]{64}$/.test(item.release);
+}
+function read(){
+ let raw;
+ try{raw=localStorage.getItem(KEY)}catch{return {status:'unavailable',items:[]}}
+ if(raw===null)return {status:'ok',items:[]};
+ try{
+  if(raw.length>1024*1024)throw Error('size');
+  const data=JSON.parse(raw);
+  if(!exact(data,['format','items'])||data.format!==FORMAT||!Array.isArray(data.items)||data.items.length>MAX)throw Error('schema');
+  const counts=new Map();for(const item of data.items)if(valid(item))counts.set(item.id,(counts.get(item.id)||0)+1);
+  const items=data.items.filter(item=>valid(item)&&counts.get(item.id)===1);
+  return {status:items.length===data.items.length?'ok':'partial',items};
+ }catch{return {status:'corrupt',items:[]}}
+}
+function notify(){window.dispatchEvent(new Event('atlas-favorites-change'))}
+function write(items){
+ try{localStorage.setItem(KEY,JSON.stringify({format:FORMAT,items}));notify();return {status:'ok',items}}
+ catch{return {status:'write_failed',items:read().items}}
+}
+function matches(item,row,release){
+ return valid(item)&&row?.synthetic===true&&row.publication_approved===false&&item.release===release&&['id','name','type','province_code','district_name'].every(k=>item[k]===row[k]);
+}
+async function mutate(action){
+ try{
+  if(navigator.locks?.request)return await navigator.locks.request(KEY,{mode:'exclusive'},action);
+  // Legacy/file contexts: best effort only, not a cross-tab lock.
+  return action();
+ }catch{return {status:'write_failed',items:read().items}}
+}
+function toggle(row,release){return mutate(()=>{
+
+ const current=read();if(current.status!=='ok')return current;
+ if(row.synthetic!==true||row.publication_approved!==false)return {status:'invalid',items:current.items};
+ const item={id:row.id,type:row.type,province_code:row.province_code,name:row.name,district_name:row.district_name,release};
+ if(!valid(item))return {status:'invalid',items:current.items};
+ const exists=current.items.some(x=>x.id===item.id);
+ if(exists&&!current.items.some(x=>matches(x,row,release)))return {status:'identity_changed',items:current.items};
+ if(!exists&&current.items.length>=MAX)return {status:'limit',items:current.items};
+ return write(exists?current.items.filter(x=>x.id!==item.id):[...current.items,item]);
+})}
+function remove(id){return mutate(()=>{
+ const current=read();if(current.status!=='ok')return current;
+ return write(current.items.filter(x=>x.id!==id));
+})}
+// Explicit all-or-nothing migration. Verification of the mapping and target rows
+// belongs to AtlasPreviewData; the original bytes must be unchanged since review.
+function migrationSnapshot(){
+ try{return {raw:localStorage.getItem(KEY),...read()}}catch{return {raw:null,status:'unavailable',items:[]}}
+}
+function migrate(expected,items){return mutate(()=>{
+ const current=read();if(current.status!=='ok')return current;
+ try{
+  if(typeof expected!=='string'||localStorage.getItem(KEY)!==expected||!Array.isArray(items)||
+     items.length!==current.items.length||items.length>MAX||!items.every(valid)||
+     new Set(items.map(x=>x.id)).size!==items.length)return {status:'migration_conflict',items:current.items};
+  if(!items.every(x=>/^synthetic:place:[a-f0-9]{32}$/.test(x.id)))return {status:'migration_conflict',items:current.items};
+  const slots=BACKUPS.map(key=>({key,raw:localStorage.getItem(key)}));
+  const slot=slots.find(s=>s.raw===expected)||slots.find(s=>s.raw===null);
+  if(!slot)return {status:'backup_exists',items:current.items};
+  if(slot.raw===null)localStorage.setItem(slot.key,expected);
+  if(localStorage.getItem(slot.key)!==expected||localStorage.getItem(KEY)!==expected)return {status:'write_failed',items:current.items};
+  return write(items);
+ }catch{return {status:'write_failed',items:current.items}}
+})}
+function resetCorrupt(){return mutate(()=>{
+ const current=read();if(!['corrupt','partial'].includes(current.status))return current;
+ try{
+  const raw=localStorage.getItem(KEY);
+  if(raw===null)return {status:'write_failed',items:current.items};
+  const slots=BACKUPS.map(key=>({key,raw:localStorage.getItem(key)}));
+  const slot=slots.find(s=>s.raw===raw)||slots.find(s=>s.raw===null);
+  if(!slot)return {status:'backup_exists',items:current.items};
+  if(slot.raw===null)localStorage.setItem(slot.key,raw);
+  if(localStorage.getItem(slot.key)!==raw||localStorage.getItem(KEY)!==raw)return {status:'write_failed',items:current.items};
+  return write(current.items);
+ }catch{return {status:'write_failed',items:current.items}}
+})}
+const messages={migration_conflict:'Favori listesi değişti veya kimlik çakışması var. Eski liste korunuyor; yeniden incele.',partial:'Bazı favoriler okunamadı. Geçerli kayıtlar gösteriliyor; onarım öncesi ham liste korunuyor.',backup_exists:'Üç yedek yuvası dolu. Yedeklerden birini indirip açık onayla silerek yer açabilirsin. Ham liste korunuyor.',identity_changed:'Favorinin sürümü veya kimlik bilgisi değişmiş. Önce eski favoriyi inceleyip çıkar; yeni kaydı açıkça ekle.',unavailable:'Tarayıcı yerel kayda izin vermiyor. Favoriler kaydedilemez.',corrupt:'Favori dosyası okunamadı. Eski veri korunuyor; onarım ham listeyi yedekler.',write_failed:'Değişiklik kaydedilemedi. Önceki liste korunuyor.',limit:'En fazla 500 örnek favori kaydedilebilir.',invalid:'Bu kayıt örnek favori şemasına uygun değil.'};
+function message(status){return messages[status]||''}
+function node(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
+// Backup data is local only. Never overwrite an earlier distinct repair or auto-delete it.
+function downloadRaw(raw,name){
+ const url=URL.createObjectURL(new Blob([raw],{type:'application/octet-stream'}));
+ const a=node('a','');a.href=url;a.download=name;document.body.append(a);
+ a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+function deleteBackup(key,expected){return mutate(()=>{
+ try{
+  if(!BACKUPS.includes(key)||localStorage.getItem(key)!==expected)return {status:'write_failed',items:read().items};
+  localStorage.removeItem(key);
+  if(localStorage.getItem(key)!==null)return {status:'write_failed',items:read().items};
+  notify();return {status:'ok',items:read().items};
+ }catch{return {status:'write_failed',items:read().items}}
+})}
+function renderBackups(reset,current,status){
+ let panel=document.getElementById('favorites-backups');
+ if(!panel){panel=node('div');panel.id='favorites-backups';reset.after(panel)}
+ panel.replaceChildren();panel.hidden=true;
+ try{
+  const slots=BACKUPS.map((key,i)=>({key,number:i+1,raw:localStorage.getItem(key)})).filter(s=>s.raw!==null);
+  if(!slots.length&&!['corrupt','partial'].includes(current.status))return;
+  panel.hidden=false;panel.append(node('h3','Yerel onarım yedekleri'),node('p','Yedekler yalnız cihazında saklanır. İndirme tamamlandığını kontrol etmeden yedeği silme.','explore-meta'));
+  if(['corrupt','partial'].includes(current.status)){
+   const raw=localStorage.getItem(KEY),exportRaw=node('button','Mevcut ham listeyi indir','favorite-open');exportRaw.type='button';exportRaw.id='favorites-export-raw';
+   exportRaw.addEventListener('click',()=>{if(raw!==null)downloadRaw(raw,'turkiye-atlasi-favoriler-ham.txt')});
+   panel.append(exportRaw);
+  }
+  for(const slot of slots){
+   const line=node('div',undefined,'favorite-actions');line.append(node('span','Yedek '+slot.number+' · '+slot.raw.length+' karakter'));
+   const save=node('button','İndir','favorite-open');save.type='button';save.dataset.backupExport=String(slot.number);save.setAttribute('aria-label','Yedek '+slot.number+' indir');
+   save.addEventListener('click',()=>downloadRaw(slot.raw,'turkiye-atlasi-favoriler-yedek-'+slot.number+'.txt'));
+   const del=node('button','Yedeği sil','favorite-remove');del.type='button';del.dataset.backupDelete=String(slot.number);
+   del.addEventListener('click',async()=>{if(!confirm('Yedek '+slot.number+' kalıcı olarak silinsin mi? Yedeği indirdiğinden emin ol.'))return;const result=await deleteBackup(slot.key,slot.raw);if(result.status!=='ok')status.textContent=message(result.status)});
+   line.append(save,del);panel.append(line);
+  }
+ }catch{panel.hidden=true}
+}
+function renderPanel(){
+ const panel=document.getElementById('favorites-list');if(!panel)return;
+ const status=document.getElementById('favorites-status'),count=document.getElementById('favorites-count'),reset=document.getElementById('favorites-reset');
+ const current=read();panel.replaceChildren();count.textContent=['ok','partial'].includes(current.status)?current.items.length+' kayıt':'—';reset.hidden=!['corrupt','partial'].includes(current.status);reset.textContent='Yedekle ve onar';
+ status.textContent=message(current.status)||(current.items.length?'Kaydedilmiş örnek adlar; güncel konum veya rota doğrulaması değildir.':'Henüz favorin yok. Keşfet ekranından kayıt ekleyebilirsin.');
+ renderBackups(reset,current,status);
+ for(const item of current.items){
+  const card=node('article',undefined,'favorite-card');card.dataset.favoriteId=item.id;
+  card.append(node('small',TYPES[item.type]+' · '+PROVINCES[item.province_code]+' · '+(item.district_name??'İlçe bilinmiyor'),'explore-meta'),node('h2',item.name));
+  const actions=node('div',undefined,'favorite-actions'),open=node('a','Keşifte aç','favorite-open');
+  const params=new URLSearchParams({il:item.province_code,tur:item.type,favori:item.id});
+  if(globalThis.ATLAS_PREVIEW_BYTES){
+   open.href='#explore-cards';open.addEventListener('click',e=>{e.preventDefault();window.dispatchEvent(new CustomEvent('atlas-favorite-open',{detail:item}))});
+  }else open.href='./kesfet.html?'+params.toString();
+  const del=node('button','Favoriden çıkar','favorite-remove');del.type='button';del.addEventListener('click',async()=>{const result=await remove(item.id);if(result.status!=='ok')status.textContent=message(result.status)});
+  actions.append(open,del);card.append(actions);panel.append(card);
+ }
+}
+window.addEventListener('storage',e=>{if(e.key===KEY||BACKUPS.includes(e.key)||e.key===null)notify()});
+window.addEventListener('atlas-favorites-change',renderPanel);
+const reset=document.getElementById('favorites-reset');
+if(reset)reset.addEventListener('click',async()=>{if(confirm('Ham liste yedeklensin ve yalnız geçerli favoriler korunsun mu?')){const result=await resetCorrupt();if(result.status!=='ok')document.getElementById('favorites-status').textContent=message(result.status)}});
+globalThis.AtlasFavorites=Object.freeze({read,toggle,remove,message,renderPanel,matches,migrationSnapshot,migrate});
+renderPanel();
+})();
+).test(item.id)||/^synthetic:place:[a-f0-9]{32}$/.test(item.id))&&
  validText(item.name)&&item.name.startsWith('Sentetik ')&&(item.district_name===null||validText(item.district_name))&&
  typeof item.release==='string'&&/^[a-f0-9]{64}$/.test(item.release);
 }
