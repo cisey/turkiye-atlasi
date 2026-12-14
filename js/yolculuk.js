@@ -122,7 +122,7 @@ function render(){
   add.disabled=loading||stale||stops.length>=MAX_STOPS;
   card.append(element('h3',c.row.name),element('p',names[c.row.type]+' · '+c.d.toFixed(1)+' km çizgiye uzaklık'),add);nearby.append(card)
  }
- if(!candidates.length)nearby.append(element('p',active?'Bu tarama grubunda yakın örnek kayıt yok. Kalan grupları tarayabilirsin.':'Yüklenen sayfalarda seçilen yakınlıkta örnek kayıt yok.'));
+ if(!candidates.length)nearby.append(element('p',active?(scanState.next<scanState.ordered.length?'Bu grupta yakın örnek kayıt yok. Kalan grupları tarayabilirsin.':'Son tarama grubunda yakın örnek kayıt yok; aday taraması tamamlandı.'):'Yüklenen sayfalarda seçilen yakınlıkta örnek kayıt yok.'));
  draw(points,shown);
 }
 let scaleProvince,scaleKind,scaleDistrict,scalePage;
@@ -174,7 +174,7 @@ if(scaleMode){
   if(scanState&&(scanState.next===scanState.ordered.length||scanState.pin!==pin))resetScan('Yeni arama başlatılıyor.');
   scanSignature=signature;const controller=new AbortController();scanController=controller;
   loading=true;lockControls(true);$('trip-load').disabled=true;updateAppend();updateScan();
-  scanStatus.textContent='Güzergâh adayları doğrulanıyor…';
+  scanStatus.textContent='Güzergâh adayları doğrulanıyor…';render();
   try{
    const previous=scanState;
    const ordered=previous?.ordered||AtlasCorridor.candidates(await AtlasCorridor.load(currentReader.index,pin,controller.signal),points,radius,kind);
@@ -215,7 +215,7 @@ if(scaleMode){
    rows=[...rows,...data.rows];byId=new Map(rows.map(r=>[r.id,r]));loadedPages.set(key,data.rows.length);
    fill(start,rows,'Başlangıç seç');fill(end,rows,'Varış seç');render();
   }catch(e){status.textContent='Sayfa eklenemedi; mevcut plan değişmedi. ('+e.message+')'}
-  finally{loading=false;lockControls(false);$('trip-load').disabled=false;updateAppend()}
+  finally{const last=status.textContent;loading=false;lockControls(false);$('trip-load').disabled=false;updateAppend();render();if(last.startsWith('Sayfa eklenemedi'))status.textContent=last}
  }
  scalePage.addEventListener('change',updateAppend);
  async function loadScale(){
