@@ -15,6 +15,9 @@ CODES = tuple(f"{i:02d}" for i in range(1, 82))
 ID = re.compile(r"synthetic:place:[0-9a-f]{32}")
 MAX_ROOT = 100 * 1024
 MAX_PART = 256 * 1024
+MAX_FIRST_VIEW = 512 * 1024
+# Root and province directory can both reach their individual budgets.
+MAX_FIRST_PAGE = MAX_FIRST_VIEW - MAX_ROOT - MAX_PART
 PAGE_SIZE = 250
 MAX_RECORDS = 200_000
 LOCK = {"format": FORMAT, "synthetic": True, "publication_approved": False}
@@ -124,12 +127,14 @@ def assemble(records):
 
         def chunks():
             chunk, size = [], empty_size
+            limit = MAX_FIRST_PAGE
             for row in rows:
                 row_size = len(encode(row)) - 1  # omit the standalone trailing newline
-                require(empty_size + row_size <= MAX_PART, "single_record_budget")
-                if chunk and (len(chunk) == PAGE_SIZE or size + 1 + row_size > MAX_PART):
+                require(empty_size + row_size <= limit, "single_record_budget")
+                if chunk and (len(chunk) == PAGE_SIZE or size + 1 + row_size > limit):
                     yield chunk
                     chunk, size = [], empty_size
+                    limit = MAX_PART
                 size += row_size + bool(chunk)  # JSON separator between records
                 chunk.append(row)
             if chunk:
@@ -189,6 +194,7 @@ def _verify(index, payload):
     require(len(encode(index)) <= MAX_ROOT and
             digest(encode({k: v for k, v in index.items() if k != "release"})) == index["release"], "root_digest")
     require(isinstance(index["provinces"], dict) and isinstance(index["identity"], dict), "directory_schema")
+    root_bytes = len(encode(index))
     visited, actual, located = set(), {}, {}
 
     def get(desc, path, extras=()):
@@ -224,6 +230,9 @@ def _verify(index, payload):
             for n, page in enumerate(group["pages"]):
                 path = f"data/{code}/{kind}/{district}/{n:04d}.json"
                 part = get(page, path)
+                if n == 0:
+                    require(root_bytes + len(payload[desc["path"]]) + len(payload[path])
+                            <= MAX_FIRST_VIEW, "first_view_budget")
                 require(set(part) == set(LOCK) | {"province", "kind", "district", "records"} and
                         (part["province"], part["kind"], part["district"]) == (code, kind, district) and
                         isinstance(part["records"], list) and
@@ -285,7 +294,7 @@ def benchmark(count, *, skew=False):
     first_bytes = max((len(root) + len(payload[d["path"]]) + len(payload[g["pages"][0]["path"]])
                        for d in index["provinces"].values()
                        for g in json.loads(payload[d["path"]])["groups"]), default=len(root))
-    require(first_bytes <= 512 * 1024, "first_view_budget")
+    require(first_bytes <= MAX_FIRST_VIEW, "first_view_budget")
     return {"first_view_max_raw_bytes": first_bytes, "first_view_json_requests": 3 if verified else 1,
             "records": verified, "provinces": len(index["provinces"]),
             "root_bytes": len(root), "root_gzip_bytes": len(gzip.compress(root, mtime=0)),
