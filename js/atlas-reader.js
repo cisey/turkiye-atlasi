@@ -138,5 +138,5 @@ function actions(r){
  if(r.location_tier===3)for(const a of r.access_points)if(a.role==='entrance'||a.mode==='driving'&&a.role==='parking')out.push({label:(a.mode==='walking'?'Yaya girişi':a.role==='parking'?'Araç otoparkı':'Araç girişi')+' · Yol tarifi',href:'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(a.lat+','+a.lon)+'&travelmode='+a.mode});
  return out;
 }
-globalThis.AtlasReader=Object.freeze({open,actions,parseJSON:strictJSON});
+globalThis.AtlasReader=Object.freeze({open,actions,parseJSON:strictJSON,validateRecord:record});
 })();
