@@ -74,7 +74,7 @@ function rehash(x){delete x.release;x.release=createHash('sha256').update(canoni
    assert.equal(await page.locator('.explore-card[data-selected=true]').getAttribute('data-record-id'),saved.items[0].id);
    // Across full-page navigation a stale index must recover only into a fresh, verified release.
    await page.unroute('**/preview-data/index.json');
-   const oldIndex=await page.evaluate(()=>JSON.parse(sessionStorage.getItem('turkiye-atlasi:synthetic-index:v2')));
+   const oldIndex=await page.evaluate(()=>JSON.parse(sessionStorage.getItem('turkiye-atlasi:synthetic-index:v3:'+new URL('./preview-data/',location.href).href)));
    const nextIndex=rehash({...oldIndex,quarantine:{groups:1,rows:2}});
    let newRequests=0;
    await page.route('**/preview-data/index.json',r=>{newRequests++;return r.fulfill({json:nextIndex})});
