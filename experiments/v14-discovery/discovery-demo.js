@@ -4,7 +4,7 @@
 const $=id=>document.getElementById(id);
 const status=$('status'),results=$('results'),detail=$('detail'),plot=$('plot'),map=$('map');
 const fields=['south','west','north','east'];
-const routes={diagonal:[{lat:35,lon:25},{lat:36,lon:26}],middle:[{lat:40.25,lon:30.1},{lat:40.25,lon:30.5}],empty:[{lat:38,lon:27},{lat:38,lon:28}]};
+const routes={diagonal:[{lat:35,lon:25},{lat:36,lon:26}],middle:[{lat:40.25,lon:30.1},{lat:40.25,lon:30.5}],dense:[{lat:40,lon:29.9},{lat:40,lon:30.1}],empty:[{lat:38,lon:27},{lat:38,lon:28}]};
 const label={gezi:'Gezi',lezzet:'Lezzet',akaryakit:'Akaryakıt',sarj:'Şarj'};
 let reader=null,cursor=null,controller=null,epoch=0,total=0,done=false,mode=null,detailController=null,selection=0,route=null;
 const node=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e};
