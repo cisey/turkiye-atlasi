@@ -85,3 +85,6 @@ doğrulanmalı; V16 gerçek pilot ve yayın kilidi değişmez.
 
 ## Favori köprüsü üçüncü adım — doğrulandı
 49278443112/job151614681605 ve 49279028331/job151616681033 tamamı success, her iki motor loglarında FAVORITE BRIDGE HTTP PASS; son koşuda busy-lock ve unrelated-target dahil. 322 doğrulanmış Python değişmedi. V14-005 kısmi; 5 geçti/8 kısmi değerlendirmesi korunur. Kullanıcı Dot bağımsız denetimini önerdi; yeni denetim raporu henüz yok. V15 geçişi bağımsız değerlendirmeye tabi.
+
+## V15 geçiş kararı — kullanıcı onayı
+V14 sentetik kilometre taşı koşullu kapatıldı, ürün/yayın kabulü değil. 5 scoped pass / 8 kısmi açık; [Dot kararları](V14_DOT_DECISIONS.md). V15 izin/kalite geliştirmesi başladı. D-01 tarihsel artifact ve D-06 ilk merge kontrolü açık. Kaynak atlaslar ve yayın kilidi korunur.
