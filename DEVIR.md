@@ -31,3 +31,5 @@ Dal asama-1-mobil; hedef v0.1, üretim kilidi kapalı.
 - Çok il (en fazla 8), karttan başlangıç/varış veya elle koordinat; kullanıcı isteğiyle ücretsiz OSRM demo araç rotası (atıf, timeout, GPX alternatif), rota yakınındaki kayıtlar seçili illerde. JS syntax/uç sırası PASS, canlı OSRM/CORS/telefon bekliyor. Sıradaki gerçek kullanım doğrulaması ve rota boyunca sıralama/şema. Main/üç atlas/yayın korunur.
 
 - Rota sırası/şema: yaklaşık birikimli km, yakınlık sıralaması, B/V çizgisi ve tür renkleri. Topografya sabit 81 il sınırı SHA256 ile, 1 km örneklemeden öneri; <=8 otomatik seçim, uzun rotada manuel grup. JS syntax/sıra kontrolü PASS; gerçek tarayıcı/telefon/OSRM bekliyor. Yeni test yok. Sıradaki gerçek kullanım ve sokak haritası.
+
+- Mobil hızlı geçiş, eski rota temizliği, rota dışı favoriler ve ayrı Google Maps araç rotası bağlantısı. JS syntax PASS; gerçek telefon/ağ yok. [Kısa bağımsız ürün denetimi](docs/V01_PERSONAL_PRODUCT_AUDIT.md) hazır; dış denetçiye gönderilmedi. Sıradaki yalnız gerçek kullanım bloklayıcıları.

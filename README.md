@@ -41,3 +41,5 @@ Tümü seçeneği ile seçili ilde dört tür birlikte okunur; GPX iz veya GeoJS
 Yerel ekranda en fazla 8 il seçilebilir; karttan veya koordinatla başlangıç/varış belirlenip yalnız düğmeye basıldığında OSRM demo servisinden araç rotası istenir. Servis ücretsiz, makul kişisel kullanımla sınırlı ve garantisizdir; GPX/GeoJSON alternatifi korunur. Koridor mesafesi sürüş sapması değildir.
 
 Rota sonuçları başlangıçtan yaklaşık geçiş sırasına veya rotaya yakınlığa göre sıralanır. Topografya/OSM il sınırları ile yaklaşık il önerisi (1 km örnekleme, sekiz il sınırı); rota şeması ve tür renkleri. Kısa geçişler ve komşu il koridoru eksik olabilir.
+
+Mobil hızlı geçişler, rota filtresinden bağımsız favoriler ve Google Maps'e ayrı araç rotası bağlantısı eklendi. [Kısa bağımsız ürün denetimi görev metni](docs/V01_PERSONAL_PRODUCT_AUDIT.md).
