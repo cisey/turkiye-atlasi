@@ -91,3 +91,5 @@ Kullanıcı talebiyle Lezzet bölümünden Varsayılan, Alfabetik ve Kaynak sır
 Kullanıcı talebiyle yerel uygulamanın başlangıç ili Sakarya yerine Gaziantep oldu. Diğer seçimler ve algoritmalar değişmedi. JS syntax PASS; Android doğrulaması bekleniyor.
 
 - Tema: Lezzet Atlası koyu renk değişkenleri aktarıldı; açık mod kullanıcı talebiyle krem (#f8f3e8), kaynak açık tema aslında gri. Başlıkta güneş/ay düğmesi, localStorage destekleniyorsa tercih saklanır. JS syntax PASS; Android görsel kontrolü bekleniyor.
+
+- Kullanıcı onayıyla AGENTS.md kota tasarrufu kuralları güncellendi; küçük UI değişiklikleri için tam belge taraması ve tekrarlı denetim yok. Sıradaki: Yolculuk haritası ve rota akışı.
