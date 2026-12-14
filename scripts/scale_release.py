@@ -1,5 +1,7 @@
 """Isolated V14 synthetic release store. Atomic pointer, no live deployment."""
 import argparse
+from contextlib import contextmanager
+import fcntl
 import json
 import os
 from pathlib import Path
@@ -11,6 +13,19 @@ import tempfile
 from scripts.scale_preview import assemble, generate, verify, encode, decode, require, MAX_ROOT, MAX_PART
 
 RELEASE = re.compile(r"[a-f0-9]{64}")
+MAX_RELEASE_BYTES = 512 * 1024 * 1024
+MAX_RELEASE_FILES = 10_000
+
+
+class PointerDurabilityError(OSError):
+    """Pointer replacement succeeded; directory fsync failed afterwards.
+
+    Call active() to determine the visible release. Do not report an unchanged
+    pointer or automatically retry/rollback. Crash durability is uncertain.
+    """
+    def __init__(self, release):
+        super().__init__("pointer_replaced_durability_uncertain")
+        self.release = release
 
 
 def safe_directory(path):
@@ -37,6 +52,7 @@ def read_release(path, release):
     require(isinstance(index, dict) and index.get("release") == release and
             encode(index) == raw, "release_manifest")
     payload = {}
+    total = len(raw)
     for node in path.rglob("*"):
         mode = node.lstat().st_mode
         require(not stat.S_ISLNK(mode), "release_symlink")
@@ -45,7 +61,11 @@ def read_release(path, release):
         require(stat.S_ISREG(mode), "release_file")
         relative = node.relative_to(path).as_posix()
         if relative != "manifest.json":
-            payload[relative] = read_file(node, MAX_PART)
+            require(len(payload) < MAX_RELEASE_FILES, "release_file_count")
+            raw = read_file(node, MAX_PART)
+            total += len(raw)
+            require(total <= MAX_RELEASE_BYTES, "release_total_budget")
+            payload[relative] = raw
     verify(index, payload)
     return index, payload
 
@@ -56,6 +76,26 @@ def root_path(root):
     safe_directory(path)
     safe_directory(path / "releases")
     return path
+
+
+@contextmanager
+def writer_lock(root):
+    """Serialize cooperating Linux writers; fail fast, never delete lock inode."""
+    root.mkdir(parents=True, exist_ok=True)
+    safe_directory(root)
+    fd = os.open(root / ".writer.lock", os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_CLOEXEC, 0o600)
+    try:
+        info = os.fstat(fd)
+        require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1, "release_lock_file")
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as exc:
+            raise ValueError("release_writer_busy") from exc
+        safe_directory(root)
+        safe_directory(root / "releases")
+        yield
+    finally:
+        os.close(fd)
 
 
 def sync_dir(path):
@@ -83,7 +123,10 @@ def switch(root, index):
             os.fsync(stream.fileno())
         os.replace(tmp, root / "index.json")
         tmp = None
-        sync_dir(root)
+        try:
+            sync_dir(root)
+        except OSError as exc:
+            raise PointerDurabilityError(index["release"]) from exc
     finally:
         if tmp is not None:
             tmp.unlink(missing_ok=True)
@@ -103,7 +146,14 @@ def active(root):
 def publish(root, index, payload):
     root = root_path(root)
     verify(index, payload)
-    root.mkdir(parents=True, exist_ok=True)
+    require(len(payload) <= MAX_RELEASE_FILES and
+            len(encode(index)) + sum(map(len, payload.values())) <= MAX_RELEASE_BYTES,
+            "release_total_budget")
+    with writer_lock(root):
+        return _publish_locked(root, index, payload)
+
+
+def _publish_locked(root, index, payload):
     releases = root / "releases"
     releases.mkdir(exist_ok=True)
     require(not (root / "index.json").is_symlink(), "release_symlink")
@@ -137,10 +187,12 @@ def publish(root, index, payload):
 def restore(root, release):
     root = root_path(root)
     require(isinstance(release, str) and RELEASE.fullmatch(release), "release_id")
-    require(not (root / "index.json").is_symlink(), "release_symlink")
-    index, _ = read_release(root / "releases" / release, release)
-    switch(root, index)
-    return index
+    require(root.is_dir(), "release_directory")
+    with writer_lock(root):
+        require(not (root / "index.json").is_symlink(), "release_symlink")
+        index, _ = read_release(root / "releases" / release, release)
+        switch(root, index)
+        return index
 
 
 def main():
