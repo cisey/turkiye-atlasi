@@ -15,10 +15,10 @@
 <p>Örnek çizgi kullanılır; sürüş rotası değildir. Sonuçlar yol boyunca genel sıralama değildir.</p>
 <label for="route-preset">Örnek güzergâh</label><select id="route-preset"><option value="diagonal">Güneybatı örneği</option><option value="middle">Orta alan örneği</option><option value="dense">Yoğun veri örneği</option><option value="empty">Boş alan örneği</option></select>
 <label for="width">Rotanın iki yanındaki geometrik mesafe (metre)</label><input id="width" type="number" min="0" max="50000" step="1" value="1000" required>
-<button id="corridor" disabled>Yakın adayları bul</button></form>
+<button id="corridor" disabled>Yakın adayları bul</button><button id="ranked" type="button" disabled>Rotadaki ilk 50 adayı sırala</button><p>Kesin ilk 50 listesi ancak tüm ilgili adaylar tarandığında oluşur. Her adımı kendin başlatırsın.</p></form>
 <p id="status" role="status" aria-live="polite">Doğrulanmış örnek veri yükleniyor…</p>
 <button id="cancel" disabled>Sorguyu iptal et</button><button id="next" disabled>Sonraki sonuçlar</button>
-<section id="plot" hidden><h2>Bu sonuç grubunun konum şeması</h2><p>Yalnız ekrandaki adaylar; tüm bölgenin toplamı değildir.</p><svg id="map" viewBox="0 0 320 180" role="img" aria-label="Sentetik aday konum kümeleri"></svg></section>
+<section id="overview" hidden><h2>Bölgesel yoğunluk</h2><p id="overview-summary"></p><svg id="overview-map" viewBox="0 0 336 128" role="img" aria-label="Tam coğrafi hücrelerde kayıt sayıları"></svg><small>Bir derecelik hücrelerin toplamları; kesişen hücreler seçili alanın dışındaki mekânları da içerebilir.</small></section><section id="plot" hidden><h2>Bu sonuç grubunun konum şeması</h2><p>Yalnız ekrandaki adaylar; tüm bölgenin toplamı değildir.</p><svg id="map" viewBox="0 0 320 180" role="img" aria-label="Sentetik aday konum kümeleri"></svg></section>
 <section id="detail" aria-label="Doğrulanmış kayıt" hidden></section>
 <section id="results" aria-label="Arama adayları"></section>
 </main><script src="trusted-fixture.js"></script><script src="scale-reader.js"></script><script src="corridor.js"></script><script src="discovery-reader.js"></script><script src="discovery-demo.js"></script></body></html>
