@@ -59,7 +59,7 @@ class SourceProvenanceTest(unittest.TestCase):
             self.inspect()
 
     def test_outside_path(self):
-        for path in ("data/iller/../demo.json", "data/iller/nested/demo.json", "other.json"):
+        for path in ("data/iller/../demo.json", "data/iller/./demo.json", "data/iller/nested/demo.json", "other.json"):
             with self.subTest(path=path), self.assertRaisesRegex(ValueError, "path_outside_contract"):
                 self.inspect(path=path)
 
@@ -84,3 +84,19 @@ class SourceProvenanceTest(unittest.TestCase):
     def test_wrong_policy_digest(self):
         self.item["revision"] = "sha256:" + "1" * 64
         self.assertFalse(self.inspect()["permission_file_bound"])
+
+    def test_unbound_still_validates_requested_outputs_and_date(self):
+        self.item["reference"] = "https://example.invalid/unbound"
+        with self.assertRaisesRegex(ValueError, "requested_output_fields"):
+            self.inspect(fields={"not_an_output": "raw.n"})
+        with self.assertRaisesRegex(ValueError, "review_date"):
+            self.inspect(as_of="invalid")
+
+    def test_symlink_not_a_regular_blob(self):
+        self.file.unlink()
+        self.file.symlink_to("missing")
+        self.git("add", ".")
+        self.git("-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-qm", "symlink")
+        self.contract["datasets"]["lezzet"]["ref"] = self.git("rev-parse", "HEAD").strip()
+        with self.assertRaisesRegex(ValueError, "regular_blob_required"):
+            self.inspect()
