@@ -89,3 +89,5 @@ Kullanıcı talebiyle Lezzet bölümünden Varsayılan, Alfabetik ve Kaynak sır
 
 ## 14 Aralık 2026 — Varsayılan il
 Kullanıcı talebiyle yerel uygulamanın başlangıç ili Sakarya yerine Gaziantep oldu. Diğer seçimler ve algoritmalar değişmedi. JS syntax PASS; Android doğrulaması bekleniyor.
+
+- Tema: Lezzet Atlası koyu renk değişkenleri aktarıldı; açık mod kullanıcı talebiyle krem (#f8f3e8), kaynak açık tema aslında gri. Başlıkta güneş/ay düğmesi, localStorage destekleniyorsa tercih saklanır. JS syntax PASS; Android görsel kontrolü bekleniyor.
