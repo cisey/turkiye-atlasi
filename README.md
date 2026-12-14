@@ -53,3 +53,5 @@ Android Chrome content: ile açılış ekranı kullanıcı tarafından gösteril
 Mobil keşfet ekranında tek Favoriler düğmesi, arama önde, sade kart ve açılır kaynak bilgisi; ağsız JSON araçları alt bölümde. Yayın açılmadı.
 
 Yolculuk ekranında isteğe bağlı OpenFreeMap/MapLibre sokak haritası: elle başlangıç/varış, OSRM/GPX çizgisi. Kaynak mekân noktaları karma köken nedeniyle Google dış bağlantısıyla incelenir. Harita internet/WebGL gerektirir; canlı telefon doğrulaması bekliyor. Footer Uygulamayı paylaş bağlantısı yalnız HTML indirme sayfasını paylaşır; özel site erişimi değildir.
+
+Kompakt mekân listesi: kaynak açıklamaları Hakkında sayfasında; kartta ad, kısa konum/kategori ve harita/favori ikonları. Kullanıcı Android'de Sakarya Gezi kayıtlarının açıldığını gösterdi.

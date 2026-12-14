@@ -32,3 +32,5 @@ Kişisel v0.1 için tek aktif ürün yerel-atlas.html. Eski üretim/deney/kimlik
 
 ## Mobil tasarım tercihi (14 Aralık 2026)
 Kullanıcı üstte gereksiz açıklama ve çok satırlı tanıtım istemiyor. Tek satır Türkiye Atlası başlığı; uzun kullanım/kaynak açıklamaları footer Hakkında görünümünde. Ana ekranda kısa, işlevsel içerik; mobil ekran alanını koru.
+
+- Mobil mekân listesinde gereksiz satır ve tekrarlı rozet kullanma; ad, kısa konum/kategori, harita ve favori işlemleri öncelikli. Uzun kaynak açıklamaları Hakkında altında kalır.
