@@ -25,3 +25,5 @@ Dal asama-1-mobil; hedef v0.1, üretim kilidi kapalı.
 - Kişisel kullanım kararı: [yerel kaynak görüntüleyici](yerel-atlas.html), [207.087 kaynak satırı manifesti](docs/contracts/existing-sources-v1.json). 81 il, dört tür, mevcut kaynak JSON'larını sadece local file: modunda isteğe bağlı okuma ve harita inceleme; public veri kopyası yok. Telefon/CORS doğrulaması bekliyor. Main/üç atlas/yayın korunur. Sıradaki kişisel kullanım ve gerçek ortak kimlik/favori.
 
 - Yerel favoriler: tür/il/sabit SHA/kayıt referansı, yedek içe/dışa aktar, eski sürüm ayrı. İstasyon satır numarası yalnız sabit SHA için; elle yüklenen JSON favorilenmez. Sayfa başına 40 aday koordinat şeması, gerçek harita/rota değil. JS syntax PASS, telefon/kalıcı depo denenmedi. Sıradaki çok tür ortak görünüm ve güzergâh yakınlığı.
+
+- Ortak yerel ekran: Tümü (tek il, dört tür), ortak filtre, eksik kaynak uyarısı. GPX/GeoJSON izini bellekte aç, 1–20 km kuş uçuşu rota koridoru; sürüş sapması/rota üretimi değil. JS syntax ve üç nokta hesap kontrolü PASS; telefon/CORS/gerçek GPX bekliyor. Sıradaki gerçek tarayıcı ve kolay rota seçimi/çok il. Main/üç atlas/yayın korunur.

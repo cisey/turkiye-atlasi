@@ -1,12 +1,12 @@
 <!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>Türkiye Atlası · Kişisel kaynak görüntüleyici</title><style>
 :root{color-scheme:light dark;--bg:#f3f6f3;--panel:#fff;--ink:#17332b;--muted:#526860;--line:#d8e5de;--accent:#17664e}@media(prefers-color-scheme:dark){:root{--bg:#101a18;--panel:#1b2925;--ink:#f0f6f2;--muted:#afc5ba;--line:#344a40;--accent:#8dd9bc}}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:850px;margin:auto;padding:20px}h1{font-size:clamp(1.7rem,6vw,2.6rem);line-height:1.15;margin:0}h2{font-size:1.05rem;margin:0 0 8px}p{margin:8px 0}small,.muted{font-size:.83rem;color:var(--muted)}.hero{background:#164b3d;color:white;padding:20px;border-radius:20px}.hero small{color:#d6ebdf}.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}label{min-width:0;font-size:.85rem;font-weight:600;color:var(--muted)}input,select,button{display:block;width:100%;min-height:44px;padding:9px 11px;border:1px solid var(--line);border-radius:11px;color:var(--ink);background:var(--panel);font:inherit}button{cursor:pointer;color:var(--accent);font-weight:700}button:disabled{opacity:.5}.wide{grid-column:1/-1}.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;margin:10px 0;padding:15px}.actions,.pager{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.action{display:inline-flex;min-height:42px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:7px 11px;color:var(--accent);font-size:.85rem;font-weight:600;text-decoration:none}.pager button{width:auto}.notice{padding:12px;border:1px solid var(--line);border-radius:12px;color:var(--muted);font-size:.86rem}details{margin:14px 0}summary{cursor:pointer}input[type=file]{font-size:.82rem}[hidden]{display:none!important}#plot{width:100%;height:auto;background:var(--bg);border:1px solid var(--line);border-radius:12px}.plot-dot{fill:var(--accent);stroke:var(--panel);stroke-width:1.5;cursor:pointer}.plot-label{font-size:10px;fill:var(--ink);pointer-events:none}.plot-grid{stroke:var(--line);stroke-width:1}.fav-action,.actions button{width:auto;font-size:.85rem}.fav-action[aria-pressed=true]{border-color:var(--accent)}.fav-group{display:flex;gap:8px;align-items:center;margin:8px 0}.fav-group button:first-child{flex:1;text-align:left}.fav-group button:last-child{width:auto}
-</style></head><body><main><div class="hero"><small>YEREL KULLANIM · Türkiye Atlası</small><h1>Mevcut atlasları keşfet</h1><p>Gezi, lezzet, akaryakıt ve şarj kaynakları tek ekranda.</p></div><p id="locked" class="notice" hidden>Bu sayfa yalnız indirilen yerel HTML dosyası olarak çalışır. Herkese açık yayın değildir; <a href="https://cisey.github.io/">mevcut atlaslara git</a>.</p><section id="app"><p class="notice">Kişisel kaynak görüntüleyici. Mevcut kayıtlar seçildiğinde GitHub'daki kaynak dosyadan okunur. Favoriler yalnız kaynak kayıt referansı olarak saklanır; mekân bilgileri ve koordinatları kalıcı depoya kopyalanmaz. Kaynak koordinatları giriş noktası ya da bağımsız doğrulanmış konum değildir. Google Haritalar bağlantısı yalnız inceleme içindir.</p><div class="controls"><label>İl<select id="province"></select></label><label>Atlas<select id="type"></select></label><button class="wide" id="load" type="button">Mevcut kayıtları aç</button><button id="all-favs" type="button">♡ Favorilerim</button><button id="map-toggle" type="button" aria-pressed="false">Konum şeması</button><label>İlçe<select id="district"></select></label><label>Kategori / marka<select id="category"></select></label><label class="wide">Mekân ara<input type="search" id="query" placeholder="Mekân, kategori, ilçe veya marka"></label></div><p id="status" class="notice" role="status"></p><details><summary>Bağlantı çalışmazsa yerel JSON dosyaları</summary><div id="source-links" class="actions"></div><label>İndirdiğin JSON dosyalarını seç<input id="files" type="file" accept=".json,application/json" multiple></label></details><section id="fav-panel" class="card" hidden><h2>Kaydedilen favoriler</h2><p class="muted" id="fav-note"></p><div id="fav-groups"></div><div class="actions"><button id="export-favs" type="button">Favorileri yedekle</button><label>Yedekten ekle<input id="import-favs" type="file" accept=".json,application/json"></label></div></section><strong id="summary" aria-live="polite"></strong><section id="map-panel" class="card" hidden><h2>Bu sayfadaki kaynak konumları</h2><p class="muted">Koordinat şeması; sokak haritası, doğrulanmış giriş veya yol tarifi değildir.</p><svg id="plot" viewBox="0 0 360 230" role="img" aria-label="Kaynak konumları"></svg><p id="plot-note" class="muted"></p></section><div id="cards"></div><div class="pager" id="pager" hidden><button id="prev">Önceki</button><span id="page"></span><button id="next">Sonraki</button></div></section></main><script>'use strict';
+</style></head><body><main><div class="hero"><small>YEREL KULLANIM · Türkiye Atlası</small><h1>Mevcut atlasları keşfet</h1><p>Gezi, lezzet, akaryakıt ve şarj kaynakları tek ekranda.</p></div><p id="locked" class="notice" hidden>Bu sayfa yalnız indirilen yerel HTML dosyası olarak çalışır. Herkese açık yayın değildir; <a href="https://cisey.github.io/">mevcut atlaslara git</a>.</p><section id="app"><p class="notice">Kişisel kaynak görüntüleyici. Mevcut kayıtlar seçildiğinde GitHub'daki kaynak dosyadan okunur. Favoriler yalnız kaynak kayıt referansı olarak saklanır; mekân bilgileri ve koordinatları kalıcı depoya kopyalanmaz. Kaynak koordinatları giriş noktası ya da bağımsız doğrulanmış konum değildir. Google Haritalar bağlantısı yalnız inceleme içindir.</p><div class="controls"><label>İl<select id="province"></select></label><label>Atlas<select id="type"></select></label><button class="wide" id="load" type="button">Mevcut kayıtları aç</button><button id="all-favs" type="button">♡ Favorilerim</button><button id="map-toggle" type="button" aria-pressed="false">Konum şeması</button><label>İlçe<select id="district"></select></label><label>Kategori / marka<select id="category"></select></label><label class="wide" id="result-type-wrap" hidden>Sonuç türü<select id="result-type"></select></label><label class="wide">Mekân ara<input type="search" id="query" placeholder="Mekân, kategori, ilçe veya marka"></label></div><details id="route-tools"><summary>Güzergâh yakınındaki mekânlar</summary><p class="muted">Kendi GPX izini veya GeoJSON rota çizgini aç. Yalnız seçili ildeki kaynak kayıtları taranır. Mesafe çizgiye yaklaşık kuş uçuşu uzaklıktır; sürüş sapması, erişim veya yol tarifi değildir.</p><div class="controls"><label class="wide">Rota dosyası (GPX / GeoJSON)<input type="file" id="route-file" accept=".gpx,.geojson,.json,application/gpx+xml,application/geo+json"></label><label>Yakınlık<select id="route-radius"><option value="1">1 km</option><option value="2" selected>2 km</option><option value="5">5 km</option><option value="10">10 km</option><option value="20">20 km</option></select></label><button id="route-clear" type="button">Rotayı kaldır</button></div><p id="route-status" class="notice" role="status">Rota seçilmedi.</p></details><p id="status" class="notice" role="status"></p><details><summary>Bağlantı çalışmazsa yerel JSON dosyaları</summary><div id="source-links" class="actions"></div><label>İndirdiğin JSON dosyalarını seç<input id="files" type="file" accept=".json,application/json" multiple></label></details><section id="fav-panel" class="card" hidden><h2>Kaydedilen favoriler</h2><p class="muted" id="fav-note"></p><div id="fav-groups"></div><div class="actions"><button id="export-favs" type="button">Favorileri yedekle</button><label>Yedekten ekle<input id="import-favs" type="file" accept=".json,application/json"></label></div></section><strong id="summary" aria-live="polite"></strong><section id="map-panel" class="card" hidden><h2>Bu sayfadaki kaynak konumları</h2><p class="muted">Koordinat şeması; sokak haritası, doğrulanmış giriş veya yol tarifi değildir.</p><svg id="plot" viewBox="0 0 360 230" role="img" aria-label="Kaynak konumları"></svg><p id="plot-note" class="muted"></p></section><div id="cards"></div><div class="pager" id="pager" hidden><button id="prev">Önceki</button><span id="page"></span><button id="next">Sonraki</button></div></section></main><script>'use strict';
 const $=id=>document.getElementById(id), config={"format":"atlas-existing-sources-v1","reviewed_on":"2026-12-14","publication_approved":false,"source_counts":{"gezi_main":8799,"gezi_other":6981,"gezi_hidden":1479,"gezi_visible":14301,"gezi_google_identity":1639,"gezi_google_rating":4987,"lezzet":174310,"fuel":8461,"charge":8536,"total":207087},"source_revisions":{"gezi":"d90b364b24e48ebd95fa5eae4718d1604f92a2c4","lezzet":"a629c9246a48df354c86900022d386e0ae09292c","station":"c55d6785cf69e244ede102bfd54510e965788d51"},"provinces":[{"name":"Adana","file":"data/iller/Adana.json"},{"name":"Adıyaman","file":"data/iller/Adiyaman.json"},{"name":"Afyonkarahisar","file":"data/iller/Afyonkarahisar.json"},{"name":"Ağrı","file":"data/iller/Agri.json"},{"name":"Aksaray","file":"data/iller/Aksaray.json"},{"name":"Amasya","file":"data/iller/Amasya.json"},{"name":"Ankara","file":"data/iller/Ankara.json"},{"name":"Antalya","file":"data/iller/Antalya.json"},{"name":"Ardahan","file":"data/iller/Ardahan.json"},{"name":"Artvin","file":"data/iller/Artvin.json"},{"name":"Aydın","file":"data/iller/Aydin.json"},{"name":"Balıkesir","file":"data/iller/Balikesir.json"},{"name":"Bartın","file":"data/iller/Bartin.json"},{"name":"Batman","file":"data/iller/Batman.json"},{"name":"Bayburt","file":"data/iller/Bayburt.json"},{"name":"Bilecik","file":"data/iller/Bilecik.json"},{"name":"Bingöl","file":"data/iller/Bingol.json"},{"name":"Bitlis","file":"data/iller/Bitlis.json"},{"name":"Bolu","file":"data/iller/Bolu.json"},{"name":"Burdur","file":"data/iller/Burdur.json"},{"name":"Bursa","file":"data/iller/Bursa.json"},{"name":"Çanakkale","file":"data/iller/Canakkale.json"},{"name":"Çankırı","file":"data/iller/Cankiri.json"},{"name":"Çorum","file":"data/iller/Corum.json"},{"name":"Denizli","file":"data/iller/Denizli.json"},{"name":"Diyarbakır","file":"data/iller/Diyarbakir.json"},{"name":"Düzce","file":"data/iller/Duzce.json"},{"name":"Edirne","file":"data/iller/Edirne.json"},{"name":"Elazığ","file":"data/iller/Elazig.json"},{"name":"Erzincan","file":"data/iller/Erzincan.json"},{"name":"Erzurum","file":"data/iller/Erzurum.json"},{"name":"Eskişehir","file":"data/iller/Eskisehir.json"},{"name":"Gaziantep","file":"data/iller/Gaziantep.json"},{"name":"Giresun","file":"data/iller/Giresun.json"},{"name":"Gümüşhane","file":"data/iller/Gumushane.json"},{"name":"Hakkâri","file":"data/iller/Hakkari.json"},{"name":"Hatay","file":"data/iller/Hatay.json"},{"name":"Iğdır","file":"data/iller/Igdir.json"},{"name":"Isparta","file":"data/iller/Isparta.json"},{"name":"İstanbul","file":"data/iller/Istanbul.json"},{"name":"İzmir","file":"data/iller/Izmir.json"},{"name":"Kahramanmaraş","file":"data/iller/Kahramanmaras.json"},{"name":"Karabük","file":"data/iller/Karabuk.json"},{"name":"Karaman","file":"data/iller/Karaman.json"},{"name":"Kars","file":"data/iller/Kars.json"},{"name":"Kastamonu","file":"data/iller/Kastamonu.json"},{"name":"Kayseri","file":"data/iller/Kayseri.json"},{"name":"Kilis","file":"data/iller/Kilis.json"},{"name":"Kırıkkale","file":"data/iller/Kirikkale.json"},{"name":"Kırklareli","file":"data/iller/Kirklareli.json"},{"name":"Kırşehir","file":"data/iller/Kirsehir.json"},{"name":"Kocaeli","file":"data/iller/Kocaeli.json"},{"name":"Konya","file":"data/iller/Konya.json"},{"name":"Kütahya","file":"data/iller/Kutahya.json"},{"name":"Malatya","file":"data/iller/Malatya.json"},{"name":"Manisa","file":"data/iller/Manisa.json"},{"name":"Mardin","file":"data/iller/Mardin.json"},{"name":"Mersin","file":"data/iller/Mersin.json"},{"name":"Muğla","file":"data/iller/Mugla.json"},{"name":"Muş","file":"data/iller/Mus.json"},{"name":"Nevşehir","file":"data/iller/Nevsehir.json"},{"name":"Niğde","file":"data/iller/Nigde.json"},{"name":"Ordu","file":"data/iller/Ordu.json"},{"name":"Osmaniye","file":"data/iller/Osmaniye.json"},{"name":"Rize","file":"data/iller/Rize.json"},{"name":"Sakarya","file":"data/iller/Sakarya.json"},{"name":"Samsun","file":"data/iller/Samsun.json"},{"name":"Siirt","file":"data/iller/Siirt.json"},{"name":"Sinop","file":"data/iller/Sinop.json"},{"name":"Sivas","file":"data/iller/Sivas.json"},{"name":"Şanlıurfa","file":"data/iller/Sanliurfa.json"},{"name":"Şırnak","file":"data/iller/Sirnak.json"},{"name":"Tekirdağ","file":"data/iller/Tekirdag.json"},{"name":"Tokat","file":"data/iller/Tokat.json"},{"name":"Trabzon","file":"data/iller/Trabzon.json"},{"name":"Tunceli","file":"data/iller/Tunceli.json"},{"name":"Uşak","file":"data/iller/Usak.json"},{"name":"Van","file":"data/iller/Van.json"},{"name":"Yalova","file":"data/iller/Yalova.json"},{"name":"Yozgat","file":"data/iller/Yozgat.json"},{"name":"Zonguldak","file":"data/iller/Zonguldak.json"}],"notes":"Kaynak satır sayıları benzersiz doğrulanmış mekân sayısı değildir. Gezi/yakıt/şarj dosyaları yeniden okundu; lezzet aynı commit üzerinde önceki 81 il envanteri. Google kimliği/puanı son koordinat kökenini kanıtlamaz. Yerel kişisel görüntüleyici yeni yayın değildir; kaynak değerleri yeni repoya kopyalanmaz."}, types={gezi:'Gezi',lezzet:'Lezzet',fuel:'Akaryakıt',charge:'Şarj'};
 const fold=s=>String(s??'').toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').trim();
 const str=s=>typeof s==='string'?s.trim():'';
 const raw=(repo,rev,path)=>'https://raw.githubusercontent.com/cisey/'+repo+'/'+rev+'/'+path;
 const sites={gezi:'https://cisey.github.io/gezi-atlasi/',lezzet:'https://cisey.github.io/lezzet-atlasi/',fuel:'https://cisey.github.io/yakit-sarj-atlasi/',charge:'https://cisey.github.io/yakit-sarj-atlasi/'};
-let rows=[],page=0,active='',request=null,onlyFavorites=false,mapOpen=false,pinnedLoad=false;
+let rows=[],page=0,active='',request=null,onlyFavorites=false,mapOpen=false,pinnedLoad=false,routeLines=null,routeEpoch=0;
 const FKEY='turkiye-atlasi:local-source-favorites:v1',MAX_FAV=500;
 let bookmarks=[],storageWarning='',storageBlocked=false;
 const revision=k=>config.source_revisions[k==='fuel'||k==='charge'?'station':k];
@@ -22,14 +22,15 @@ const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefine
 const option=(v,label)=>{const n=el('option',label);n.value=v;return n};
 const link=(label,url)=>{const a=el('a',label,'action');a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a};
 const province=$('province'),type=$('type'),district=$('district'),category=$('category'),query=$('query');
-function sources(){
- const p=config.provinces.find(p=>p.name===province.value),r=config.source_revisions;
- if(type.value==='gezi')return ['data/yerler.json','data/yerler_diger.json'].map(p=>raw('gezi-atlasi',r.gezi,p));
- if(type.value==='lezzet')return [raw('lezzet-atlasi',r.lezzet,p.file)];
- return [raw('yakit-sarj-atlasi',r.station,type.value==='fuel'?'istasyonlar_yakit.json':'istasyonlar_sarj.json')];
+function sources(k=type.value,city=province.value){
+ const p=config.provinces.find(p=>p.name===city),r=config.source_revisions;
+ if(k==='all')return Object.keys(types).flatMap(t=>sources(t,city));
+ if(k==='gezi')return ['data/yerler.json','data/yerler_diger.json'].map(p=>raw('gezi-atlasi',r.gezi,p));
+ if(k==='lezzet')return [raw('lezzet-atlasi',r.lezzet,p.file)];
+ return [raw('yakit-sarj-atlasi',r.station,k==='fuel'?'istasyonlar_yakit.json':'istasyonlar_sarj.json')];
 }
 function choices(select,values,label){select.replaceChildren(option('',label));for(const v of [...new Set(values.filter(Boolean))].sort((a,b)=>a.localeCompare(b,'tr')))select.append(option(v,v))}
-function clear(){request?.abort();request=null;rows=[];page=0;active='';pinnedLoad=false;onlyFavorites=false;$('summary').textContent='';$('plot').replaceChildren();$('plot-note').textContent='';$('cards').replaceChildren();$('pager').hidden=true;choices(district,[],'Tüm ilçeler');choices(category,[],'Tüm kategoriler');$('source-links').replaceChildren(...sources().map((u,i)=>link('Kaynak JSON '+(i+1),u)));$('status').textContent='İl ve türü seçip kayıtları aç.'}
+function clear(){request?.abort();request=null;rows=[];page=0;active='';pinnedLoad=false;onlyFavorites=false;$('summary').textContent='';$('plot').replaceChildren();$('plot-note').textContent='';$('cards').replaceChildren();$('pager').hidden=true;choices(district,[],'Tüm ilçeler');choices(category,[],'Tüm kategoriler');$('result-type').value='';$('result-type-wrap').hidden=type.value!=='all';$('files').disabled=type.value==='all';$('source-links').replaceChildren(...sources().map((u,i)=>link('Kaynak JSON '+(i+1),u)));$('status').textContent='İl ve türü seçip kayıtları aç.';updateRoute()}
 function adapt(docs,k,p){
  const result=[],seen=new Map();let invalid=0,hidden=0,dup=0;
  for(const doc of docs){
@@ -47,53 +48,113 @@ function adapt(docs,k,p){
    const lat=k==='gezi'?v.lat:v.e,lon=k==='gezi'?v.lon:v.b;
    const point=Number.isFinite(lat)&&Number.isFinite(lon)&&lat>=35&&lat<=43&&lon>=25&&lon<=46;
    const sid=k==='fuel'||k==='charge'?'row:'+index:sourceId;
-   const ref=[k,p,revision(k),sid],row={name,d,cat,sourceId,lat:point?lat:null,lon:point?lon:null,ref:validRef(ref)?ref:null};
+   const ref=[k,p,revision(k),sid],row={name,d,cat,k,sourceId,lat:point?lat:null,lon:point?lon:null,ref:validRef(ref)?ref:null};
    result.push(row);if(sourceId)seen.set(sourceId,row);
   }
  }
  return {result,invalid,hidden,dup};
 }
 function plotRows(items){const svg=$('plot');svg.replaceChildren();if(!mapOpen)return;const points=items.map((r,i)=>({r,i})).filter(x=>x.r.lat!==null);$('plot-note').textContent=points.length?points.length+' / '+items.length+' kaynak konumu. Numaralar kartlara karşılık gelir.':'Bu sayfada sayısal konum yok.';if(!points.length)return;const ns='http://www.w3.org/2000/svg',s=(tag,attrs)=>{const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));svg.append(n);return n};const c=Math.cos(points.reduce((a,x)=>a+x.r.lat,0)/points.length*Math.PI/180),xs=points.map(x=>x.r.lon*c),ys=points.map(x=>x.r.lat),minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys),scale=Math.min(310/Math.max(maxX-minX,.001),180/Math.max(maxY-minY,.001));for(let i=1;i<6;i++)s('line',{x1:60*i,y1:10,x2:60*i,y2:220,class:'plot-grid'});for(let i=1;i<4;i++)s('line',{x1:10,y1:57*i,x2:350,y2:57*i,class:'plot-grid'});s('text',{x:18,y:22,class:'plot-label'}).textContent='↑ K';for(const x of points){const px=180+(x.r.lon*c-(minX+maxX)/2)*scale,py=115-(x.r.lat-(minY+maxY)/2)*scale,dot=s('circle',{cx:px,cy:py,r:6,class:'plot-dot'});const title=document.createElementNS(ns,'title');title.textContent=x.r.name;dot.append(title);dot.addEventListener('click',()=>document.getElementById('source-card-'+x.i)?.scrollIntoView({block:'center'}));s('text',{x:px+8,y:py-5,class:'plot-label'}).textContent=String(x.i+1)}}
+// The user's route stays in memory. A bounded spatial grid avoids scanning every segment for every place.
+const KM=111.195,COS=Math.cos(39*Math.PI/180),CELL=20;
+function project(lon,lat){return [lon*KM*COS,lat*KM]}
+function readRoute(text,gpx){
+ let lines;
+ if(gpx){
+  if(/<!DOCTYPE/i.test(text))throw Error('DTD desteklenmiyor.');
+  const xml=new DOMParser().parseFromString(text,'application/xml');
+  if(xml.getElementsByTagName('parsererror').length||xml.documentElement.localName!=='gpx')throw Error('Geçersiz GPX.');
+  lines=Array.from(xml.getElementsByTagNameNS('*','trkseg'),seg=>Array.from(seg.getElementsByTagNameNS('*','trkpt'),p=>[Number(p.getAttribute('lon')??NaN),Number(p.getAttribute('lat')??NaN)]));
+ }else{
+  const d=JSON.parse(text),g=d.type==='Feature'?d.geometry:d;
+  lines=g?.type==='LineString'?[g.coordinates]:g?.type==='MultiLineString'?g.coordinates:null;
+ }
+ if(!Array.isArray(lines)||!lines.length||lines.length>100||lines.some(l=>!Array.isArray(l)||l.length<2))throw Error('GPX iz segmenti veya GeoJSON LineString/MultiLineString gerekli.');
+ const n=lines.reduce((a,l)=>a+l.length,0);
+ if(n>12000)throw Error('En fazla 12.000 rota noktası.');
+ for(const l of lines)for(const p of l){if(!Array.isArray(p)||!Number.isFinite(p[0])||!Number.isFinite(p[1])||p[0]<24||p[0]>47||p[1]<34||p[1]>43.5)throw Error('Rota noktası Türkiye çevresi dışında veya geçersiz.')}
+ const projected=lines.map(l=>l.map(p=>project(p[0],p[1])));
+ for(const l of projected)for(let i=1;i<l.length;i++)if(Math.hypot(l[i][0]-l[i-1][0],l[i][1]-l[i-1][1])>20)throw Error('Rota noktaları çok seyrek (20 km üstü segment). Daha ayrıntılı iz gerekli.');
+ return projected;
+}
+function routeGrid(lines,radius){
+ const grid=new Map();let count=0;
+ for(const l of lines)for(let i=1;i<l.length;i++){
+  const [ax,ay]=l[i-1],[bx,by]=l[i],dx=bx-ax,dy=by-ay,s={ax,ay,dx,dy,len:dx*dx+dy*dy};
+  for(let x=Math.floor((Math.min(ax,bx)-radius)/CELL);x<=Math.floor((Math.max(ax,bx)+radius)/CELL);x++)
+   for(let y=Math.floor((Math.min(ay,by)-radius)/CELL);y<=Math.floor((Math.max(ay,by)+radius)/CELL);y++){
+    if(++count>500000)throw Error('Rota fazla karmaşık.');
+    const key=x+':'+y;if(!grid.has(key))grid.set(key,[]);grid.get(key).push(s);
+   }
+ }
+ return grid;
+}
+function nearest(grid,lon,lat,radius){const [x,y]=project(lon,lat),segments=grid.get(Math.floor(x/CELL)+':'+Math.floor(y/CELL))||[];let best=radius*radius;let found=false;
+ for(const s of segments){const t=s.len?Math.max(0,Math.min(1,((x-s.ax)*s.dx+(y-s.ay)*s.dy)/s.len)):0,d=(x-s.ax-t*s.dx)**2+(y-s.ay-t*s.dy)**2;if(d<=best){best=d;found=true}}
+ return found?Math.sqrt(best):null;
+}
+function updateRoute(){
+ const radius=Number($('route-radius').value);
+ if(!routeLines){for(const r of rows)r.routeKm=null;$('route-status').textContent='Rota seçilmedi.';return}
+ const grid=routeGrid(routeLines,radius);let n=0;
+ for(const r of rows){r.routeKm=r.lat===null?null:nearest(grid,r.lon,r.lat,radius);if(r.routeKm!==null)n++}
+ $('route-status').textContent='Rota açık · '+radius+' km koridor · seçili ilde '+n.toLocaleString('tr-TR')+' kaynak kaydı. Mesafe yaklaşık, sürüş sapması değildir.';
+}
 function show(){
  const saved=new Set(bookmarks.map(refKey));
- const q=fold(query.value),f=rows.filter(r=>(!onlyFavorites||(pinnedLoad&&r.ref&&saved.has(refKey(r.ref))))&&(!district.value||r.d===district.value)&&(!category.value||r.cat===category.value)&&(!q||fold([r.name,r.d,r.cat].join(' ')).includes(q)));
+ const q=fold(query.value),f=rows.filter(r=>(!routeLines||r.routeKm!==null&&Number.isFinite(r.routeKm))&&(!$('result-type').value||r.k===$('result-type').value)&&(!onlyFavorites||(pinnedLoad&&r.ref&&saved.has(refKey(r.ref))))&&(!district.value||r.d===district.value)&&(!category.value||r.cat===category.value)&&(!q||fold([r.name,r.d,r.cat,types[r.k]].join(' ')).includes(q)));
+ if(routeLines)f.sort((a,b)=>a.routeKm-b.routeKm);else if(active==='all')f.sort((a,b)=>a.name.localeCompare(b.name,'tr'));
  const pages=Math.max(1,Math.ceil(f.length/40));page=Math.min(page,pages-1);$('cards').replaceChildren();
  const pageRows=f.slice(page*40,page*40+40);plotRows(pageRows);
  for(const [index,r] of pageRows.entries()){
-  const card=el('article',undefined,'card');card.id='source-card-'+index;card.append(el('h2',(mapOpen?(index+1)+'. ':'')+r.name),el('p',[province.value,r.d,r.cat].filter(Boolean).join(' · '),'muted'));
+  const card=el('article',undefined,'card');card.id='source-card-'+index;card.append(el('h2',(mapOpen?(index+1)+'. ':'')+r.name),el('p',[types[r.k],province.value,r.d,r.cat].filter(Boolean).join(' · '),'muted'));
+  if(routeLines&&Number.isFinite(r.routeKm))card.append(el('p','Rota çizgisine yaklaşık '+r.routeKm.toFixed(1)+' km','muted'));
   const actions=el('div',undefined,'actions');
   if(r.lat!==null){card.append(el('p','Kaynak koordinatı: '+r.lat.toFixed(6)+', '+r.lon.toFixed(6),'muted'));actions.append(link('Google Haritalar’da incele','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(r.lat+','+r.lon)))}
   else card.append(el('p','Kaynak koordinatı eksik veya sınır dışında.','muted'));
-  actions.append(link('Kaynak atlas',sites[active]));if(pinnedLoad&&r.ref){const has=saved.has(refKey(r.ref)),b=el('button',has?'♥ Favoriden çıkar':'♡ Favoriye ekle','fav-action');b.type='button';b.setAttribute('aria-pressed',String(has));b.onclick=()=>toggleFavorite(r);actions.append(b)}card.append(actions);$('cards').append(card);
+  actions.append(link('Kaynak atlas',sites[r.k]));if(pinnedLoad&&r.ref){const has=saved.has(refKey(r.ref)),b=el('button',has?'♥ Favoriden çıkar':'♡ Favoriye ekle','fav-action');b.type='button';b.setAttribute('aria-pressed',String(has));b.onclick=()=>toggleFavorite(r);actions.append(b)}card.append(actions);$('cards').append(card);
  }
  if(!f.length)$('cards').append(el('p','Eşleşen kayıt yok.'));
- $('summary').textContent=f.length.toLocaleString('tr-TR')+' / '+rows.length.toLocaleString('tr-TR')+' kayıt'+(onlyFavorites?' · Favoriler':'');
+ $('summary').textContent=f.length.toLocaleString('tr-TR')+' / '+rows.length.toLocaleString('tr-TR')+' kayıt'+(onlyFavorites?' · Favoriler':'')+(routeLines?' · Rota yakınında':'');
  $('page').textContent=(page+1)+' / '+pages;$('prev').disabled=page===0;$('next').disabled=page+1>=pages;$('pager').hidden=!rows.length;
 }
-function install(docs,k,p,favoriteMode,fromPinned){
- const {result,invalid,hidden,dup}=adapt(docs,k,p);
- rows=result;active=k;page=0;pinnedLoad=fromPinned;onlyFavorites=favoriteMode&&fromPinned;choices(district,rows.map(r=>r.d),'Tüm ilçeler');choices(category,rows.map(r=>r.cat),'Tüm kategoriler');
- $('status').textContent='Mevcut kaynak kayıtları: '+rows.length.toLocaleString('tr-TR')+' · gizli '+hidden+' · tekrar '+dup+' · bozuk ad '+invalid+'. Konumlar bağımsız doğrulanmış sayılmaz.'+(fromPinned?'':' Yerel JSON için favori kaydı kapalıdır.')+(onlyFavorites?' Favori görünümünden çıkmak için mevcut kayıtları tekrar aç.':'');
- show();
+function install(groups,k,p,favoriteMode,fromPinned,failures){
+ rows=groups.flatMap(g=>g.result);active=k;page=0;pinnedLoad=fromPinned;onlyFavorites=favoriteMode&&fromPinned;choices(district,rows.map(r=>r.d),'Tüm ilçeler');choices(category,rows.map(r=>r.cat),'Tüm kategoriler');
+ const totals=groups.reduce((a,g)=>({hidden:a.hidden+g.hidden,dup:a.dup+g.dup,invalid:a.invalid+g.invalid}),{hidden:0,dup:0,invalid:0});
+ $('status').textContent='Mevcut kaynak kayıtları: '+rows.length.toLocaleString('tr-TR')+' · gizli '+totals.hidden+' · tekrar '+totals.dup+' · bozuk ad '+totals.invalid+'. '+(failures.length?'Eksik kaynak: '+failures.join(', ')+'. ':'')+'Konumlar bağımsız doğrulanmış sayılmaz.'+(fromPinned?'':' Yerel JSON için favori kaydı kapalıdır.')+(onlyFavorites?' Favori görünümünden çıkmak için mevcut kayıtları tekrar aç.':'');
+ updateRoute();show();
 }
 async function load(files,favoriteMode=false){
- clear();const k=type.value,p=province.value,urls=sources(),ctrl=new AbortController();request=ctrl;$('status').textContent='Mevcut atlas dosyaları okunuyor…';
+ clear();const k=type.value,p=province.value,ctrl=new AbortController();request=ctrl;$('status').textContent='Mevcut atlas dosyaları okunuyor…';
+ const kinds=k==='all'?Object.keys(types):[k],groups=[],failures=[];
  try{
-  let docs;
-  if(files?.length){if(files.length!==urls.length)throw Error('Seçilen tür için '+urls.length+' JSON dosyası gerekli.');docs=await Promise.all([...files].map(async f=>{if(f.size>25000000)throw Error('Dosya çok büyük.');return JSON.parse(await f.text())}))}
-  else docs=await Promise.all(urls.map(async u=>{const r=await fetch(u,{signal:ctrl.signal,cache:'no-store',credentials:'omit',redirect:'error'});if(!r.ok)throw Error('Kaynak HTTP '+r.status);return r.json()}));
-  if(request!==ctrl||ctrl.signal.aborted)return;install(docs,k,p,favoriteMode,!files?.length);
- }catch(e){if(request===ctrl&&!ctrl.signal.aborted)$('status').textContent='Veri açılamadı. Kaynak JSON dosyasını indirip aşağıdaki dosya seçiciden açabilirsin. ('+String(e.message).slice(0,150)+')'}
+  if(files?.length&&k==='all')throw Error('Yerel JSON için tek atlas seç.');
+  for(const kind of kinds){
+   if(request!==ctrl||ctrl.signal.aborted)return;
+   $('status').textContent=types[kind]+' okunuyor ('+(groups.length+failures.length+1)+' / '+kinds.length+')…';
+   try{
+    const urls=sources(kind,p);let docs;
+    if(files?.length){if(files.length!==urls.length)throw Error('Seçilen tür için '+urls.length+' JSON dosyası gerekli.');docs=await Promise.all(files.map(async f=>{if(f.size>25000000)throw Error('Dosya çok büyük.');return JSON.parse(await f.text())}))}
+    else docs=await Promise.all(urls.map(async u=>{const r=await fetch(u,{signal:ctrl.signal,cache:'no-store',credentials:'omit',redirect:'error'});if(!r.ok)throw Error('Kaynak HTTP '+r.status);return r.json()}));
+    if(request!==ctrl||ctrl.signal.aborted)return;groups.push(adapt(docs,kind,p));
+   }catch(e){if(request!==ctrl||ctrl.signal.aborted)return;if(kinds.length===1)throw e;failures.push(types[kind])}
+  }
+  if(!groups.length)throw Error('Hiçbir kaynak okunamadı.');
+  if(request!==ctrl||ctrl.signal.aborted)return;install(groups,k,p,favoriteMode,!files?.length,failures);
+ }catch(e){if(request===ctrl&&!ctrl.signal.aborted)$('status').textContent='Veri açılamadı. Tek atlas seçip kaynak JSON dosyasını indirerek açabilirsin. ('+String(e.message).slice(0,150)+')'}
 }
 if(location.protocol!=='file:'){
  $('locked').hidden=false;$('app').hidden=true;
 }else{
  for(const p of config.provinces)province.append(option(p.name,p.name));province.value='Sakarya';
- for(const [k,v] of Object.entries(types))type.append(option(k,v));
- province.onchange=type.onchange=clear;$('load').onclick=()=>load();$('files').onchange=e=>{if(e.target.files.length)load(e.target.files);e.target.value=''};
+ type.append(option('all','Tümü'));for(const [k,v] of Object.entries(types))type.append(option(k,v));type.value='gezi';
+ $('result-type').append(option('','Tüm türler'));for(const [k,v] of Object.entries(types))$('result-type').append(option(k,v));
+ province.onchange=type.onchange=clear;$('load').onclick=()=>load();$('files').onchange=e=>{if(e.target.files.length)load([...e.target.files]);e.target.value=''};
  readFavorites();renderFavoriteGroups();$('all-favs').onclick=()=>{$('fav-panel').hidden=!$('fav-panel').hidden;renderFavoriteGroups()};$('export-favs').onclick=exportFavorites;
  $('import-favs').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;try{if(file.size>150000)throw Error('Favori dosyası çok büyük');const added=checkedRefs(JSON.parse(await file.text())),merged=[...new Map([...bookmarks,...added].map(r=>[refKey(r),r])).values()];if(merged.length>MAX_FAV)throw Error('En fazla 500 favori');saveFavorites(merged);show()}catch(err){storageWarning=String(err.message);renderFavoriteGroups()}};
  $('map-toggle').onclick=()=>{mapOpen=!mapOpen;$('map-panel').hidden=!mapOpen;$('map-toggle').setAttribute('aria-pressed',String(mapOpen));$('map-toggle').textContent=mapOpen?'Şemayı gizle':'Konum şeması';show()};
- district.onchange=category.onchange=query.oninput=()=>{page=0;show()};
+ district.onchange=category.onchange=query.oninput=$('result-type').onchange=()=>{page=0;show()};
+ $('route-file').onchange=async e=>{const file=e.target.files[0],epoch=++routeEpoch;e.target.value='';if(!file)return;try{if(file.size>5000000)throw Error('Rota dosyası en fazla 5 MB.');const text=await file.text();if(epoch!==routeEpoch)return;const next=readRoute(text,file.name.toLowerCase().endsWith('.gpx'));routeGrid(next,20);routeLines=next;page=0;updateRoute();show()}catch(err){if(epoch===routeEpoch)$('route-status').textContent=String(err.message)+(routeLines?' Önceki rota korunuyor.':'')}};
+ $('route-radius').onchange=()=>{page=0;updateRoute();show()};$('route-clear').onclick=()=>{routeEpoch++;routeLines=null;page=0;updateRoute();show()};
  $('prev').onclick=()=>{page--;show();$('summary').scrollIntoView({block:'start'})};$('next').onclick=()=>{page++;show();$('summary').scrollIntoView({block:'start'})};clear();
 }</script></body></html>

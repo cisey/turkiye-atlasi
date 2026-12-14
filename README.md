@@ -35,3 +35,5 @@ Güncel görev ve test kanıtı DEVIR.md / STATUS.md'dedir.
 [yerel-atlas.html](yerel-atlas.html) dosyasını indirip yerel tarayıcıda aç. Mevcut üç atlasın sabit kaynak dosyalarını il ve tür seçimine göre okur; yeni public paket değildir. Google Haritalar bağlantısı kaynak konumunu incelemek içindir. [Kaynak sayımları](docs/contracts/existing-sources-v1.json). GitHub Pages özel erişim değildir; canlı yayın kilidi kapalı.
 
 Yerel ekran favorileri kaynak referansı olarak saklar, JSON yedeği alabilir; kayıtlar aynı sabit kaynak sürümünde açılır. Konum şeması yalnız mevcut sayfadaki aday noktaları gösterir; yol tarifi değildir.
+
+Tümü seçeneği ile seçili ilde dört tür birlikte okunur; GPX iz veya GeoJSON çizgisiyle 1–20 km yaklaşık koridor filtresi vardır. Rota çizgisi yerelde kalır, sürüş mesafesi değildir; çok il ve otomatik rota üretimi henüz yok.
