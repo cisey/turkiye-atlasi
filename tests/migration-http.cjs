@@ -1,7 +1,7 @@
 const {chromium,webkit}=require('playwright');
 const assert=require('node:assert/strict');
 const base='http://127.0.0.1:8000/turkiye-atlasi/';
-const key='turkiye-atlasi:synthetic-favorites:v1',backup=key+':corrupt-backup';
+const key='turkiye-atlasi:synthetic-favorites:v1',v2key='turkiye-atlasi:synthetic-favorites:v2',backup=v2key+':corrupt-backup';
 (async()=>{
  for(const engine of [chromium,webkit]){
   const browser=await engine.launch();
@@ -76,6 +76,11 @@ const key='turkiye-atlasi:synthetic-favorites:v1',backup=key+':corrupt-backup';
    page.once('dialog',d=>d.accept());await page.locator('#favorites-migrate').click();
    await page.locator('.favorite-toggle[aria-pressed=true]').waitFor();
    assert.equal(await page.evaluate(k=>localStorage.getItem(k),backup),original);
+   assert.equal(await page.evaluate(k=>localStorage.getItem(k),key),original);
+   const v2raw=await page.evaluate(k=>localStorage.getItem(k),v2key);
+   assert.equal(JSON.parse(v2raw).format,'atlas-synthetic-favorites-v2');
+   await other.evaluate(async()=>{await AtlasFavorites.remove(AtlasFavorites.read().items[0].id)});
+   assert.equal(await page.evaluate(k=>localStorage.getItem(k),v2key),v2raw);
    await page.goto(base+'identity-v2/favoriler.html');
    await page.locator('.favorite-card').getByRole('link',{name:'Keşifte aç'}).click();
    await page.locator('.explore-card[data-selected=true]').waitFor();
