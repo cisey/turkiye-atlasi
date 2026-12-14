@@ -23,7 +23,7 @@ jobs:
           from pathlib import Path
           from scripts.location_access import review
           from scripts.publication_policy import load_policy, assess
-          policy = load_policy(Path('docs/contracts/publication-v1.json').read_bytes())
+          policy = load_policy(Path('docs/contracts/publication-v16-pilot.json').read_bytes())
           targets = {"Q28197519": 2578165491, "Q6047922": 2578164945}
           expected = {
               "Q28197519": ("0298592fd1a0da842154a6156a5bc6a9d27f13bfa185af52acca732697772a88", "Q129649", 737391255, ["Kocaeli Arkeoloji Müzesi", "Kocaeli Arkeoloji ve Etnografya Müzesi", "Kocaeli Müzesi", "İzmit Müzesi"]),
