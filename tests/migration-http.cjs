@@ -1,5 +1,8 @@
 const {chromium,webkit}=require('playwright');
 const assert=require('node:assert/strict');
+const {createHash}=require('node:crypto');
+const canonical=x=>Array.isArray(x)?'['+x.map(canonical).join(',')+']':x!==null&&typeof x==='object'?'{'+Object.keys(x).sort().map(k=>JSON.stringify(k)+':'+canonical(x[k])).join(',')+'}':JSON.stringify(x);
+const sha=raw=>createHash('sha256').update(raw).digest('hex');
 const base='http://127.0.0.1:8000/turkiye-atlasi/';
 const key='turkiye-atlasi:synthetic-favorites:v1',v2key='turkiye-atlasi:synthetic-favorites:v2',backup=v2key+':corrupt-backup';
 (async()=>{
@@ -84,6 +87,54 @@ const key='turkiye-atlasi:synthetic-favorites:v1',v2key='turkiye-atlasi:syntheti
    await page.goto(base+'identity-v2/favoriler.html');
    await page.locator('.favorite-card').getByRole('link',{name:'Keşifte aç'}).click();
    await page.locator('.explore-card[data-selected=true]').waitFor();
+   // A real new package changes a different record, not the saved identity.
+   const saved=JSON.parse(v2raw).items[0],old=JSON.parse(v2Cache);
+   const category=old.provinces.find(p=>p.code===saved.province_code).categories.find(c=>c.type===saved.type);
+   const oldUrl=base+'identity-v2/preview-data/releases/'+old.release+'/'+category.path;
+   const originalPackage=await page.evaluate(async url=>(await fetch(url)).json(),oldUrl);
+   const changedPackage=JSON.parse(JSON.stringify(originalPackage));
+   const unrelated=changedPackage.records.find(r=>r.id!==saved.id);
+   assert.ok(unrelated);unrelated.name='Sentetik Başka kayıt güncellendi';
+   let nextIndex,body;
+   function updatePackage(doc){
+    body=JSON.stringify(doc)+'\n';
+    nextIndex=JSON.parse(JSON.stringify(old));delete nextIndex.release;
+    nextIndex.provinces.find(p=>p.code===saved.province_code).categories.find(c=>c.type===saved.type).sha256=sha(body);
+    nextIndex.release=sha(canonical(nextIndex)+'\n');
+   }
+   updatePackage(changedPackage);
+   assert.notEqual(nextIndex.release,old.release);
+   await page.route('**/identity-v2/preview-data/index.json',r=>r.fulfill({json:nextIndex}));
+   await page.route('**/identity-v2/preview-data/releases/**',async r=>{
+    const url=r.request().url();
+    if(!url.includes('/'+nextIndex.release+'/'))return r.fulfill({status:404,body:'old release removed'});
+    if(url.endsWith('/'+category.path))return r.fulfill({body,contentType:'application/json'});
+    return r.fulfill({response:await r.fetch({url:url.replace(nextIndex.release,old.release)})});
+   });
+   const reopen=async()=>{
+    await page.evaluate(()=>sessionStorage.removeItem('turkiye-atlasi:synthetic-index:v3:'+new URL('./preview-data/',location.href).href));
+    await page.goto(base+'identity-v2/favoriler.html');
+    await page.locator('.favorite-card').getByRole('link',{name:'Keşifte aç'}).click();
+    await page.waitForFunction(()=>document.querySelectorAll('.explore-card').length===2);
+   };
+   await reopen();
+   const selected=page.locator('.explore-card[data-selected=true]');
+   await selected.waitFor();
+   assert.equal(await selected.getAttribute('data-record-id'),saved.id);
+   assert.equal(await page.locator('.favorite-toggle[aria-pressed=true]').count(),1);
+   assert.equal(await page.evaluate(k=>localStorage.getItem(k),v2key),v2raw);
+   assert.equal(await page.evaluate(()=>JSON.parse(sessionStorage.getItem('turkiye-atlasi:synthetic-index:v3:'+new URL('./preview-data/',location.href).href)).release),nextIndex.release);
+   // Changed metadata for the same ID requires review, not automatic acceptance.
+   const changedSaved=changedPackage.records.find(r=>r.id===saved.id);
+   changedSaved.name='Sentetik İncelenmesi gereken yeni ad';updatePackage(changedPackage);
+   await reopen();
+   await page.waitForFunction(()=>document.querySelector('#favorite-feedback').textContent.includes('doğrulanamadı'));
+   assert.equal(await page.locator('.explore-card[data-selected=true]').count(),0);
+   assert.equal(await page.locator('.favorite-toggle[aria-pressed=true]').count(),0);
+   await page.locator('.favorite-toggle[data-record-id="'+saved.id+'"]').click();
+   await page.waitForFunction(()=>document.querySelector('#favorite-feedback').textContent.includes('kimlik bilgisi değişmiş'));
+   assert.equal(await page.evaluate(k=>localStorage.getItem(k),v2key),v2raw);
+   console.log('V2 FAVORITE RELEASE CONTINUITY',engine.name(),'PASS');
    await ctx.close();
    console.log('IDENTITY HTTP MIGRATION',engine.name(),'PASS');
   }finally{await browser.close()}
