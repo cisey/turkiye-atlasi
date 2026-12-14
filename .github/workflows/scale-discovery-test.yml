@@ -30,6 +30,19 @@ jobs:
           PYTHONPATH=. node --unhandled-rejections=strict experiments/v14-discovery/discovery-reader-test.cjs
           PYTHONPATH=. node --unhandled-rejections=strict experiments/v14-discovery/discovery-reader-test.cjs --segmented
       - run: PYTHONPATH=. python3 experiments/v14-discovery/discovery_benchmark.py
+  unicode-scale:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [utf8, nfd]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Measure adversarial Unicode package capacity
+        run: PYTHONPATH=. python3 experiments/v14-discovery/unicode_scale_benchmark.py --case ${{ matrix.case }}
   browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
