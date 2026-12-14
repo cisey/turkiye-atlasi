@@ -1,29 +1,31 @@
 /* Versioned, synthetic-only bookmarks. Snapshots are not verified current records. */
 (() => {
 'use strict';
-const KEY='turkiye-atlasi:synthetic-favorites:v1', FORMAT='atlas-synthetic-favorites-v1', MAX=500;
+const OLD_KEY='turkiye-atlasi:synthetic-favorites:v1', OLD_FORMAT='atlas-synthetic-favorites-v1', MAX=500;
+const V2=document.documentElement.dataset.identityVersion==='2';
+const KEY=V2?'turkiye-atlasi:synthetic-favorites:v2':OLD_KEY, FORMAT=V2?'atlas-synthetic-favorites-v2':OLD_FORMAT;
 const BACKUP=KEY+':corrupt-backup';
 const BACKUPS=[BACKUP,BACKUP+':2',BACKUP+':3'];
 const TYPES={gezi:'Gezi',lezzet:'Lezzet',akaryakit:'Akaryakıt',sarj:'Şarj'}, PROVINCES={'41':'Kocaeli','54':'Sakarya'};
 const validText=(v)=>typeof v==='string'&&v.length>0&&v.length<=512&&!/[\u0000-\u001f\u007f]/u.test(v);
 const exact=(v,fields)=>v!==null&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).sort().join('|')===fields.slice().sort().join('|');
-function valid(item){
+function valid(item,version2=V2){
  return exact(item,['id','type','province_code','name','district_name','release'])&&Object.hasOwn(TYPES,item.type)&&Object.hasOwn(PROVINCES,item.province_code)&&
- typeof item.id==='string'&&(new RegExp('^synthetic:'+item.type+':[a-f0-9]{24}$').test(item.id)||/^synthetic:place:[a-f0-9]{32}$/.test(item.id))&&
+ typeof item.id==='string'&&(version2?/^synthetic:place:[a-f0-9]{32}$/.test(item.id):new RegExp('^synthetic:'+item.type+':[a-f0-9]{24}$').test(item.id))&&
  validText(item.name)&&item.name.startsWith('Sentetik ')&&(item.district_name===null||validText(item.district_name))&&
  typeof item.release==='string'&&/^[a-f0-9]{64}$/.test(item.release);
 }
 function read(){
  try{return parseSaved(localStorage.getItem(KEY))}catch{return {status:'unavailable',items:[]}}
 }
-function parseSaved(raw){
+function parseSaved(raw,version2=V2){
  if(raw===null)return {status:'ok',items:[]};
  try{
   if(raw.length>1024*1024)throw Error('size');
   const data=JSON.parse(raw);
-  if(!exact(data,['format','items'])||data.format!==FORMAT||!Array.isArray(data.items)||data.items.length>MAX)throw Error('schema');
-  const counts=new Map();for(const item of data.items)if(valid(item))counts.set(item.id,(counts.get(item.id)||0)+1);
-  const items=data.items.filter(item=>valid(item)&&counts.get(item.id)===1);
+  if(!exact(data,['format','items'])||data.format!==(version2?'atlas-synthetic-favorites-v2':OLD_FORMAT)||!Array.isArray(data.items)||data.items.length>MAX)throw Error('schema');
+  const counts=new Map();for(const item of data.items)if(valid(item,version2))counts.set(item.id,(counts.get(item.id)||0)+1);
+  const items=data.items.filter(item=>valid(item,version2)&&counts.get(item.id)===1);
   return {status:items.length===data.items.length?'ok':'partial',items};
  }catch{return {status:'corrupt',items:[]}}
 }
@@ -59,26 +61,34 @@ function remove(id){return mutate(()=>{
 })}
 // Explicit all-or-nothing migration; mapping and targets verified by AtlasPreviewData.
 function migrationSnapshot(){
- try{const raw=localStorage.getItem(KEY);return {raw,...parseSaved(raw)}}catch{return {raw:null,status:'unavailable',items:[]}}
+ try{
+  if(!V2||localStorage.getItem(KEY)!==null)return {raw:null,status:'migration_initialized',items:[]};
+  const raw=localStorage.getItem(OLD_KEY);
+  return {raw,...parseSaved(raw,false)};
+ }catch{return {raw:null,status:'unavailable',items:[]}}
 }
 function migrate(expected,items){
- // Do not promise an atomic cross-tab migration in browsers without Web Locks.
+ if(!V2)return Promise.resolve({status:'invalid',items:read().items});
  if(!navigator.locks?.request)return Promise.resolve({status:'migration_lock_unavailable',items:read().items});
- return mutate(()=>{
- const current=read();if(current.status!=='ok')return current;
+ // Always acquire v1 then v2. Old cooperating writers only lock v1.
+ return navigator.locks.request(OLD_KEY,{mode:'exclusive'},()=>mutate(()=>{
+ const current=read();
  try{
-  if(typeof expected!=='string'||localStorage.getItem(KEY)!==expected||!Array.isArray(items)||
-     items.length!==current.items.length||items.length>MAX||!items.every(valid)||
+  const source=parseSaved(expected,false);
+  if(typeof expected!=='string'||localStorage.getItem(OLD_KEY)!==expected||localStorage.getItem(KEY)!==null||
+     source.status!=='ok'||!source.items.length||!Array.isArray(items)||
+     items.length!==source.items.length||items.length>MAX||!items.every(x=>valid(x,true))||
      new Set(items.map(x=>x.id)).size!==items.length)return {status:'migration_conflict',items:current.items};
-  if(!items.every(x=>/^synthetic:place:[a-f0-9]{32}$/.test(x.id)))return {status:'migration_conflict',items:current.items};
   const slots=BACKUPS.map(key=>({key,raw:localStorage.getItem(key)}));
   const slot=slots.find(s=>s.raw===expected)||slots.find(s=>s.raw===null);
   if(!slot)return {status:'backup_exists',items:current.items};
   if(slot.raw===null)localStorage.setItem(slot.key,expected);
-  if(localStorage.getItem(slot.key)!==expected||localStorage.getItem(KEY)!==expected)return {status:'write_failed',items:current.items};
+  if(localStorage.getItem(slot.key)!==expected||localStorage.getItem(OLD_KEY)!==expected||localStorage.getItem(KEY)!==null)return {status:'write_failed',items:current.items};
+  // Copy only: never write or delete the v1 list.
   return write(items);
  }catch{return {status:'write_failed',items:current.items}}
-})}
+ })).catch(()=>({status:'write_failed',items:read().items}));
+}
 function resetCorrupt(){return mutate(()=>{
  const current=read();if(!['corrupt','partial'].includes(current.status))return current;
  try{
@@ -150,10 +160,10 @@ function renderPanel(){
   actions.append(open,del);card.append(actions);panel.append(card);
  }
 }
-window.addEventListener('storage',e=>{if(e.key===KEY||BACKUPS.includes(e.key)||e.key===null)notify()});
+window.addEventListener('storage',e=>{if(e.key===KEY||(V2&&e.key===OLD_KEY)||BACKUPS.includes(e.key)||e.key===null)notify()});
 window.addEventListener('atlas-favorites-change',renderPanel);
 const reset=document.getElementById('favorites-reset');
 if(reset)reset.addEventListener('click',async()=>{if(confirm('Ham liste yedeklensin ve yalnız geçerli favoriler korunsun mu?')){const result=await resetCorrupt();if(result.status!=='ok')document.getElementById('favorites-status').textContent=message(result.status)}});
-globalThis.AtlasFavorites=Object.freeze({read,toggle,remove,message,renderPanel,matches,migrationSnapshot,migrate});
+globalThis.AtlasFavorites=Object.freeze({read,toggle,remove,message,renderPanel,matches,migrationSnapshot,migrate,version:V2?2:1});
 renderPanel();
 })();
