@@ -430,7 +430,7 @@ function showAbout(open){
 if(!['file:','content:'].includes(location.protocol)){
  $('locked').hidden=false;$('app').hidden=true;
 }else{
- for(const p of config.provinces){province.append(option(p.name,p.name));$('extra-city').append(option(p.name,p.name))}province.value='Sakarya';
+ for(const p of config.provinces){province.append(option(p.name,p.name));$('extra-city').append(option(p.name,p.name))}province.value='Gaziantep';
  $('add-city').onclick=()=>{const p=$('extra-city').value;if(p===province.value||extraCities.has(p))return;if(selectedCities().length>=8){$('status').textContent='En fazla 8 il seç.';return}extraCities.add(p);renderCities();clear()};
  type.append(option('all','Tümü'));for(const [k,v] of Object.entries(types))type.append(option(k,v));type.value='gezi';
  $('result-type').append(option('','Tüm türler'));for(const [k,v] of Object.entries(types))$('result-type').append(option(k,v));

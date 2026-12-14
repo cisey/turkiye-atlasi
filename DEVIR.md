@@ -85,3 +85,7 @@ Ana ekranda Diğer iller, rota planlama, JSON dosya araçları ve boş konum şe
 
 ## 14 Aralık 2026 — Lezzet sıralama menüsü sadeleştirildi
 Kullanıcı talebiyle Lezzet bölümünden Varsayılan, Alfabetik ve Kaynak sırası kaldırıldı. Altı seçenek: Güvenilir Skor (ilk ve otomatik seçilen), Meşhurluk Skoru, Yakın ve İyi, En yakın, En yüksek puan, En çok yorum. Diğer atlas türlerinin sıralamaları korunur; Tümü içinde Lezzet seçildiğinde aynı altı seçenek gelir. Konum izni alınamazsa Lezzet için Güvenilir Skor'a dönülür. JS syntax ve seçenek listesi kontrolü PASS; Android doğrulaması bekleniyor. Sıradaki: Yolculuk ekranı/harita gerçek cihaz doğrulaması.
+
+
+## 14 Aralık 2026 — Varsayılan il
+Kullanıcı talebiyle yerel uygulamanın başlangıç ili Sakarya yerine Gaziantep oldu. Diğer seçimler ve algoritmalar değişmedi. JS syntax PASS; Android doğrulaması bekleniyor.
