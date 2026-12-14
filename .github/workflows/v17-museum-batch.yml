@@ -1,17 +1,10 @@
 name: V17 gerçek müze batch incelemesi
 on:
   workflow_dispatch:
-  push:
-    branches: [asama-1-mobil]
-    paths:
-      - '.github/workflows/v17-museum-batch.yml'
 permissions:
   contents: read
 jobs:
   review:
-    # Explicit one-time request; routine commits do not fetch external data.
-    if: >-
-      github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'v0.1: run explicitly requested pinned museum boundary review'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

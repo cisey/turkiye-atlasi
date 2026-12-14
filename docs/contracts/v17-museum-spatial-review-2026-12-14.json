@@ -1,0 +1,648 @@
+{
+  "commit": "7ab2766d4c71565a7cc6867d303a13a32d0081b2",
+  "run_id": 49336572189,
+  "job_id": 151819926657,
+  "reviewed_on": "2026-12-14",
+  "audit": [
+    {
+      "entity_sha256": "116c547d34543b3ad071e30506162ec7aaf5f09c9b085ac317998fce42f50ae8",
+      "province_hints": [
+        "41"
+      ],
+      "qid": "Q5237722",
+      "reason": "category_review_required",
+      "revision": 2578164711,
+      "spatial": {
+        "map_location_verified": false,
+        "p131": [
+          "Q129649"
+        ],
+        "p31": [
+          "Q130326199",
+          "Q174736",
+          "Q575727"
+        ],
+        "precision_degrees": [
+          0.011859747114577
+        ],
+        "publication_approved": false,
+        "source_district_claim_verified": false,
+        "status": "province_near_boundary_review"
+      },
+      "status": "quarantine"
+    },
+    {
+      "entity_sha256": "f03fa2db1439f9df619300a6ddfc0a4fb8c6b7dac9823ab7653ff9e665e09a87",
+      "has_coordinate_candidate": true,
+      "province_hints": [
+        "41"
+      ],
+      "qid": "Q6009286",
+      "revision": 2350386607,
+      "spatial": {
+        "map_location_verified": false,
+        "p131": [
+          "Q129649"
+        ],
+        "p31": [
+          "Q33506",
+          "Q35112127"
+        ],
+        "precision_degrees": [
+          0.000001
+        ],
+        "publication_approved": false,
+        "source_district_claim_verified": false,
+        "status": "province_and_district_geometry_match"
+      },
+      "status": "review_candidate"
+    },
+    {
+      "entity_sha256": "e3955b2978e2e2c896362d7ce0c58f99d6ed3c94b02d8ed698bb8213c1a5ddc7",
+      "province_hints": [
+        "41"
+      ],
+      "qid": "Q106114079",
+      "reason": "category_review_required",
+      "revision": 2578161088,
+      "spatial": {
+        "map_location_verified": false,
+        "p131": [
+          "Q129649",
+          "Q83965"
+        ],
+        "p31": [
+          "Q3499307"
+        ],
+        "precision_degrees": [
+          1e-8
+        ],
+        "publication_approved": false,
+        "source_district_claim_verified": false,
+        "status": "province_and_district_geometry_match"
+      },
+      "status": "quarantine"
+    },
+    {
+      "entity_sha256": "a1866590080609205cd9c0fd03079c08d6e59891541d4c6bf62d7d5617595aef",
+      "province_hints": [
+        "41"
+      ],
+      "qid": "Q27890315",
+      "reason": "category_review_required",
+      "revision": 2564776604,
+      "spatial": {
+        "map_location_verified": false,
+        "p131": [
+          "Q83965"
+        ],
+        "p31": [
+          "Q26944999"
+        ],
+        "precision_degrees": [
+          0.001
+        ],
+        "publication_approved": false,
+        "source_district_claim_verified": false,
+        "status": "province_and_district_geometry_match"
+      },
+      "status": "quarantine"
+    },
+    {
+      "entity_sha256": "908dcf8b55480ad9db30220b628d5f331cb6204280ab2dbb2f91655f55f65b11",
+      "has_coordinate_candidate": true,
+      "province_hints": [
+        "41"
+      ],
+      "qid": "Q28197519",
+      "revision": 2578165491,
+      "spatial": {
+        "map_location_verified": false,
+        "p131": [
+          "Q129649"
+        ],
+        "p31": [
+          "Q33506"
+        ],
+        "precision_degrees": [
+          0.001
+        ],
+        "publication_approved": false,
+        "source_district_claim_verified": false,
+        "status": "province_and_district_geometry_match"
+      },
+      "status": "review_candidate"
+    },
+    {
+      "entity_sha256": "5dabca3b0b4d3b3afa9fdda43515ce0d6997092dfc4e284c2cbbd94aae84c267",
+      "has_coordinate_candidate": true,
+      "province_hints": [
+        "41"
+      ],
+      "qid": "Q106624186",
+      "revision": 2578161097,
+      "spatial": {
+        "map_location_verified": false,
+        "p131": [
+          "Q129649"
+        ],
+        "p31": [
+          "Q33506"
+        ],
+        "precision_degrees": [
+          0.000001
+        ],
+        "publication_approved": false,
+        "source_district_claim_verified": false,
+        "status": "province_and_district_geometry_match"
+      },
+      "status": "review_candidate"
+    },
+    {
+      "entity_sha256": "0a567e4a4f6e2b14deaeea017d4f44738ae079f528339c6e01835d92f88e087f",
+      "has_coordinate_candidate": true,
+      "province_hints": [
+        "41"
+      ],
+      "qid": "Q106858914",
+      "revision": 2510666626,
+      "spatial": {
+        "map_location_verified": false,
+        "p131": [
+          "Q1958515",
+          "Q6746391"
+        ],
+        "p31": [
+          "Q207694",
+          "Q33506"
+        ],
+        "precision_degrees": [
+          0.000001
+        ],
+        "publication_approved": false,
+        "source_district_claim_verified": false,
+        "status": "province_and_district_geometry_match"
+      },
+      "status": "review_candidate"
+    },
+    {
+      "entity_sha256": "4301ddd3f4305aa8ef730c7ba693ab4e24cd4a879f479daba8f8ddc1406bdcf6",
+      "has_coordinate_candidate": true,
+      "province_hints": [
+        "41"
+      ],
+      "qid": "Q108802041",
+      "revision": 2578161140,
+      "spatial": {
+        "map_location_verified": false,
+        "p131": [
+          "Q2670796"
+        ],
+        "p31": [
+          "Q33506"
+        ],
+        "precision_degrees": [
+          1e-7
+        ],
+        "publication_approved": false,
+        "source_district_claim_verified": false,
+        "status": "province_and_district_geometry_match"
+      },
+      "status": "review_candidate"
+    },
+    {
+      "entity_sha256": "b7e99bcda0c999428710094e6f0d1f7e9c3ad78b1bc2a2665eacb50f15a048bc",
+      "has_coordinate_candidate": true,
+      "province_hints": [
+        "41"
+      ],
+      "qid": "Q101265669",
+      "revision": 1584772649,
+      "spatial": {
+        "map_location_verified": false,
+        "p131": [
+          "Q3623873"
+        ],
+        "p31": [
+          "Q33506",
+          "Q83405"
+        ],
+        "precision_degrees": [
+          0.0002777777777777778
+        ],
+        "publication_approved": false,
+        "source_district_claim_verified": false,
+        "status": "province_and_district_geometry_match"
+      },
+      "status": "review_candidate"
+    },
+    {
+      "entity_sha256": "8004df2a57524e9ceff83ae7d6396c891631c339195110ffb82a3d5e5c9dcfa8",
+      "has_coordinate_candidate": true,
+      "province_hints": [
+        "41"
+      ],
+      "qid": "Q104669707",
+      "revision": 2466244110,
+      "spatial": {
+        "map_location_verified": false,
+        "p131": [
+          "Q129649",
+          "Q1958650"
+        ],
+        "p31": [
+          "Q33506",
+          "Q35112127",
+          "Q522124"
+        ],
+        "precision_degrees": [
+          1e-8
+        ],
+        "publication_approved": false,
+        "source_district_claim_verified": false,
+        "status": "province_and_district_geometry_match"
+      },
+      "status": "review_candidate"
+    },
+    {
+      "entity_sha256": "6a3503d48d32959d8a6fd6f31764de32d4159b914454cb67c1926d402b4c0b6a",
+      "has_coordinate_candidate": true,
+      "province_hints": [
+        "41"
+      ],
+      "qid": "Q132681939",
+      "revision": 2578163037,
+      "spatial": {
+        "map_location_verified": false,
+        "p131": [
+          "Q129649"
+        ],
+        "p31": [
+          "Q33506"
+        ],
+        "precision_degrees": [
+          0.00001
+        ],
+        "publication_approved": false,
+        "source_district_claim_verified": false,
+        "status": "province_near_boundary_review"
+      },
+      "status": "review_candidate"
+    },
+    {
+      "entity_sha256": "3100e92a7685014e0990e9a615ad6858e1330e3a7c1cc7c89d957df15eab173b",
+      "has_coordinate_candidate": true,
+      "province_hints": [
+        "41"
+      ],
+      "qid": "Q118955894",
+      "revision": 2578161874,
+      "spatial": {
+        "map_location_verified": false,
+        "p131": [
+          "Q129649"
+        ],
+        "p31": [
+          "Q33506"
+        ],
+        "precision_degrees": [
+          0.00001
+        ],
+        "publication_approved": false,
+        "source_district_claim_verified": false,
+        "status": "province_and_district_geometry_match"
+      },
+      "status": "review_candidate"
+    },
+    {
+      "entity_sha256": "c23c1d51d970613386ccfd8b8aaaa0e5e197d99fea3bdd8a52a6ab4b02c591f4",
+      "has_coordinate_candidate": true,
+      "province_hints": [
+        "41"
+      ],
+      "qid": "Q132681828",
+      "revision": 2578162448,
+      "spatial": {
+        "map_location_verified": false,
+        "p131": [
+          "Q2578786"
+        ],
+        "p31": [
+          "Q33506"
+        ],
+        "precision_degrees": [
+          0.00001
+        ],
+        "publication_approved": false,
+        "source_district_claim_verified": false,
+        "status": "province_and_district_geometry_match"
+      },
+      "status": "review_candidate"
+    },
+    {
+      "entity_sha256": "732a0f7f7e78f48e1a130b23ee69a7b7d02c038c209aa70c4df332576de719d5",
+      "has_coordinate_candidate": true,
+      "province_hints": [
+        "41"
+      ],
+      "qid": "Q132681829",
+      "revision": 2578162457,
+      "spatial": {
+        "map_location_verified": false,
+        "p131": [
+          "Q129649"
+        ],
+        "p31": [
+          "Q33506"
+        ],
+        "precision_degrees": [
+          0.00001
+        ],
+        "publication_approved": false,
+        "source_district_claim_verified": false,
+        "status": "province_and_district_geometry_match"
+      },
+      "status": "review_candidate"
+    },
+    {
+      "entity_sha256": "63273f5c5b5764a40d3e3cb9116c72d25d05c4025211588590af7c9196cd6869",
+      "has_coordinate_candidate": true,
+      "province_hints": [
+        "41"
+      ],
+      "qid": "Q132681998",
+      "revision": 2578163331,
+      "spatial": {
+        "map_location_verified": false,
+        "p131": [
+          "Q129649"
+        ],
+        "p31": [
+          "Q33506"
+        ],
+        "precision_degrees": [
+          0.00001
+        ],
+        "publication_approved": false,
+        "source_district_claim_verified": false,
+        "status": "province_and_district_geometry_match"
+      },
+      "status": "review_candidate"
+    },
+    {
+      "entity_sha256": "608e517189b0964a6b0fd069e2d7f0cb83c5ba0c36624cfde686719bc758f0c8",
+      "has_coordinate_candidate": true,
+      "province_hints": [
+        "54"
+      ],
+      "qid": "Q6047922",
+      "revision": 2578164945,
+      "spatial": {
+        "map_location_verified": false,
+        "p131": [
+          "Q1966518"
+        ],
+        "p31": [
+          "Q33506"
+        ],
+        "precision_degrees": [
+          0.000001
+        ],
+        "publication_approved": false,
+        "source_district_claim_verified": false,
+        "status": "province_and_district_geometry_match"
+      },
+      "status": "review_candidate"
+    },
+    {
+      "entity_sha256": "44b19171b90a3d2174a353e049b689b13f783af19c800ef085087c2b99b7b764",
+      "has_coordinate_candidate": true,
+      "province_hints": [
+        "54"
+      ],
+      "qid": "Q28136525",
+      "revision": 2578165464,
+      "spatial": {
+        "map_location_verified": false,
+        "p131": [
+          "Q175323"
+        ],
+        "p31": [
+          "Q33506"
+        ],
+        "precision_degrees": [
+          0.001
+        ],
+        "publication_approved": false,
+        "source_district_claim_verified": false,
+        "status": "province_and_district_geometry_match"
+      },
+      "status": "review_candidate"
+    },
+    {
+      "entity_sha256": "44a51ba4805bc1fd75dd54ba2f177152a7d213bdd7e72b98d2fba82525eadfd6",
+      "has_coordinate_candidate": true,
+      "province_hints": [
+        "54"
+      ],
+      "qid": "Q20476230",
+      "revision": 2578165302,
+      "spatial": {
+        "map_location_verified": false,
+        "p131": [
+          "Q2248743"
+        ],
+        "p31": [
+          "Q16735822",
+          "Q33506"
+        ],
+        "precision_degrees": [
+          0.000001
+        ],
+        "publication_approved": false,
+        "source_district_claim_verified": false,
+        "status": "province_and_district_geometry_match"
+      },
+      "status": "review_candidate"
+    },
+    {
+      "entity_sha256": "23e56ddfdf19751de7a03ccc129e49a7b43479db435a5fc9aa5ab66adff63c3c",
+      "has_coordinate_candidate": false,
+      "province_hints": [
+        "41"
+      ],
+      "qid": "Q109518485",
+      "revision": 2578161316,
+      "spatial": {
+        "map_location_verified": false,
+        "p131": [
+          "Q129649"
+        ],
+        "p31": [
+          "Q33506"
+        ],
+        "precision_degrees": [],
+        "publication_approved": false,
+        "source_district_claim_verified": false,
+        "status": "coordinate_missing"
+      },
+      "status": "review_candidate"
+    },
+    {
+      "entity_sha256": "4a05f7102a987500032bcd6269a8e74e4f231052777898d2810cdae8cb77ad13",
+      "has_coordinate_candidate": true,
+      "province_hints": [
+        "41"
+      ],
+      "qid": "Q132681766",
+      "revision": 2484598575,
+      "spatial": {
+        "map_location_verified": false,
+        "p131": [
+          "Q129649"
+        ],
+        "p31": [
+          "Q33506",
+          "Q35112127",
+          "Q83405"
+        ],
+        "precision_degrees": [
+          0.00001
+        ],
+        "publication_approved": false,
+        "source_district_claim_verified": false,
+        "status": "province_and_district_geometry_match"
+      },
+      "status": "review_candidate"
+    },
+    {
+      "entity_sha256": "82fe5f8cf9a1bc6277459c21b57b8cba1b014cd8013f27f6af90ab2f2785b7e0",
+      "has_coordinate_candidate": true,
+      "province_hints": [
+        "41"
+      ],
+      "qid": "Q132681785",
+      "revision": 2350350693,
+      "spatial": {
+        "map_location_verified": false,
+        "p131": [
+          "Q129649"
+        ],
+        "p31": [
+          "Q33506",
+          "Q35112127"
+        ],
+        "precision_degrees": [
+          0.00001
+        ],
+        "publication_approved": false,
+        "source_district_claim_verified": false,
+        "status": "province_and_district_geometry_match"
+      },
+      "status": "review_candidate"
+    },
+    {
+      "entity_sha256": "ce96fd001e8695cf1eb221899d01d17600eecd69db8b302884243701387abbed",
+      "has_coordinate_candidate": true,
+      "province_hints": [
+        "41"
+      ],
+      "qid": "Q132681830",
+      "revision": 2578162462,
+      "spatial": {
+        "map_location_verified": false,
+        "p131": [
+          "Q2248693"
+        ],
+        "p31": [
+          "Q33506"
+        ],
+        "precision_degrees": [
+          0.00001
+        ],
+        "publication_approved": false,
+        "source_district_claim_verified": false,
+        "status": "province_and_district_geometry_match"
+      },
+      "status": "review_candidate"
+    },
+    {
+      "entity_sha256": "2cf2acbdbb8af3dcc01a16b2249e858cd5c76b2c842683d876a3b52d7b90abeb",
+      "has_coordinate_candidate": true,
+      "province_hints": [
+        "41"
+      ],
+      "qid": "Q132681999",
+      "revision": 2578163337,
+      "spatial": {
+        "map_location_verified": false,
+        "p131": [
+          "Q129649"
+        ],
+        "p31": [
+          "Q33506"
+        ],
+        "precision_degrees": [
+          0.00001
+        ],
+        "publication_approved": false,
+        "source_district_claim_verified": false,
+        "status": "province_and_district_geometry_match"
+      },
+      "status": "review_candidate"
+    },
+    {
+      "entity_sha256": "f559ee8d80eecd9fd141689c09745f7e93a9bf6bc3e52d6616cd505214982d6f",
+      "has_coordinate_candidate": true,
+      "province_hints": [
+        "41"
+      ],
+      "qid": "Q132682000",
+      "revision": 2578163345,
+      "spatial": {
+        "map_location_verified": false,
+        "p131": [
+          "Q27162"
+        ],
+        "p31": [
+          "Q33506"
+        ],
+        "precision_degrees": [
+          0.00001
+        ],
+        "publication_approved": false,
+        "source_district_claim_verified": false,
+        "status": "province_and_district_geometry_match"
+      },
+      "status": "review_candidate"
+    }
+  ],
+  "boundary_revisions": {
+    "41": "sha256:f7ff5d26a46391550115ed1b3c71a32549c624cca7cb8c349f36558a61d6d4e1",
+    "54": "sha256:6c71e5a820160c55e2e94ed3f08d6e62ecc36e9fe173ac0ca1a45aa0686b69e7",
+    "il": "sha256:560d61f85fcb8a8f28a1f910fe1ffa898b816ac547204a158787683b5a9f409a"
+  },
+  "discovery_sha256": null,
+  "discovery_status": "pinned_manifest",
+  "excluded": 0,
+  "format": "atlas-v17-unpublished-review-v1",
+  "institution_verified": 0,
+  "license": "CC0-1.0",
+  "license_reference": "https://www.wikidata.org/wiki/Wikidata:Licensing",
+  "local_review_rows": 24,
+  "map_location_verified": 0,
+  "navigation_approved": 0,
+  "publication_approved": false,
+  "published_records": 0,
+  "quarantine": 3,
+  "reference_revision": "sha256:2279fb7da51f15a87af051a58641e9f4e6f1afd738b59ff182cdba5d76e296de",
+  "requested": 24,
+  "review_candidates": 21,
+  "source": "wikidata",
+  "source_snapshot_sha256": "457041ca1bc811854af5228d5d1a7482bba84578482636d5b953cc4c427d8f21",
+  "spatial_counts": {
+    "coordinate_missing": 1,
+    "province_and_district_geometry_match": 21,
+    "province_near_boundary_review": 2
+  }
+}
