@@ -141,7 +141,8 @@ def verify_release(root,payload):
 
 def build(root, *, identity_v2=False):
     root=Path(root)
-    if root.name!="preview-data" or root.is_symlink():
+    expected_name="identity-preview-data" if identity_v2 else "preview-data"
+    if root.name!=expected_name or root.is_symlink():
         raise ValueError("preview_output_directory")
     if identity_v2:
         from scripts.identity_preview import assemble_identity_preview
@@ -185,7 +186,7 @@ def build(root, *, identity_v2=False):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("output",type=Path,help="isolated preview-data directory")
+    p.add_argument("output",type=Path,help="preview-data (v1) or identity-preview-data (v2) directory")
     p.add_argument("--identity-v2", action="store_true", help="isolated V13 synthetic identity package")
     a=p.parse_args()
     report=build(a.output, identity_v2=a.identity_v2)
