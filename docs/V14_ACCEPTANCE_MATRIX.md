@@ -76,3 +76,6 @@ doğrulanmalı; V16 gerçek pilot ve yayın kilidi değişmez.
 
 ## CI kapsamı takip sonucu — 14 Aralık 2026
 49276197929 (3/3), 49276206451 (2/2), 49276215765 (4/4), 49276222537 (3/3): bütün 12 görev success. Bu push regresyonudur; gerçek PR/main tetiklemesi veya zorunlu dal koruması kabulü değildir. 312 ayrı Python testi sayısına tekrar koşuları eklenmez.
+
+## Favori geçişi — çevrimdışı köprü (14 Aralık)
+[sabit fixture köprüsü](FAVORITE_BRIDGE.md) eklendi: V1/V2 exact snapshot + V13 ledger alias, bağımsız yeniden üretilen V3 hedefi, 5 review + 1 retain. Sıralı ID evreni ve rehashed foreign target reddi. CI49277754396 Python adımı ve 10k/200k baseline başarılı; bütün koşu ve test sayısı logu bekliyor. V14-005 kısmi: gerçek storage migrasyonu, unknown-district/lifecycle kapsamı, browser ve CAS/kota/çakışma testleri açık.
