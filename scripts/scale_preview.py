@@ -7,6 +7,7 @@ import json
 import re
 import resource
 import time
+import unicodedata
 
 FORMAT = "atlas-synthetic-scale-v3"
 KINDS = ("gezi", "lezzet", "akaryakit", "sarj")
@@ -22,6 +23,29 @@ LOCK = {"format": FORMAT, "synthetic": True, "publication_approved": False}
 def encode(doc):
     return (json.dumps(doc, ensure_ascii=False, sort_keys=True,
                        separators=(",", ":"), allow_nan=False) + "\n").encode()
+
+
+def decode(raw):
+    """Strict canonical JSON parsing for untrusted synthetic package bytes."""
+    require(isinstance(raw, bytes) and len(raw) <= MAX_PART, "part_budget")
+
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            require(key not in result, "duplicate_json_key")
+            result[key] = value
+        return result
+
+    def reject_constant(_):
+        raise ValueError("json_constant")
+
+    try:
+        value = json.loads(raw.decode("utf-8"), object_pairs_hook=unique,
+                           parse_constant=reject_constant)
+        require(encode(value) == raw, "part_encoding")
+        return value
+    except (RecursionError, UnicodeError, OverflowError) as exc:
+        raise ValueError("json_encoding") from exc
 
 
 def digest(raw):
@@ -62,7 +86,8 @@ def valid_record(r):
             re.fullmatch("demo-" + r["province_code"] + "-[1-4]", r["district_id"]),
             "record_district")
     require(isinstance(r["name"], str) and r["name"].startswith("Sentetik ") and
-            len(r["name"]) <= 512 and not any(ord(c) < 32 for c in r["name"]),
+            len(r["name"]) <= 512 and r["name"] == r["name"].strip() and
+            not any(unicodedata.category(c) in ("Cc", "Cf", "Cs", "Co", "Cn") for c in r["name"]),
             "record_name")
     require(type(r["lat"]) in (int, float) and 35 <= r["lat"] <= 43 and
             type(r["lon"]) in (int, float) and 25 <= r["lon"] <= 46, "record_coordinate")
@@ -145,7 +170,16 @@ def assemble(records):
 
 
 def verify(index, payload):
+    """Reject malformed input with a controlled ValueError."""
+    try:
+        return _verify(index, payload)
+    except (KeyError, TypeError, AttributeError, RecursionError, UnicodeError, OverflowError) as exc:
+        raise ValueError("package_schema") from exc
+
+
+def _verify(index, payload):
     """Traverse every referenced file and compare independent record/identity coverage."""
+    require(isinstance(payload, dict), "payload_schema")
     require(isinstance(index, dict) and set(index) ==
             set(LOCK) | {"published_records", "count", "provinces", "identity", "release"}, "root_schema")
     require(all(index[k] == v for k, v in LOCK.items()) and
@@ -165,7 +199,7 @@ def verify(index, payload):
         require(isinstance(raw, bytes) and len(raw) <= MAX_PART and digest(raw) == desc["sha256"],
                 "part_digest")
         require(type(desc["count"]) is int and desc["count"] > 0, "descriptor_count")
-        doc = json.loads(raw)
+        doc = decode(raw)
         require(isinstance(doc, dict) and encode(doc) == raw and
                 doc.get("format") == FORMAT and doc.get("synthetic") is True and
                 doc.get("publication_approved") is False, "part_schema")
