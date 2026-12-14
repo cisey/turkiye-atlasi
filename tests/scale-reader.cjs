@@ -6,7 +6,7 @@ const vm=require('node:vm');
 const temp=fs.mkdtempSync(path.join(os.tmpdir(),'atlas-v3-'));
 const root=path.join(temp,'scale-preview-data');
 const base='http://127.0.0.1/turkiye-atlasi/scale-preview-data/';
-const requests=[];let corrupt=null,stall=false,fastTimeout=false;
+const requests=[];let corrupt=null,stall=false,fastTimeout=false,duplicateRoot=false;
 (async()=>{
  execFileSync('python3',['-m','scripts.scale_release',root,'--count','10000'],{stdio:'pipe'});
  const context={crypto:webcrypto,TextEncoder,TextDecoder,Uint8Array,URL,AbortController,clearTimeout,setTimeout:(fn,ms)=>setTimeout(fn,fastTimeout?30:ms),location:{href:'http://127.0.0.1/turkiye-atlasi/scale-demo.html'},
@@ -15,11 +15,20 @@ const requests=[];let corrupt=null,stall=false,fastTimeout=false;
    const relative=url.href.slice(base.length);requests.push(relative);
    if(stall)return new Promise((_,reject)=>options.signal.addEventListener('abort',()=>reject(options.signal.reason),{once:true}));
    const raw=fs.readFileSync(path.join(root,relative));
+   if(duplicateRoot&&relative==='index.json')return new Response('{"count":0,'+raw.toString('utf8').slice(1));
    return new Response(corrupt&&relative.includes(corrupt)?Buffer.from('{}'):raw);
   }};
  vm.createContext(context);vm.runInContext(fs.readFileSync('js/scale-reader.js','utf8'),context);
  const api=context.AtlasScaleReader,reader=await api.open();
  assert.equal(reader.index.count,10000);assert.equal(requests.length,1);
+ // Strict JSON must reject duplicate keys even when the final value is valid.
+ for(const bad of ['{"x":1,"x":2}',String.raw`{"outer":[{"x":1,"\u0078":2}]}`,'{"x":1e999}','[1,]','{"x":01}']){
+  assert.throws(()=>api.parseJSON(bad),/duplicate_json_key|json_number|json_syntax/);
+ }
+ assert.throws(()=>api.parseJSON('['.repeat(66)+'0'+']'.repeat(66)),/json_depth/);
+ assert.equal(api.parseJSON('{"x":40.0,"y":1e2,"label":"Sentetik \\"örnek\\""}').x,40);
+ assert.equal(api.parseJSON('{"a":{"x":1},"b":{"x":2}}').b.x,2);
+
  assert.ok(Object.isFrozen(reader.index));
  const directory=await reader.province('41');
  const group=directory.groups[0];
@@ -55,6 +64,7 @@ const requests=[];let corrupt=null,stall=false,fastTimeout=false;
  corrupt='/identity/';await assert.rejects(cold.resolve(id),/part_digest/);
  corrupt='index.json';await assert.rejects(api.open(),/root_schema/);
  corrupt=null;
+ duplicateRoot=true;await assert.rejects(api.open(),/duplicate_json_key/);duplicateRoot=false;
  const trusted='8dae068342623460bb974847e3b53d63b4c71a5c28659c08d092ac127d44d4b0';
  assert.equal((await api.open(undefined,{expectedRelease:trusted})).index.release,trusted);
  await assert.rejects(api.open(undefined,{expectedRelease:'0'.repeat(64)}),/root_pin_mismatch/);
