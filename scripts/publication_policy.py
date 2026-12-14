@@ -12,6 +12,7 @@ REVISION=re.compile(r"sha256:[0-9a-f]{64}")
 FIELDS={"id","source","source_id","name","province_code","district_id","district_name",
         "lat","lon","type","category","brand","operator","status","rating","review_count",
         "place_id","maps_url","description","image_url","geometry",
+        "access_lat","access_lon","access_mode","access_role",
         "muzekart","donem","donem_kaynagi","charge_kw","charge_type","station_features","source_commit","updated_at"}
 # Dependencies may refer to raw input fields or explicit derivation rules. Outputs remain FIELDS.
 DEPENDENCY_FIELDS=FIELDS | {"raw.id","raw.name","raw.city","raw.district","raw.lat","raw.lon",
