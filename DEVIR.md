@@ -93,3 +93,5 @@ Kullanıcı talebiyle yerel uygulamanın başlangıç ili Sakarya yerine Gaziant
 - Tema: Lezzet Atlası koyu renk değişkenleri aktarıldı; açık mod kullanıcı talebiyle krem (#f8f3e8), kaynak açık tema aslında gri. Başlıkta güneş/ay düğmesi, localStorage destekleniyorsa tercih saklanır. JS syntax PASS; Android görsel kontrolü bekleniyor.
 
 - Kullanıcı onayıyla AGENTS.md kota tasarrufu kuralları güncellendi; küçük UI değişiklikleri için tam belge taraması ve tekrarlı denetim yok. Sıradaki: Yolculuk haritası ve rota akışı.
+
+- Android geri bildirimi: Adapazarı–Nizip 1046,9 km OSRM ve 13 il önerisi başarılı; 8 il sınırı listeyi engelledi. Yolculukta rota mevcutken il sınırı kaldırıldı, önerilen iller otomatik yüklenir (sıralı işler), sonuç türü ve temel filtreler yolculuk görünümünde erişilebilir. Rota metinleri kısaltıldı. JS syntax PASS; 13 il canlı yükleme/Android henüz doğrulanmadı. Harita sorunu açık.
