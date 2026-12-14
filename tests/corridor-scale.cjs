@@ -46,7 +46,15 @@ function matcher({points,radius,kind}){
   const t=performance.now(),choice=api.select(pages,route.points,route.radius,route.kind);
   const selectMs=performance.now()-t;
   assert.ok(choice.selected.length<=4&&choice.selectedRecords<=1000);
-  return {route,choice,selectMs,match:matcher(route),selected:new Set(choice.selected.map(api.key)),truthPages:0,truthRecords:0,bboxPages:0,selectedTruthRecords:0,selectedRawBytes:0};
+  const ordered=api.candidates(pages,route.points,route.radius,route.kind);
+  const scanned=new Set();let offset=0,batches=0;
+  while(offset<ordered.length){
+   const chunk=api.batch(ordered,offset);assert.ok(chunk.selected.length<=4&&chunk.selectedRecords<=1000&&chunk.next>offset);
+   for(const p of chunk.selected){assert.ok(!scanned.has(api.key(p)));scanned.add(api.key(p))}
+   offset=chunk.next;batches++;
+  }
+  assert.equal(scanned.size,choice.candidatePages);
+  return {route,choice,selectMs,match:matcher(route),selected:new Set(choice.selected.map(api.key)),scanned,batches,truthPages:0,truthRecords:0,bboxPages:0,selectedTruthRecords:0,selectedRawBytes:0,progressiveTruthRecords:0};
  });
  let records=0;
  for(const p of pages){
@@ -59,16 +67,17 @@ function matcher({points,radius,kind}){
    if(hit)c.bboxPages++;
    if(actual){assert.ok(hit,'bbox omitted a true match');c.truthPages++;c.truthRecords+=actual}
    if(c.selected.has(api.key(p))){c.selectedTruthRecords+=actual;c.selectedRawBytes+=rawPage.length}
+   if(c.scanned.has(api.key(p)))c.progressiveTruthRecords+=actual;
   }
  }
  assert.equal(records,index.count);
- for(const c of cases)assert.equal(c.bboxPages,c.choice.candidatePages);
+ for(const c of cases){assert.equal(c.bboxPages,c.choice.candidatePages);assert.equal(c.progressiveTruthRecords,c.truthRecords,'continuation must cover every true match')}
  console.log('CORRIDOR SCALE '+JSON.stringify({
   scenario,records,pages:pages.length,metadata_raw_bytes:raw.length,metadata_gzip_bytes:gzipSync(raw).length,
   build_verify_disk_ms:Math.round(buildMs),open_verify_ms:Number(openMs.toFixed(2)),
   routes:cases.map(c=>({name:c.route.name,radius_km:c.route.radius,kind:c.route.kind||'all',bbox_pages:c.bboxPages,
    true_pages:c.truthPages,true_records:c.truthRecords,selected_pages:c.choice.selected.length,omitted_pages:c.choice.omittedPages,
    selected_records:c.choice.selectedRecords,selected_true_records:c.selectedTruthRecords,selected_raw_bytes:c.selectedRawBytes,
-   select_ms:Number(c.selectMs.toFixed(2))})),synthetic:true,publication_approved:false
+   progressive_batches:c.batches,progressive_true_records:c.progressiveTruthRecords,select_ms:Number(c.selectMs.toFixed(2))})),synthetic:true,publication_approved:false
  }));
 })().catch(e=>{console.error(e);process.exitCode=1});
