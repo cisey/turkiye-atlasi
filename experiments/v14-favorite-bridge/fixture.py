@@ -14,9 +14,9 @@ def build(root):
     states = {e["id"]: registry.get(e["id"]) for e in registry.export()["events"]
               if e["op"] == "create"}
     unresolved = {e["v2"]["id"] for e in doc["entries"] if e["target_id"] is None}
-    assert set(rows).isdisjoint(unresolved)
-    assert set(rows) | unresolved == set(states)
-    assert all(s["status"] == "active" for s in states.values())
+    v3.require(set(rows).isdisjoint(unresolved), "bridge_coverage_overlap")
+    v3.require(set(rows) | unresolved == set(states), "bridge_coverage_missing")
+    v3.require(all(s["status"] == "active" for s in states.values()), "bridge_coverage_state")
     # Explicit coverage catalog: not a V14 lifecycle root, no ledger or aliases.
     doc["coverage"] = dict(active_projected=sorted(rows),
                            active_unresolved=sorted(unresolved))
