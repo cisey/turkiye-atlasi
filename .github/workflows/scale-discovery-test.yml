@@ -24,6 +24,8 @@ jobs:
       - run: PYTHONPATH=. python3 -m unittest discover -s experiments/v14-discovery -p 'test_*.py' -v
       - name: Verify bounded discovery reader
         run: |
+          node --check experiments/v14-discovery/corridor.js
+          node --unhandled-rejections=strict experiments/v14-discovery/corridor-test.cjs
           node --check experiments/v14-discovery/discovery-reader.js
           PYTHONPATH=. node --unhandled-rejections=strict experiments/v14-discovery/discovery-reader-test.cjs
       - run: PYTHONPATH=. python3 experiments/v14-discovery/discovery_benchmark.py
