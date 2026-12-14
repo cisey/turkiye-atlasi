@@ -1,0 +1,39 @@
+name: V14 bütünleşik sentetik sürüm
+on:
+  push:
+    branches: [asama-1-mobil]
+    paths:
+      - 'experiments/v14-bundle/**'
+      - 'experiments/v14-discovery/**'
+      - 'experiments/v14-lifecycle/**'
+      - 'scripts/scale_preview.py'
+      - 'scripts/scale_release.py'
+      - 'scripts/place_registry.py'
+      - 'js/scale-reader.js'
+      - '.github/workflows/scale-bundle-test.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: scale-bundle-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  PYTHONPATH: .:experiments/v14-lifecycle:experiments/v14-discovery:experiments/v14-bundle
+jobs:
+  contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s experiments/v14-bundle -p 'test_*.py' -v
+  disk-scale:
+    needs: contract
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 experiments/v14-bundle/bundle_benchmark.py
