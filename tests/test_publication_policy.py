@@ -81,11 +81,29 @@ class PublicationPolicyTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"duplicate_json_key"):
             load_policy(b'{"version":1,"version":1}')
 
-    def test_checked_in_policy_is_locked_and_approvals_are_pinned_cc0_only(self):
+    def test_checked_in_policy_is_locked_and_no_approved_fields(self):
         path=Path(__file__).resolve().parents[1]/"docs/contracts/publication-v1.json"
         d=load_policy(path.read_bytes())
         self.assertFalse(d["publication_enabled"])
         self.assertGreaterEqual(len(d["sources"]),13)
+        for source,s in d["sources"].items():
+            files=s["files"].items() if "files" in s else [(None,s)]
+            for file_id,item in files:
+                for field,r in item["fields"].items():
+                    self.assertNotEqual(r["status"],"approved")
+                    dependency=dep(field,source,item["revision"] or REV)
+                    if file_id is not None:
+                        dependency["file"]=file_id
+                    result=self.check({"name":[dependency]},d)
+                    self.assertNotIn("unknown_field",result["denied_fields"]["name"])
+                    self.assertFalse(result["declared_permissions_pass"])
+                    self.assertFalse(result["publication_approved"])
+
+    def test_v16_pilot_policy_is_locked_and_approvals_are_pinned_cc0_only(self):
+        path=Path(__file__).resolve().parents[1]/"docs/contracts/publication-v16-pilot.json"
+        d=load_policy(path.read_bytes())
+        self.assertFalse(d["publication_enabled"])
+        self.assertEqual(set(d["sources"]),{"wikidata"})
         allowed={"raw.wikidata."+k for k in ("qid","label_tr","p31","p131","p625")}
         approved=set()
         for source,s in d["sources"].items():
