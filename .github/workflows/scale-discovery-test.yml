@@ -28,6 +28,7 @@ jobs:
           node --unhandled-rejections=strict experiments/v14-discovery/corridor-test.cjs
           node --check experiments/v14-discovery/discovery-reader.js
           PYTHONPATH=. node --unhandled-rejections=strict experiments/v14-discovery/discovery-reader-test.cjs
+          PYTHONPATH=. node --unhandled-rejections=strict experiments/v14-discovery/discovery-reader-test.cjs --segmented
       - run: PYTHONPATH=. python3 experiments/v14-discovery/discovery_benchmark.py
   browser:
     runs-on: ubuntu-24.04
