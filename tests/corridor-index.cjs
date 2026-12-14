@@ -34,5 +34,21 @@ function hash(b){return createHash('sha256').update(b).digest('hex')}
  const dup=bytes({...doc,pages:[...pages.slice(0,-1),pages[0]]});await assert.rejects(api.open(dup,index,hash(dup)),/corridor_duplicate/);
  await assert.rejects(api.open(raw,{...index,release:'b'.repeat(64)},hash(raw)),/corridor_schema/);
  assert.throws(()=>api.select(verified,points,100),/corridor_selection/);
+ const diagonal=[{lat:39,lon:29},{lat:41,lon:31}];
+ const pointPage=['41','gezi','demo-41-1',2,1,3900000,3100000,3900000,3100000];
+ assert.equal(api.select([pointPage],diagonal,5).candidatePages,0,'far corner inside broad segment bbox is rejected');
+ const crossing=['41','gezi','demo-41-1',3,1,3999000,2999000,4001000,3001000];
+ assert.equal(api.select([crossing],diagonal,2).candidatePages,1);
+ const degenerate=[{lat:40,lon:30},{lat:40,lon:30}];
+ assert.equal(api.select([crossing],degenerate,2).candidatePages,1);
+ assert.equal(api.select([pointPage],degenerate,2).candidatePages,0);
+ const ordered=api.candidates(verified,points,5);
+ const first=api.batch(ordered),second=api.batch(ordered,first.next);
+ assert.equal(first.selected.length,4);assert.equal(first.remaining,1);assert.equal(first.done,false);
+ assert.equal(second.selected.length,1);assert.equal(second.done,true);
+ assert.equal(new Set([...first.selected,...second.selected].map(api.key)).size,5);
+ assert.throws(()=>api.batch(ordered,6),/corridor_cursor/);
+ assert.throws(()=>api.select(verified,points,5,'',['a','a']),/corridor_selection/);
+
  console.log('CORRIDOR INDEX PASS: pin, coverage, category, route bounds, page budget, exclusions');
 })().catch(e=>{console.error(e);process.exitCode=1});
