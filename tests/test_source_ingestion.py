@@ -171,3 +171,51 @@ class IngestionTests(unittest.TestCase):
         file=self.write("bad_type",[dict(FIXTURE["charge"][0],tip="unknown")])
         self.bindings[("charge",file[1],0)]={"kind":"sarj","station_id":"demo-station-"+"b"*32}
         self.assertEqual(self.review("charge",file)["rejected"][0]["reason"],"unknown_charge_type")
+
+
+    def test_lezzet_extra_rows_and_lineage(self):
+        row=dict(FIXTURE["lezzet"]["I"][0],id="0x9:0xa")
+        doc=dict(FIXTURE["lezzet"],ek=[row])
+        r=self.review("lezzet",self.write("extra",doc))
+        self.assertEqual(r["total"],len(doc["I"])+1)
+        self.assertEqual(r["source_collection_counts"],{"I":len(doc["I"]),"ek":1})
+        self.assertEqual(len(r["review_candidates"])+len(r["rejected"]),r["total"])
+        extra=r["review_candidates"][-1]
+        self.assertEqual(extra["row_origin"]["collection"],"ek")
+        self.assertEqual(extra["row_origin"]["collection_index"],0)
+        self.assertEqual(extra["row_origin"]["row_index"],len(doc["I"]))
+        self.assertIn("raw.root.ek",{x["field"] for x in extra["lineage"]["name"]})
+        self.assertNotIn("raw.root.I",{x["field"] for x in extra["lineage"]["name"]})
+        self.assertFalse(extra["permission"]["declared_permissions_pass"])
+        self.assertFalse(extra["publication_approved"])
+        self.assertEqual(r["candidate_unmapped_field_counts"]["s"],2)
+
+    def test_bad_extra_collection_is_not_silently_ignored(self):
+        for extra in (None,{}, "wrong",True):
+            with self.assertRaisesRegex(ValueError,"lezzet_extra_schema"):
+                self.review("lezzet",self.write("bad_extra",dict(FIXTURE["lezzet"],ek=extra)))
+
+    def test_extra_duplicate_even_when_rejected_is_counted(self):
+        row=dict(FIXTURE["lezzet"]["I"][0],e=None)
+        r=self.review("lezzet",self.write("extra_dup",dict(FIXTURE["lezzet"],ek=[row])))
+        self.assertEqual(r["identity_keys"][0],r["identity_keys"][-1])
+        self.assertEqual(r["rejected"][-1]["row_index"],len(FIXTURE["lezzet"]["I"]))
+
+    def test_station_feature_lineage_and_empty_list(self):
+        for dataset,kind,values in (("fuel","akaryakit",["market","yikama","lpg","sarj"]),
+                                    ("charge","sarj",["sarj","dc","ac"])):
+            for f in (values,[]):
+                file=self.write("features",[dict(FIXTURE[dataset][0],f=f)])
+                self.bindings[(dataset,file[1],0)]={"kind":kind,"station_id":"demo-station-"+"a"*32}
+                item=self.review(dataset,file)["review_candidates"][0]
+                self.assertEqual(item["record"]["station_features"],f)
+                self.assertEqual(item["raw_field_map"]["station_features"],"f")
+                self.assertIn("raw.f",{d["field"] for d in item["lineage"]["station_features"]})
+                self.assertFalse(item["permission"]["declared_permissions_pass"])
+        self.assertNotIn("station_features",self.review("fuel")["review_candidates"][0]["record"])
+
+    def test_invalid_station_features_quarantined(self):
+        for value in (None,"lpg",["lpg","lpg"],["unknown"],[True],[[]]):
+            file=self.write("bad_features",[dict(FIXTURE["fuel"][0],f=value)])
+            self.bindings[("fuel",file[1],0)]={"kind":"akaryakit","station_id":"demo-station-"+"a"*32}
+            self.assertEqual(self.review("fuel",file)["rejected"][0]["reason"],"invalid_station_features")
