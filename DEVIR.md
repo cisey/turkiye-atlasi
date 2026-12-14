@@ -109,3 +109,5 @@ Kullanıcı talebiyle yerel uygulamanın başlangıç ili Sakarya yerine Gaziant
 - 15 Aralık 2026: Rota yakınlığına 200 metre (0,2 km) seçeneği eklendi; varsayılan 2 km korundu. JS sözdizimi kontrolü başarılı, Android doğrulaması bekleniyor.
 
 - 15 Aralık 2026: Kullanıcı 200 m seçeneğini Android'de doğruladı. GPS hata mesajları güvenli bağlam, izin reddi, konum bulunamaması ve zaman aşımına göre ayrıldı; konum isteğinde düğme geçici devre dışı ve geçersiz koordinat kontrolü var. Yerel kullanım/yayın kilidi korunuyor. JS syntax PASS; gerçek GPS doğrulaması ve HTTPS erişim yöntemi bekliyor.
+
+- 15 Aralık 2026: Kullanıcı GitHub Pages üzerinden kullanım istedi. Aktif dal index.html mevcut çalışan yerel-atlas.html sayfasına yönlendirir; HTTPS yalnız cisey.github.io/turkiye-atlasi/ altında etkin, yerel kullanım korunur. noindex eklendi (erişim kontrolü değildir). Kaynak veriler kopyalanmadı; mevcut oturum içi okuma devam eder. JS syntax PASS. Pages depo ayarı kapalı; mevcut GitHub araçlarında yönetim yetkisi yok, kullanıcı Settings > Pages üzerinden asama-1-mobil / root seçmeli. GPS canlı doğrulaması bekliyor.
