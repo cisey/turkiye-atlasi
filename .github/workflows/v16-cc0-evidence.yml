@@ -153,5 +153,13 @@ jobs:
               if summary["candidate_count"] != 2 or summary["published_records"] != 0:
                   raise ValueError("pilot_bundle_scope")
               print("V16 PRIVATE BUNDLE " + json.dumps(summary, sort_keys=True), flush=True)
+              from scripts.v16_normalization import normalize, summary as normalization_summary, REFERENCE_URL
+              request = urllib.request.Request(REFERENCE_URL, headers={"User-Agent": "TurkiyeAtlasiPilot/0.1 (https://github.com/cisey/turkiye-atlasi)"})
+              with urllib.request.urlopen(request, timeout=25) as response:
+                  reference_raw = response.read(1048577)
+              result = normalization_summary(normalize(raw_by_qid, policy_raw, reference_raw, as_of="2026-12-14"))
+              if result["candidate_count"] != 2 or result["published_records"] != 0:
+                  raise ValueError("normalization_scope")
+              print("V16 NORMALIZATION " + json.dumps(result, sort_keys=True), flush=True)
           raise SystemExit(1 if failures else 0)
           PY
