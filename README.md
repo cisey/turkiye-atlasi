@@ -51,3 +51,5 @@ Telefon denemesi: [HTML dosyasını indir](https://github.com/cisey/turkiye-atla
 Android Chrome content: ile açılış ekranı kullanıcı tarafından gösterildi; yeni sürümde tek satırlı başlık ve footer Hakkında bağlantısı vardır. Veri yükleme ve favoriler gerçek telefonda henüz doğrulanmadı.
 
 Mobil keşfet ekranında tek Favoriler düğmesi, arama önde, sade kart ve açılır kaynak bilgisi; ağsız JSON araçları alt bölümde. Yayın açılmadı.
+
+Yolculuk ekranında isteğe bağlı OpenFreeMap/MapLibre sokak haritası: elle başlangıç/varış, OSRM/GPX çizgisi. Kaynak mekân noktaları karma köken nedeniyle Google dış bağlantısıyla incelenir. Harita internet/WebGL gerektirir; canlı telefon doğrulaması bekliyor. Footer Uygulamayı paylaş bağlantısı yalnız HTML indirme sayfasını paylaşır; özel site erişimi değildir.

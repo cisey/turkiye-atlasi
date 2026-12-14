@@ -41,3 +41,5 @@ Dal asama-1-mobil; hedef v0.1, üretim kilidi kapalı.
 - Kullanıcı Android Chrome content: açılış ekranını gösterdi. Üst alan tek satır Türkiye Atlası, uzun açıklama footer Hakkında görünümüne taşındı (tek dosya, geri dönüş, durum korunur). Veri yükleme/favori ve yeni görünüm telefon doğrulaması bekliyor.
 
 - Mobil keşfet sade: tek Favoriler düğmesi/sayı, arama önde, şema sonuç yanında, kaynak ayrıntıları açılır, kartta kalp ve harita bağlantısı. Hata uyarıları korunur; ağsız araçlar footer öncesinde. JS/DOM kimliği PASS, yeni Android doğrulanmadı. Sıradaki gerçek mobil yükleme/favori ve paylaşım.
+
+- Rota için isteğe bağlı OpenFreeMap/MapLibre sandbox sokak haritası; elle uç seçimi, OSRM/GPX çizgisi, atıf, şema alternatifi. Karma kaynak pinleri aktarılmaz. Footer uygulama bağlantısı paylaşımı, özel hosting değil. JS/DOM kontrolü PASS; canlı CDN/WebGL/Android denenmedi. Sıradaki telefon harita/rota/favori kontrolü.
