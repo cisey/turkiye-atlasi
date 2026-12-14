@@ -10,3 +10,5 @@ Eski [yol haritası](docs/archive/ROADMAP-pre-v01.md) korunur. [Dot](docs/V17_DO
 | 5 | İlk dar yayın ve geri dönüş | D-01/D-06, aynı SHA CI, Android/iOS/Pages alt yolu, iki sürüm, izin |
 
 İlk kullanıcıya açık sürüm sayısal kota beklemez; sadece kabul edilen alanlar. 100–300 aday sonraki genişleme; 81 il ve gerçek rota/PWA sonra. Üretim kilidi kapalı, ücretli servis yok, main ve üç atlas korunur. Giriş bulunmadan kurum kartı olabilir; doğrulanmamış koordinat pin/rota olmaz.
+
+Kişisel v0.1 güncel sıra: [Dot/Claude kararları](docs/V01_PRODUCT_AUDIT_DECISIONS.md) → kaynak görünürlük/oturum belleği/kimlik kusurları → gerçek telefon → paylaşım kararı. Önceki beş grup uzun vadeli hedef olarak donduruldu.

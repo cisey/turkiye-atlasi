@@ -33,3 +33,5 @@ Dal asama-1-mobil; hedef v0.1, üretim kilidi kapalı.
 - Rota sırası/şema: yaklaşık birikimli km, yakınlık sıralaması, B/V çizgisi ve tür renkleri. Topografya sabit 81 il sınırı SHA256 ile, 1 km örneklemeden öneri; <=8 otomatik seçim, uzun rotada manuel grup. JS syntax/sıra kontrolü PASS; gerçek tarayıcı/telefon/OSRM bekliyor. Yeni test yok. Sıradaki gerçek kullanım ve sokak haritası.
 
 - Mobil hızlı geçiş, eski rota temizliği, rota dışı favoriler ve ayrı Google Maps araç rotası bağlantısı. JS syntax PASS; gerçek telefon/ağ yok. [Kısa bağımsız ürün denetimi](docs/V01_PERSONAL_PRODUCT_AUDIT.md) hazır; dış denetçiye gönderilmedi. Sıradaki yalnız gerçek kullanım bloklayıcıları.
+
+- Dot/Claude denetimi sonrası [kararlar](docs/V01_PRODUCT_AUDIT_DECISIONS.md): tek ürün yerel-atlas, eski deneyler donduruldu. Oturum cache, özgün düşük öncelik, ilçe belirsiz, kanıtlı müze çifti ve favori alias, karttan doğrulanmamış rota ucu kaldırıldı. JS ve gerçek kaynak dönüşümü PASS. Yeni Android/iOS ve paylaşım kararı açık; üretim kilidi kapalı.

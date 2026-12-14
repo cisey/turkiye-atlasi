@@ -26,3 +26,6 @@ Kullanıcı mevcut üç atlas deposundaki konum verilerini, Google'dan toplanmı
 
 ## Kullanıcı kararı — kişisel kullanım (14 Aralık 2026)
 Kullanıcı hedef kitlenin kendisi ve arkadaşları olduğunu, mevcut Google konumları dahil eski atlasları yeniden kullanmak istediğini belirtti. Mevcut public depoların görünürlüğü değişmedi; GitHub Pages URL'si tek başına özel erişim sağlamaz. Yerel görüntüleyici kullanıcının mevcut sabit kaynak dosyalarını talep üzerine okur; hiçbir kaynak satırı yeni public depoya veya kalıcı tarayıcı deposuna kopyalanmaz, yeni Google veri isteği yapılmaz. Google Haritalar harici inceleme bağlantısı var. Kullanım şartları ve üretim yayın onayı ayrı kalır. Ücretsiz çalışma ve kaynak depoları koruma sürer.
+
+## Dot/Claude v0.1 kararı (14 Aralık 2026)
+Kişisel v0.1 için tek aktif ürün yerel-atlas.html. Eski üretim/deney/kimlik hattını silmeden dondur; yeni deney veya test mimarisi açma. Gerçek mobil kullanım bloklayıcıları öncelikli. Yayın ve kaynak izinleri korunur; açık Pages özel paylaşım değildir.

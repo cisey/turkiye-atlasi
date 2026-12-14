@@ -36,10 +36,12 @@ Güncel görev ve test kanıtı DEVIR.md / STATUS.md'dedir.
 
 Yerel ekran favorileri kaynak referansı olarak saklar, JSON yedeği alabilir; kayıtlar aynı sabit kaynak sürümünde açılır. Konum şeması yalnız mevcut sayfadaki aday noktaları gösterir; yol tarifi değildir.
 
-Tümü seçeneği ile seçili ilde dört tür birlikte okunur; GPX iz veya GeoJSON çizgisiyle 1–20 km yaklaşık koridor filtresi vardır. Rota çizgisi yerelde kalır, sürüş mesafesi değildir; çok il ve otomatik rota üretimi henüz yok.
+Tümü seçeneği ile seçili ilde dört tür birlikte okunur; GPX iz veya GeoJSON çizgisiyle 1–20 km yaklaşık koridor filtresi vardır. Rota çizgisi yerelde kalır, sürüş mesafesi değildir; çok il ve otomatik rota üretimi sonraki satırlarda açıklanmıştır.
 
 Yerel ekranda en fazla 8 il seçilebilir; karttan veya koordinatla başlangıç/varış belirlenip yalnız düğmeye basıldığında OSRM demo servisinden araç rotası istenir. Servis ücretsiz, makul kişisel kullanımla sınırlı ve garantisizdir; GPX/GeoJSON alternatifi korunur. Koridor mesafesi sürüş sapması değildir.
 
 Rota sonuçları başlangıçtan yaklaşık geçiş sırasına veya rotaya yakınlığa göre sıralanır. Topografya/OSM il sınırları ile yaklaşık il önerisi (1 km örnekleme, sekiz il sınırı); rota şeması ve tür renkleri. Kısa geçişler ve komşu il koridoru eksik olabilir.
 
 Mobil hızlı geçişler, rota filtresinden bağımsız favoriler ve Google Maps'e ayrı araç rotası bağlantısı eklendi. [Kısa bağımsız ürün denetimi görev metni](docs/V01_PERSONAL_PRODUCT_AUDIT.md).
+
+[Dot/Claude denetim kararları](docs/V01_PRODUCT_AUDIT_DECISIONS.md): kişisel v0.1 için tek aktif ürün `yerel-atlas.html`; eski deneyler donduruldu. Düşük öncelikli Gezi kayıtları varsayılan gizli, ilçe belirsiz filtresi, oturum belleği ve dış harita bağlantısı. Telefon ve özel paylaşım henüz doğrulanmadı.
