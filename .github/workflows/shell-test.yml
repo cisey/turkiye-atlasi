@@ -81,6 +81,7 @@ jobs:
           node tests/migration-browser.cjs
           node tests/migration-http.cjs
           node experiments/v14/scale-browser.cjs
+          node experiments/v14/scale-network.cjs
   preview:
     needs: [test, browser]
     runs-on: ubuntu-24.04
