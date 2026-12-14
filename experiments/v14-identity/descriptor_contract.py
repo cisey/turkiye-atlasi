@@ -21,7 +21,7 @@ def seal(index):
 
 def decode(raw):
     require(isinstance(raw, bytes) and len(raw) <= v3.MAX_PART, "part_budget")
-    doc = json.loads(raw)
+    doc = v3.decode(raw)
     require(isinstance(doc, dict) and encode(doc) == raw, "part_encoding")
     return doc
 
@@ -33,11 +33,26 @@ def replace_hash(desc, raw):
 
 def page_descriptors(index, payload):
     result = {}
-    for province in index["provinces"].values():
-        doc = decode(payload[province["path"]])
+    require(isinstance(index.get("provinces"), dict) and isinstance(payload, dict), "directory_schema")
+    for code, province in index["provinces"].items():
+        require(code in v3.CODES and isinstance(province, dict) and
+                set(province) == {"path", "sha256", "count"} and
+                province["path"] == f"provinces/{code}.json" and
+                province["path"] in payload, "province_descriptor")
+        raw = payload[province["path"]]
+        require(isinstance(raw, bytes) and len(raw) <= v3.MAX_PART and
+                digest(raw) == province["sha256"], "part_digest")
+        doc = decode(raw)
+        require(set(doc) == set(v3.LOCK) | {"province", "groups"} and
+                doc["province"] == code and doc["format"] == v3.FORMAT and
+                doc["synthetic"] is True and doc["publication_approved"] is False and
+                isinstance(doc["groups"], list), "province_schema")
         for group in doc["groups"]:
+            require(isinstance(group, dict) and set(group) == {"kind", "district", "count", "pages"} and
+                    isinstance(group["pages"], list), "group_schema")
             for page in group["pages"]:
-                require(page["path"] not in result, "duplicate_page")
+                require(isinstance(page, dict) and set(page) == {"path", "sha256", "count"} and
+                        isinstance(page["path"], str) and page["path"] not in result, "page_descriptor")
                 result[page["path"]] = page
     return result
 
@@ -69,13 +84,22 @@ def upgrade(index, payload):
 
 
 def verify(index, payload):
+    try:
+        return _verify(index, payload)
+    except (KeyError, TypeError, AttributeError, RecursionError, UnicodeError, OverflowError) as exc:
+        raise ValueError("package_schema") from exc
+
+
+def _verify(index, payload):
     """Authenticate V4 identity tree; independently compare every page descriptor.
 
     Project to V3 and apply its full verifier, including record scope, duplicate
     IDs, bucket membership, ordered ranges, paths, hashes and exact coverage.
     No V4 descriptor is trusted merely because it can be projected.
     """
-    require(isinstance(index, dict) and index.get("format") == FORMAT and
+    require(isinstance(index, dict) and set(index) == set(v3.LOCK) | {"published_records", "count", "provinces", "identity", "release"} and
+            isinstance(index["provinces"], dict) and isinstance(index["identity"], dict) and
+            isinstance(payload, dict) and index.get("format") == FORMAT and
             index.get("synthetic") is True and index.get("publication_approved") is False and
             type(index.get("published_records")) is int and index["published_records"] == 0, "root_schema")
     require(len(encode(index)) <= v3.MAX_ROOT and seal(index) == index, "root_digest")
