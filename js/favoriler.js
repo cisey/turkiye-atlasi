@@ -171,6 +171,7 @@ const reset=document.getElementById('favorites-reset');
 if(reset)reset.addEventListener('click',async()=>{if(confirm('Ham liste yedeklensin ve yalnız geçerli favoriler korunsun mu?')){const result=await resetCorrupt();if(result.status!=='ok')document.getElementById('favorites-status').textContent=message(result.status)}});
 globalThis.AtlasFavorites=Object.freeze({read,toggle,remove,message,renderPanel,matches,migrationSnapshot,migrate,version:V3?3:V2?2:1});
 renderPanel();
+if(V3)for(const a of document.querySelectorAll('nav a'))if(['./kesfet.html','./yolculuk.html','./favoriler.html'].includes(a.getAttribute('href')))a.href=a.getAttribute('href')+'?veri=v3';
 if(document.getElementById('favorites-list')&&!globalThis.ATLAS_PREVIEW_BYTES){
  const a=node('a',V3?'Eski örnek favorilere dön':'V3 örnek favorilerini aç','favorite-open');a.href=V3?'./favoriler.html':'./favoriler.html?veri=v3';
  document.getElementById('favorites-status').before(a);
