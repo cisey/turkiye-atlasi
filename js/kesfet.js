@@ -87,7 +87,8 @@ async function read(path,max){
  try{while(true){const {done,value}=await reader.read();if(done)break;length+=value.length;check(length<=max,'file_size');chunks.push(value)}}finally{await reader.cancel().catch(()=>{});}
  const bytes=new Uint8Array(length);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.length}return bytes;
 }
-const SESSION='turkiye-atlasi:synthetic-index:v2';
+// Each HTTP data root has its own pinned index; queries and page names do not affect scope.
+const SESSION='turkiye-atlasi:synthetic-index:v3:'+new URL('./preview-data/',location.href).href;
 let pinnedIndex=null;
 async function loadIndex(refresh=false){
  if(!refresh&&pinnedIndex)return pinnedIndex;
