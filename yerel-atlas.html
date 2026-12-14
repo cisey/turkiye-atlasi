@@ -376,8 +376,8 @@ function show(){
  for(const [index,r] of pageRows.entries()){
   const card=el('article',undefined,'card record-card');card.dataset.kind=r.k;card.id='source-card-'+index;
   const info=el('div',undefined,'record-content'),actions=el('div',undefined,'record-tools');
-  info.append(el('h2',(mapOpen?(index+1)+'. ':'')+r.name));
-  const meta=[...(active==='all'?[types[r.k]]:[]),...(selectedCities().length>1||r.p!==province.value?[r.p]:[]),r.d||'İlçe belirsiz',r.cat].filter(Boolean);
+  info.append(el('h2',(mapOpen?(index+1)+'. ':'')+(r.k==='fuel'?r.cat:r.name)));if(r.k==='fuel'&&fold(r.name)!==fold(r.cat))info.append(el('p',r.name,'record-meta'));
+  const meta=[...(active==='all'?[types[r.k]]:[]),...(selectedCities().length>1||r.p!==province.value?[r.p]:[]),r.d||'İlçe belirsiz',r.k==='fuel'?'':r.cat].filter(Boolean);
   if(r.museumPass)meta.push('🎫 Müzekart');if(r.fuelFeatures?.length)meta.push(...r.fuelFeatures.map(x=>FUEL_FEATURES[x]));const distanceMode=['nearest','near-good'].includes($('quality-sort').value)&&(!routeLines||onlyFavorites)&&userPosition;if(distanceMode){const km=distanceFor(r,userPosition);if(Number.isFinite(km))meta.push(km<1?Math.round(km*1000)+' m':km.toFixed(1).replace('.',',')+' km');}info.append(el('p',meta.join(' · '),'record-meta'));
   if((r.k==='gezi'||r.k==='lezzet')&&!r.unrated&&(r.rating!=null||r.reviews!=null)){const bits=[];if(r.rating!=null)bits.push('★ '+r.rating.toFixed(1).replace('.',','));if(r.reviews!=null)bits.push((r.rating!=null?'(':'💬 ')+r.reviews.toLocaleString('tr-TR')+(r.rating!=null?')':''));const rating=el('span',bits.join(' '),'record-rating');rating.title='Google Haritalar: '+(r.rating!=null?r.rating.toFixed(1).replace('.',',')+' puan; ':'')+(r.reviews!=null?r.reviews.toLocaleString('tr-TR')+' yorum; ':'')+'güncellik doğrulanmadı';rating.setAttribute('aria-label',rating.title);info.lastElementChild.append(document.createTextNode(' · '),rating)}
   if(routeLines&&!onlyFavorites&&Number.isFinite(r.routeKm))info.append(el('p','Başlangıçtan ~'+r.routeAlong.toFixed(1)+' km · rotaya '+r.routeKm.toFixed(1)+' km','record-meta'));

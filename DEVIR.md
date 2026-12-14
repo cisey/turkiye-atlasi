@@ -115,3 +115,5 @@ Kullanıcı talebiyle yerel uygulamanın başlangıç ili Sakarya yerine Gaziant
 - 15 Aralık 2026: Kullanıcı GitHub Pages HTTPS açılışını ve GPS konumunu Android Chrome'da doğruladı. Favoriler: mevcut localStorage referans yapısı korundu, boş depoda yazma erişimi kontrolü, tüm favorileri tek listede açma (yalnız ilgili kaynak/iller), favori görünümünde varsayılan puan/yorum eşiği uygulanmaması, yedek indirme bağlantısı iyileştirmesi. JS syntax PASS; Android kalıcılık/yedek testi bekliyor. Eski kaynak sürümlerinin otomatik eşleştirilmesi yapılmadı.
 
 - 15 Aralık 2026: Görünür atlas etiketi Lezzet → Yemek, rota mola etiketi de Yemek oldu; iç kaynak anahtarları ve favoriler değişmedi. Tüm sonuç kartlarında tür bazlı 5 px sol renk şeridi: Gezi yeşil, Yemek turuncu, Akaryakıt mavi, Şarj mor; açık/koyu tema uyumlu. JS syntax PASS; Android görünümü bekliyor.
+
+- 15 Aralık 2026: Android renk şeritleri görüldü. Akaryakıt kartlarında marka ana başlık, istasyon adı küçük alt satır; marka meta satırında tekrarlanmaz. JS syntax PASS; Android kontrolü bekleniyor.
