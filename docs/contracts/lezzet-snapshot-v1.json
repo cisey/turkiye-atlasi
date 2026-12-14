@@ -1,0 +1,675 @@
+{
+  "version": 1,
+  "source": "lezzet_atlasi",
+  "repository": "cisey/lezzet-atlasi",
+  "commit": "a629c9246a48df354c86900022d386e0ae09292c",
+  "evidence": {
+    "run_id": 49284587127,
+    "job_id": 151635822436
+  },
+  "publication_approved": false,
+  "files": [
+    {
+      "path": "data/iller/Adana.json",
+      "blob": "feb3a7e18dd3230b8487597785a21dcd3ce400ab",
+      "revision": "sha256:ecaf030260a57b67cfc03cd230695534d48d81fc2569e37c2bac8aa433f73a6e",
+      "bytes": 1847630,
+      "I": 3542,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Adiyaman.json",
+      "blob": "7c228f8c786ac63663f2835447fb5f0c31b72f33",
+      "revision": "sha256:7392e813720211dc13cda0102926bdb39d0b975efea47ef8f6f51035628122f4",
+      "bytes": 768008,
+      "I": 1500,
+      "ek": 1
+    },
+    {
+      "path": "data/iller/Afyonkarahisar.json",
+      "blob": "6690f06d46355cb74aa4d3222adc1facbf528fbf",
+      "revision": "sha256:fdde52588289f215a18045e2b8fab482936f91ea5df0e62b5fa304451003e5e1",
+      "bytes": 1057288,
+      "I": 2054,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Agri.json",
+      "blob": "06fea19addac091607ac43cc2aa0c893cad75f31",
+      "revision": "sha256:29392e86a5d2f77fd8799a2cefe794005b85e78268efe338673bb45d1110f000",
+      "bytes": 477483,
+      "I": 940,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Aksaray.json",
+      "blob": "34fd0e6397ea2075f47754d463ad3e07f31c871f",
+      "revision": "sha256:5206df4d7edd841aa9ec360752b7607a3c184bef2d4ff736f2d323e32e1c2057",
+      "bytes": 643818,
+      "I": 1251,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Amasya.json",
+      "blob": "c6bd144926017e243d28123c0259e6f73ee14e16",
+      "revision": "sha256:250921a8428e19cbdf6ff53f3a6d3b2b5916a7bbcceacd2c568c3e28df111aab",
+      "bytes": 534696,
+      "I": 1035,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Ankara.json",
+      "blob": "a5d0b6bf4af7102e221b335eb890519e25ebd9ba",
+      "revision": "sha256:1cc551137d4a6d8d267062b8fb81827f5c8514befd2758a14384f9149d5de682",
+      "bytes": 2725385,
+      "I": 5217,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Antalya.json",
+      "blob": "0d3f268efba009884526de9c5aec14fc0088a519",
+      "revision": "sha256:94cade6ae958b897a175f9a4db8378fb63105b2e8f416a97da13fae4dea243c4",
+      "bytes": 3992352,
+      "I": 7684,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Ardahan.json",
+      "blob": "98f24b98019e38d975b463d7122f8fdeeb798e49",
+      "revision": "sha256:dfdd10c70c88d0b4e53a72dc477d6e93bfe959640cbb95c6ac52f4cf33a39801",
+      "bytes": 105599,
+      "I": 207,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Artvin.json",
+      "blob": "69526c884f5ce9dbedaa1ed2c10868fb3450a7bd",
+      "revision": "sha256:69a3b872d4a01eb065da4ad5780173022d542e2d1680fd0d85fce63c14ec6c32",
+      "bytes": 347965,
+      "I": 684,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Aydin.json",
+      "blob": "ca981b2e6cef31669308816bf816a1aeb34620bb",
+      "revision": "sha256:447e60481ca7bc1f10838dbc5245faa611cd29ef3f704eb0cc62a6af3788738d",
+      "bytes": 2238013,
+      "I": 4379,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Balikesir.json",
+      "blob": "0e500d74194c818abd3423915ce890c337ad4312",
+      "revision": "sha256:a1d2db075e0cbaf2b5f9b9caf73043d26bf412ba7b47e21d5450d80a52fe7d97",
+      "bytes": 2411462,
+      "I": 4692,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Bartin.json",
+      "blob": "a85a267a174158a7e3bb9ce3f7aac678cb031ed0",
+      "revision": "sha256:07f4f983d7a02177dc8f37aca7700fd120d26846c50cda6b9534c2273b35b890",
+      "bytes": 326921,
+      "I": 637,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Batman.json",
+      "blob": "e13467b4debcf2b834699be564f9fe78664eff82",
+      "revision": "sha256:6a0cbfbd985cd91ff53322ddaec13cc767c64da11f9b61e6ea1135fca990a8f6",
+      "bytes": 628261,
+      "I": 1226,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Bayburt.json",
+      "blob": "9fe7549ba34a4722c28bd2be9613aa76803fe005",
+      "revision": "sha256:5577162dabb5ffd43ead4d7f5f2db7013303a678879d2b6136c6bfc1ad31e0b3",
+      "bytes": 142806,
+      "I": 276,
+      "ek": 2
+    },
+    {
+      "path": "data/iller/Bilecik.json",
+      "blob": "8b624067e9533b1ae42057c68160c883aca0d114",
+      "revision": "sha256:d4c67ef009969f83140230972a9154e0f7255b2667b472cda084b508b63eae8b",
+      "bytes": 393194,
+      "I": 759,
+      "ek": 7
+    },
+    {
+      "path": "data/iller/Bingol.json",
+      "blob": "897724f4de7f9dd8c428fbc1ff6042aa1395825a",
+      "revision": "sha256:2ce7ee32d9f0610901d7750d5e66bc6d7706479215773bc7339ee94c05874568",
+      "bytes": 300028,
+      "I": 582,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Bitlis.json",
+      "blob": "01d1d8f0649b7f312d57e10e23c095aaebc07db4",
+      "revision": "sha256:8bbde98c8677873e65f9f522a3b0643f68de6b579c036610d82bd342db980e5f",
+      "bytes": 296489,
+      "I": 573,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Bolu.json",
+      "blob": "87acc4093e69abc75c661d085743e5779c33acdc",
+      "revision": "sha256:d36f71d64150337df7b69af06ca02a6ef872269f7e94ecd1c9052135c4f81c81",
+      "bytes": 408650,
+      "I": 790,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Burdur.json",
+      "blob": "fa9b1fbcde8f0d72554b1dccf6fecdde201125fd",
+      "revision": "sha256:816b96c45fe9a70724af54a173760d12e78150ac8b52317a52aa159fa0ab38a8",
+      "bytes": 357880,
+      "I": 695,
+      "ek": 1
+    },
+    {
+      "path": "data/iller/Bursa.json",
+      "blob": "8f519842502ccf64e8e16952d8f7b43538e0bccd",
+      "revision": "sha256:0b3ceb2e5043a0a7cd4dc4605d4dd60bfa5955483f0552c9187f4a9e27aa51da",
+      "bytes": 2825631,
+      "I": 5443,
+      "ek": 1
+    },
+    {
+      "path": "data/iller/Canakkale.json",
+      "blob": "3f88748261448c1ca6468659aa2054ca9a94e196",
+      "revision": "sha256:d049774ea3f65af80e8c654f9625ca6ebbe9ffec54849d11e7d0df2b074c14ec",
+      "bytes": 1377057,
+      "I": 2683,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Cankiri.json",
+      "blob": "58ee3f541ea6310e14d378b26cefd6dfe79d3e11",
+      "revision": "sha256:9b5ef88cfaa77ee26d71251c11ec8f679b2742ad258cc32c20cfd9fd08102b62",
+      "bytes": 221471,
+      "I": 425,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Corum.json",
+      "blob": "435caaae9db48d668209b17850100d588c29552e",
+      "revision": "sha256:510b3d5171eae505bb2eac625f94c5a2b1c66aecfab21037847c20f66afc696b",
+      "bytes": 694687,
+      "I": 1355,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Denizli.json",
+      "blob": "47d5d23ca616b34fa371bbb7f25a736ea4979700",
+      "revision": "sha256:8b6aa8cf89c5687f792885ec9208caa85971f5ef3bd6b444101b83fe530dc7ae",
+      "bytes": 1437652,
+      "I": 2777,
+      "ek": 9
+    },
+    {
+      "path": "data/iller/Diyarbakir.json",
+      "blob": "f28c97fe6bb3d3a7bc9f17b4b057cdd072e199e0",
+      "revision": "sha256:4b5cbdaae870fd9288f3056de89b5e542cc30b4f72b14b23e2cdc270d56cb921",
+      "bytes": 1406141,
+      "I": 2700,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Duzce.json",
+      "blob": "23ace8839be1b32fa5b24e1f5a6837f02c319467",
+      "revision": "sha256:c5482a291f6da1ea648848352e86dca45ae85c89701a6d607d58cc64a5c2d2f4",
+      "bytes": 775091,
+      "I": 1523,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Edirne.json",
+      "blob": "659dbee0a42200fa233c9cb512ed55d4f20a58a6",
+      "revision": "sha256:295f1af2ae9bba5679e3681bf3ff379b3920678f6ce04b3d76b4765e58fcf60a",
+      "bytes": 809622,
+      "I": 1565,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Elazig.json",
+      "blob": "613be2c5d73dfb97d3d85c0c42b87b2ecdf8498f",
+      "revision": "sha256:7d7a81945ce9203857fb90f3ca3e9d6cf2acb146c2ffc03a04bec11a48e4894e",
+      "bytes": 791710,
+      "I": 1536,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Erzincan.json",
+      "blob": "4b7aa1526a4299c8166ee54196b6af7dd119be1f",
+      "revision": "sha256:770277bf5d689daa594b3b17f934ea833b627d106f63ef457c702af1eaf86433",
+      "bytes": 343028,
+      "I": 669,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Erzurum.json",
+      "blob": "05fdc6c1c3de8e0ea77eca9103ab0275078fe94b",
+      "revision": "sha256:fdff372382295cb44998d463e95beeb41d4c268c806094fc50bb0d64d2725900",
+      "bytes": 868444,
+      "I": 1673,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Eskisehir.json",
+      "blob": "ae2242a662c54407686fe13fe6f170e2f252c705",
+      "revision": "sha256:d4e9f48de06db6c2f2a1481a83208fbe317506c3fa38f77d2902aa679cbf100a",
+      "bytes": 1184455,
+      "I": 2279,
+      "ek": 2
+    },
+    {
+      "path": "data/iller/Gaziantep.json",
+      "blob": "9d44fa64830aa17cc184920044a26260be97fe83",
+      "revision": "sha256:bfd9d6a3958d9d28bf23024aab31caee0e7ad4bb513c8dc0bae6e9b6eaaa6ddf",
+      "bytes": 2614601,
+      "I": 4951,
+      "ek": 2
+    },
+    {
+      "path": "data/iller/Giresun.json",
+      "blob": "649b7a4739a2ae4a5ba6588b27a5fa8575208b1c",
+      "revision": "sha256:5f1570dc9f76de16af99ca68933cb4d14c97bcec977bd3fb552d6695f71213c0",
+      "bytes": 735820,
+      "I": 1447,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Gumushane.json",
+      "blob": "884cec453191c3a9dd057ef7c09cdff1fb8c7245",
+      "revision": "sha256:dd996d6da623bc61bc03a46a697588f19f253f67d8ac00d047b4ebb8912bc797",
+      "bytes": 154764,
+      "I": 303,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Hakkari.json",
+      "blob": "dd3bdd80b7691acc3ae7c72c37f027351d541f45",
+      "revision": "sha256:8309a8afc881877733927b73b3cd9ff7ab1b655b86e33404cf1be539cd6f1620",
+      "bytes": 210710,
+      "I": 411,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Hatay.json",
+      "blob": "d2e436bf075ead4fe21d661f6e822febae40e758",
+      "revision": "sha256:6029a5e474c7225153fe141f7036d0ed2d1eac6b1f31d592affeef901a772b3f",
+      "bytes": 2481848,
+      "I": 4837,
+      "ek": 2
+    },
+    {
+      "path": "data/iller/Igdir.json",
+      "blob": "79b90de3858ab77bc09ed271fb3e3a63787ddf10",
+      "revision": "sha256:1fe365642dbea4ea4f7f5755988ec79f11d809eb5d2d22d71a52bb13a311cdd4",
+      "bytes": 316447,
+      "I": 623,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Isparta.json",
+      "blob": "78fbfbf84bacef24b6ae39fdf36fcfd5946da3fa",
+      "revision": "sha256:db255c671ccd80c4c4428b3f56026c53366725b7a1fd8d5393d22b004765cbba",
+      "bytes": 857528,
+      "I": 1674,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Istanbul.json",
+      "blob": "802c3f158e9d54412c9feed22b552717502a1347",
+      "revision": "sha256:5293bfef5a0db027b6ca676874794c1582e386fec88b26fabfed2ad93aa678e6",
+      "bytes": 7263389,
+      "I": 13800,
+      "ek": 1
+    },
+    {
+      "path": "data/iller/Izmir.json",
+      "blob": "2c0bdc220be0f23b11420778130db9faeba97b7d",
+      "revision": "sha256:8fa4796ba71f8c13fc7318c661e0016850f67014505357e161bfbcbc7426d105",
+      "bytes": 5077178,
+      "I": 9862,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Kahramanmaras.json",
+      "blob": "619d6bad1a0d4b0006af4b88df4ac3b461e4bfe0",
+      "revision": "sha256:79ed9eb0c85f8e9a6a92bf5e8c3319382036163cf5c8f0fb9d9dbd4872a7b6f7",
+      "bytes": 1255468,
+      "I": 2412,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Karabuk.json",
+      "blob": "31e9a5d78726491fe671625a96f84540415a90f5",
+      "revision": "sha256:7e85bf736a788de396963307062454a66952f91b1cdd5759ddc2c67282c8d5da",
+      "bytes": 396219,
+      "I": 763,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Karaman.json",
+      "blob": "396832b392996ab35ab3884fae9bd21c56a8551e",
+      "revision": "sha256:9752966040df7730ca845b62b127167a3eab0e7b78b46b2834586a83831bd822",
+      "bytes": 382215,
+      "I": 750,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Kars.json",
+      "blob": "b089fa7789902c2b3b9ce805b73c51a02bd660e7",
+      "revision": "sha256:7ede771ec7fe8607a81059ced4d7c75d11d9e5416857009c08ad270fe1e8a60e",
+      "bytes": 360794,
+      "I": 707,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Kastamonu.json",
+      "blob": "65792f687c3b8f6f8aca1f782f1bbe2bafa29bab",
+      "revision": "sha256:90dc3551ce33ed970a5f0e20119a05cfe8f31e0c96535b50e5df2eb456ce32a4",
+      "bytes": 610882,
+      "I": 1184,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Kayseri.json",
+      "blob": "e9a79f78c82c3a537abd132f2e559dab8e9a9f71",
+      "revision": "sha256:f5edcbacf342111b9eac60bf79e0d59fa9506a5fe2929da304d01db602e92641",
+      "bytes": 1388612,
+      "I": 2685,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Kilis.json",
+      "blob": "c8666808444d86b9fb5a6be7a693bec3122a3c8a",
+      "revision": "sha256:8f187aa39cb725d14d6e5c9748ee6cbdc783da6c5ab5a349fac9d2ab59e66ae4",
+      "bytes": 303667,
+      "I": 594,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Kirikkale.json",
+      "blob": "0142202a46b42fbca20f494b9b68e5c7c30fe648",
+      "revision": "sha256:02427b0a51c540b073dc67d518b376b3deb70d198f902275d03519bfad5c4eeb",
+      "bytes": 411840,
+      "I": 821,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Kirklareli.json",
+      "blob": "a39c78540b64baa9c88d62cd857f7c9e57f605c6",
+      "revision": "sha256:f07643ec55303a992b995678018032dbafe174520587c58398f181389c363cc9",
+      "bytes": 725099,
+      "I": 1412,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Kirsehir.json",
+      "blob": "67fd97d413be6f2e63ea5fa0351d372bb2e5bea1",
+      "revision": "sha256:fb5773b47df0c36eaea34d4bd1ab791d53359ee12605d1300298a8d56b19f73d",
+      "bytes": 328597,
+      "I": 638,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Kocaeli.json",
+      "blob": "ab9dc334f4bf327927d31eb37a97311aa6312b4d",
+      "revision": "sha256:582eca6090bcea7a3bcb2671523cd31b4eda41713ca6f1aaf1b981504d75b3bd",
+      "bytes": 1859679,
+      "I": 3586,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Konya.json",
+      "blob": "a47dbeb21f80c37ed2cb9f86ff313ac0e4965a5b",
+      "revision": "sha256:64ce7f94e5e1a871752f7dd93710cc729fd4d4f41e1d1b524752ace943ca9d73",
+      "bytes": 2432100,
+      "I": 4704,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Kutahya.json",
+      "blob": "9b632229b46b2dda3a25af02554443d98f4a1df8",
+      "revision": "sha256:3ccf30ffed873d76a5c9e774efd3af63a8775ddd5912ee86d52857b6a0aa113b",
+      "bytes": 834218,
+      "I": 1635,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Malatya.json",
+      "blob": "68f40d24fa16e0e6197b5e2bc56d4d6022961fe9",
+      "revision": "sha256:211c2f0b385d7720a7722a9b474e64592c996fcfe0fff8b775dbbaedfdb3b269",
+      "bytes": 807852,
+      "I": 1550,
+      "ek": 5
+    },
+    {
+      "path": "data/iller/Manisa.json",
+      "blob": "da5069e5f4baba0950b07a2f175e2b62d8540115",
+      "revision": "sha256:c6860248dc491997c9b5c68349ba6cfcd1fe602e9310d7c645956180297d61e3",
+      "bytes": 1717190,
+      "I": 3368,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Mardin.json",
+      "blob": "1ae2a4162b67fa1c75b291baaf0cdf5749ac3d52",
+      "revision": "sha256:a62414e38bca4bc33f562cd6032ee0b2332fb1e085df86b1fc4dddc08d188c87",
+      "bytes": 1031503,
+      "I": 2006,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Mersin.json",
+      "blob": "32ea8d90ce8f47c20fc55a3c4e56892ef5af1410",
+      "revision": "sha256:ce690e355be1c15fe856e310ab62858cf383620a524978aada3ace90514ad2f2",
+      "bytes": 1990280,
+      "I": 3866,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Mugla.json",
+      "blob": "ad7565b8c1619751a3de7b60c651aefdaf29e0ab",
+      "revision": "sha256:363b9db6084a7e8367747751d76f1a1047b75e3d92266c46cd08c1c92c022579",
+      "bytes": 2714663,
+      "I": 5287,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Mus.json",
+      "blob": "5c59f0f4d133fc047fe7f5b0919b762547c1d881",
+      "revision": "sha256:53f3ed7dac8f42432d2b26aafa804e0db410a5cd34516f90c11a76f0e3305927",
+      "bytes": 323671,
+      "I": 636,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Nevsehir.json",
+      "blob": "18f4f947e517d387cdef6103078010b262cd73d5",
+      "revision": "sha256:845670968b206a29ded7b8d1f09df599dd6e5efbe98c4151e2d3feb089d9c233",
+      "bytes": 711894,
+      "I": 1374,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Nigde.json",
+      "blob": "487797f5931fe5a1273f8fff695b710666f203ad",
+      "revision": "sha256:5b6527069b95e30750179199229cc02c185bd021a240d677c97aa0c55ee1cba2",
+      "bytes": 518536,
+      "I": 1004,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Ordu.json",
+      "blob": "b76b96e3f74d45f00b6e8bda12b73e0a124dd48d",
+      "revision": "sha256:013c0de63d120fca740d2c4c0e864ff6d557747febe21698b70970dad7d578f0",
+      "bytes": 926800,
+      "I": 1817,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Osmaniye.json",
+      "blob": "fcc14087827d9b6bdeb30fa04e052c65021e6414",
+      "revision": "sha256:22f88590a358d82475feed94759c2c93e08023e2158cc3a86968de0e48293f2c",
+      "bytes": 575891,
+      "I": 1112,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Rize.json",
+      "blob": "19ce83fa2cfff80369aa4fe0f9926030baf27e86",
+      "revision": "sha256:a069a5d4dcd91ca84d11f672d42da916122fd73381da575b83ada7594ec57607",
+      "bytes": 641395,
+      "I": 1258,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Sakarya.json",
+      "blob": "6be88978553a3e173f1825eb62505f63866ddc55",
+      "revision": "sha256:3502fbf6cb6b65c496e7400ffb8e12aa50822a274c0377bf5f41afcb605005ae",
+      "bytes": 1613911,
+      "I": 3146,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Samsun.json",
+      "blob": "b62db97dc83bd1b70398ad1c1b9351f8299e8208",
+      "revision": "sha256:0d86186055c42120aa91475f1d0d5e8a2502d08f0533677f94ccc31211d02666",
+      "bytes": 1688560,
+      "I": 3296,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Sanliurfa.json",
+      "blob": "51e36f63563e77525a680c58cd19e3ce72d2c302",
+      "revision": "sha256:0dd8f920e86e0850aae354f0ec4e1b15ad5dc90383aed963c45564cbfca6fa80",
+      "bytes": 1751668,
+      "I": 3393,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Siirt.json",
+      "blob": "305b9095c2c254806dedbe721e03ab09e86630a8",
+      "revision": "sha256:254b6f923410b23a88af2643bbab956d9fd66252e868d5759b33618334159d5a",
+      "bytes": 315100,
+      "I": 615,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Sinop.json",
+      "blob": "b54c921ae1c7f1bfe2b8598bc47911417d489ec4",
+      "revision": "sha256:6720d19aff9c14a78ecd37a3c013a0ff41c72f314cd6d3c256d7b3a4f05fb5dc",
+      "bytes": 385038,
+      "I": 753,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Sirnak.json",
+      "blob": "60afa67a4860805d6cc737f0d9a127a821c86878",
+      "revision": "sha256:30d09be0c3cc0bd138d17c0279f1c3547102a3cb06b274f1c7f347cbe12ca83f",
+      "bytes": 479321,
+      "I": 941,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Sivas.json",
+      "blob": "ba6879d4204a46f91ca19faf63d656fd74afab25",
+      "revision": "sha256:d18fe0f2e18de1bb4ab98a6db296d25aebceb9cb32eee680492ff421c9849cda",
+      "bytes": 865616,
+      "I": 1681,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Tekirdag.json",
+      "blob": "1acc4e6cde597efcfa29b8fb26abec76c40af6b7",
+      "revision": "sha256:ea38bcc84bae8516dfdfe475a938a9522633a80ebf8d3da42484a769e2948785",
+      "bytes": 1804953,
+      "I": 3467,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Tokat.json",
+      "blob": "6a4315b08019f951ac3f2940055bf14d2c789cb5",
+      "revision": "sha256:c0015bdba9018d3c6456ba0c19f57a142e233032c2845248d1d81a0c2e287d10",
+      "bytes": 860483,
+      "I": 1680,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Trabzon.json",
+      "blob": "7725cbeada84a1eb8c4a43c0cb9fdd1bc554bd98",
+      "revision": "sha256:920ce276aba173bd66bdb7ca77caf8a4457e4e043edf79613d78693f1c0be7f6",
+      "bytes": 1148928,
+      "I": 2213,
+      "ek": 1
+    },
+    {
+      "path": "data/iller/Tunceli.json",
+      "blob": "183a243a6c6a582fff7084be399bc98293fe148a",
+      "revision": "sha256:5b575514d5b77ac06fa3e3b79d3e0b50a28936d2cef84f31aeaf62a977790e3e",
+      "bytes": 130861,
+      "I": 256,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Usak.json",
+      "blob": "378b923b0552a3a293f8e4d917d23ec24d3f15e2",
+      "revision": "sha256:83614ece19394419c87abe546d3e2b20e7f55338324598da4656d1ec9f9c00cc",
+      "bytes": 698101,
+      "I": 1370,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Van.json",
+      "blob": "37869a062f37f7e21f72bf44cc0de7402f671964",
+      "revision": "sha256:95ae116311fac304147a31d737bbb3b5cf73369996d29bb06595a98bf79b74b4",
+      "bytes": 952672,
+      "I": 1863,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Yalova.json",
+      "blob": "dc8a19d2c7982ddca2fa86c72d120c76fe1c5385",
+      "revision": "sha256:965787f0bb25c76421be9acda87d22ba0298df1a98adcb3b93ce40bb32641de6",
+      "bytes": 463809,
+      "I": 905,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Yozgat.json",
+      "blob": "c7c2311b1eb4fad2d34ee3bfbef280f4ab28be5b",
+      "revision": "sha256:e6befd304f557dfd50a7938dd5a983ff286046e6c57d8f905d0162ea46174cac",
+      "bytes": 500584,
+      "I": 966,
+      "ek": 0
+    },
+    {
+      "path": "data/iller/Zonguldak.json",
+      "blob": "14a16166563b58a37ae5bbc2a2e527cc52d83d81",
+      "revision": "sha256:cd711ddd01c42b7e078205e0fb18e7e560dfce3d094a39686ee3cb3be8bb0af1",
+      "bytes": 650327,
+      "I": 1303,
+      "ek": 0
+    }
+  ],
+  "totals": {
+    "I": 174276,
+    "bad_coordinates": 6,
+    "bytes": 90010199,
+    "duplicate_excess": 7,
+    "duplicate_rows": 14,
+    "ek": 34,
+    "invalid_ids": 0,
+    "malformed_rows": 0,
+    "object_rows": 174310,
+    "rows_with_unknown_fields": 0,
+    "total": 174310,
+    "unknown_field_occurrences": 0
+  }
+}
