@@ -22,7 +22,7 @@ jobs:
           import hashlib, json, math, urllib.request, unicodedata
           from pathlib import Path
           from scripts.location_access import review
-          from scripts.publication_policy import load_policy
+          from scripts.publication_policy import load_policy, assess
           policy = load_policy(Path('docs/contracts/publication-v1.json').read_bytes())
           targets = {"Q28197519": 2578165491, "Q6047922": 2578164945}
           expected = {
@@ -89,6 +89,10 @@ jobs:
                   if not 0 < len(raw) <= 2097152:
                       raise ValueError("size")
                   digest, district, wayid, accepted_names = expected[qid]
+                  file_id = qid.lower()
+                  pinned = policy["sources"]["wikidata"]["files"][file_id]
+                  if pinned["revision"] != "sha256:" + digest or pinned["reference"] != url:
+                      raise ValueError("policy_pin_mismatch")
                   if hashlib.sha256(raw).hexdigest() != digest:
                       raise ValueError("pinned_digest_mismatch")
                   doc = json.loads(raw, object_pairs_hook=unique)
@@ -119,10 +123,15 @@ jobs:
                       lat, lon = next(iter(coords))
                       location = {"place_id": "wikidata:" + qid, "map_point": {
                           "lat": lat, "lon": lon, "evidence_url": url,
-                          "lineage": {k: [{"source": "wikidata", "revision": "sha256:" + digest, "field": k}] for k in ("lat", "lon")}
+                          "lineage": {k: [{"source": "wikidata", "file": file_id, "revision": "sha256:" + digest, "field": "raw.wikidata.p625"}] for k in ("lat", "lon")}
                       }, "access_points": []}
                       gate = review(location, policy, as_of="2026-12-14")
                       print("V16 ACCESS REVIEW " + qid + " " + json.dumps(gate, sort_keys=True), flush=True)
+                      # Raw label and QID only; no normalized district/category approval inferred.
+                      direct = assess(policy, {k: [{"source": "wikidata", "file": file_id, "revision": "sha256:" + digest, "field": f}] for k, f in (("source_id", "raw.wikidata.qid"), ("name", "raw.wikidata.label_tr"))}, as_of="2026-12-14")
+                      print("V16 DIRECT FIELDS " + qid + " " + json.dumps(direct, sort_keys=True), flush=True)
+                      if not gate["map_declared_permissions_pass"] or not direct["declared_permissions_pass"] or gate["publication_approved"] or direct["publication_approved"]:
+                          failures += 1
                       try:
                           geo = geometry(qid, next(iter(coords)), wayid, names)
                           print("V16 OSM DIAGNOSTIC " + qid + " " + json.dumps(geo, sort_keys=True), flush=True)
