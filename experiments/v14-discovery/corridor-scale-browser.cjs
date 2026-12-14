@@ -35,6 +35,17 @@ const url='http://127.0.0.1:8000/turkiye-atlasi/discovery-scale/discovery-demo.h
     const b=await c.next();
     return {status:b.status,requests:b.requests,examined:b.examined,results:b.results.length};
    });
+   const ranking=await page.evaluate(async()=>{
+    const r=await AtlasDiscoveryReader.open(undefined,ATLAS_DISCOVERY_FIXTURE);
+    const overview=r.overview(35,25,43,46);
+    const c=r.rankedCorridor([{lat:40,lon:29.9},{lat:40,lon:30.1}],0);
+    const b=await c.next();
+    return {status:b.status,ranking:b.ranking,matched:b.matched,requests:b.requests,examined:b.examined,results:b.results.length,lower:overview.lower,upper:overview.upper};
+   });
+   assert.equal(ranking.status,'partial');assert.equal(ranking.ranking,'provisional');
+   assert.equal(ranking.matched,750);assert.equal(ranking.requests,4);assert.equal(ranking.results,50);
+   assert.equal(ranking.lower,200000);assert.equal(ranking.upper,200000);
+   console.log('RANKING SCALE '+JSON.stringify({engine:engine.name(),...ranking}));
    assert.equal(miss.status,'partial');assert.equal(miss.results,0);assert.equal(miss.requests,4);assert.equal(miss.examined,750);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
    assert.deepEqual(errors,[]);
