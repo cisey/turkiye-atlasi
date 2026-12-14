@@ -3,8 +3,13 @@ import sys
 from pathlib import Path
 from scripts import scale_preview as v3
 from discovery_contract import assemble, verify
+import discovery_contract as contract
 
-def main(root, dense=False):
+def main(root, dense=False, segmented=False):
+    if segmented:
+        # Force the same fallback path on a small fixture with multiple blocks.
+        contract.DIRECTORY_LIMIT = 512
+        contract.DIRECTORY_BLOCK_PAGES = 2
     root=Path(root)
     if not root.is_dir() or any(p.is_symlink() for p in (root,*root.parents)):
         raise ValueError("fixture_directory")
@@ -30,4 +35,4 @@ def main(root, dense=False):
     print(v3.encode(dict(expectedRelease=side["release"],expectedDataRelease=index["release"])).decode(),end="")
 
 if __name__=="__main__":
-    main(sys.argv[1], dense='--dense' in sys.argv[2:])
+    main(sys.argv[1], dense='--dense' in sys.argv[2:], segmented='--segmented' in sys.argv[2:])
