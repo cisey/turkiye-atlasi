@@ -11,7 +11,7 @@ Yalnız sentetik veri. Ücretsiz statik mimari, main ve kaynak atlaslar korunur.
 | V14-002 V4 split view | Geçti | 49267753257, cold/warm/başka il cache durumları | Üretim okuyucusu seçimi |
 | V14-003 şema/descriptor | Geçti | 49267753257, 10 Python ve Node | Gerçek adaptörler ayrı |
 | V14-004 byte ve dizin sınırı | Kısmi | 49269821116, 200k UTF8/NFD ve 49269138125 parçalı arama | 49272785338 contract: toplam yerel paket bütçesi ve matematiksel il dizini üst sınırı; 49270576504 parçalı HTTP geçti. Birleşik HTTP/export ve gerçek şema ayrı |
-| V14-005 favori devamlılığı | Kısmi | 49267745280 V1/V2 HTTP ve 49267693515 izole redirect onayı | Ortak sentetik önizleme: discovery + lifecycle ve koordinat snapshot onayı kodlandı; yeni browser gate; mevcut V1/V2 uygulama migrasyonu ayrı |
+| V14-005 favori devamlılığı | Kısmi | 49274669562 ortak bundle; 49278443112 ve 49279028331 legacy bridge iki motor PASS | Tam lifecycle, gerçek ortak kabuk geçişi ve üretim güveni ayrı |
 | V14-006 sürüm güveni | Kısmi | 49267753257 ve 49267693515 bağımsız test pinleri | Yerel bundle CAS + history + ledger high-water 49272785338 contract geçti; güvenilir üretim pin kaynağı ve dağıtım ayrı |
 | V14-007 JSON | Geçti (V14 okuyucuları) | Dört CI49267745280/49267753257/49267693515/49267685108 | V1/V2 ayrı; sayı/Unicode canonicalization tüm dillerde eşdeğerlik iddiası yok |
 | V14-008 Unicode | Geçti (tanımlı testler) | 49267745280 ve 49269821116 | Runtime Unicode sürümü ve normalization parity |
@@ -82,3 +82,6 @@ doğrulanmalı; V16 gerçek pilot ve yayın kilidi değişmez.
 
 ## Favori köprüsü ikinci adım
 49277754396 tam success, job151612321089 log 208 Python OK; toplam322 ayrı Python. İzole browser review ve explicit coverage (6 aktif=5 projected+1 unresolved) kodlandı; eski kaynak/target CAS, Web Locks, ayrı key, tekrar doğrulama, duplicate/iptal/kota testleri. CI49278443112 in_progress. Gerçek eski uygulama entegrasyonu, tam lifecycle ve production pin hâlâ açık, V14-005 kısmi.
+
+## Favori köprüsü üçüncü adım — doğrulandı
+49278443112/job151614681605 ve 49279028331/job151616681033 tamamı success, her iki motor loglarında FAVORITE BRIDGE HTTP PASS; son koşuda busy-lock ve unrelated-target dahil. 322 doğrulanmış Python değişmedi. V14-005 kısmi; 5 geçti/8 kısmi değerlendirmesi korunur. Kullanıcı Dot bağımsız denetimini önerdi; yeni denetim raporu henüz yok. V15 geçişi bağımsız değerlendirmeye tabi.
