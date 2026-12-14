@@ -1,0 +1,68 @@
+name: V16 sabit CC0 kaynak kanıtı
+on:
+  push:
+    branches: [asama-1-mobil]
+    paths:
+      - '.github/workflows/v16-cc0-evidence.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Fetch exactly two public Wikidata revisions; metadata only
+        run: |
+          set -eu
+          python3 - <<'PY'
+          import hashlib, json, math, urllib.request
+          targets = {"Q28197519": 2578165491, "Q6047922": 2578164945}
+          def unique(pairs):
+              d = {}
+              for k, v in pairs:
+                  if k in d:
+                      raise ValueError("duplicate_key")
+                  d[k] = v
+              return d
+          def claims(entity, prop):
+              rows = entity.get("claims", {}).get(prop, [])
+              preferred = [r for r in rows if r.get("rank") == "preferred"]
+              return preferred or [r for r in rows if r.get("rank") == "normal"]
+          failures = 0
+          for qid, rev in targets.items():
+              try:
+                  url = f"https://www.wikidata.org/wiki/Special:EntityData/{qid}.json?revision={rev}"
+                  request = urllib.request.Request(url, headers={"User-Agent": "TurkiyeAtlasiPilot/0.1 (https://github.com/cisey/turkiye-atlasi)", "Accept": "application/json"})
+                  with urllib.request.urlopen(request, timeout=25) as response:
+                      raw = response.read(2097153)
+                  if not 0 < len(raw) <= 2097152:
+                      raise ValueError("size")
+                  doc = json.loads(raw, object_pairs_hook=unique)
+                  if set(doc["entities"]) != {qid}:
+                      raise ValueError("entity_set")
+                  e = doc["entities"][qid]
+                  if e.get("id") != qid or e.get("lastrevid") != rev or e.get("type") != "item" or "missing" in e:
+                      raise ValueError("revision_mismatch")
+                  label = e.get("labels", {}).get("tr", {})
+                  label_ok = label.get("language") == "tr" and isinstance(label.get("value"), str) and bool(label["value"].strip())
+                  p31 = claims(e, "P31")
+                  types = sorted({c["mainsnak"]["datavalue"]["value"]["id"] for c in p31})
+                  coords = set()
+                  p625 = claims(e, "P625")
+                  for c in p625:
+                      v = c["mainsnak"]["datavalue"]["value"]
+                      lat, lon = v["latitude"], v["longitude"]
+                      if v.get("globe") not in ("http://www.wikidata.org/entity/Q2", "https://www.wikidata.org/entity/Q2") or not (math.isfinite(lat) and math.isfinite(lon) and -90 <= lat <= 90 and -180 <= lon <= 180):
+                          raise ValueError("invalid_coordinate")
+                      coords.add((lat, lon))
+                  result = {"qid": qid, "revision": rev, "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest(), "tr_label_present": label_ok, "instance_of": types, "single_earth_point": len(coords) == 1, "coordinate_reference_count": sum(len(c.get("references", [])) for c in p625), "location_verified": False, "publication_approved": False}
+                  print("V16 CC0 EVIDENCE " + json.dumps(result, sort_keys=True), flush=True)
+                  if not (label_ok and types and len(coords) == 1):
+                      failures += 1
+              except Exception as exc:
+                  # Never print remote payload, coordinates, labels or exception body.
+                  print("V16 CC0 BLOCKED " + qid + " " + type(exc).__name__, flush=True)
+                  failures += 1
+          raise SystemExit(1 if failures else 0)
+          PY
