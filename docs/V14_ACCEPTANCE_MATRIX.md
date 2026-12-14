@@ -79,3 +79,6 @@ doğrulanmalı; V16 gerçek pilot ve yayın kilidi değişmez.
 
 ## Favori geçişi — çevrimdışı köprü (14 Aralık)
 [sabit fixture köprüsü](FAVORITE_BRIDGE.md) eklendi: V1/V2 exact snapshot + V13 ledger alias, bağımsız yeniden üretilen V3 hedefi, 5 review + 1 retain. Sıralı ID evreni ve rehashed foreign target reddi. CI49277754396 Python adımı ve 10k/200k baseline başarılı; bütün koşu ve test sayısı logu bekliyor. V14-005 kısmi: gerçek storage migrasyonu, unknown-district/lifecycle kapsamı, browser ve CAS/kota/çakışma testleri açık.
+
+## Favori köprüsü ikinci adım
+49277754396 tam success, job151612321089 log 208 Python OK; toplam322 ayrı Python. İzole browser review ve explicit coverage (6 aktif=5 projected+1 unresolved) kodlandı; eski kaynak/target CAS, Web Locks, ayrı key, tekrar doğrulama, duplicate/iptal/kota testleri. CI49278443112 in_progress. Gerçek eski uygulama entegrasyonu, tam lifecycle ve production pin hâlâ açık, V14-005 kısmi.
