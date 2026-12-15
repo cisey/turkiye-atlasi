@@ -117,3 +117,5 @@ Kullanıcı talebiyle yerel uygulamanın başlangıç ili Sakarya yerine Gaziant
 - 15 Aralık 2026: Görünür atlas etiketi Lezzet → Yemek, rota mola etiketi de Yemek oldu; iç kaynak anahtarları ve favoriler değişmedi. Tüm sonuç kartlarında tür bazlı 5 px sol renk şeridi: Gezi yeşil, Yemek turuncu, Akaryakıt mavi, Şarj mor; açık/koyu tema uyumlu. JS syntax PASS; Android görünümü bekliyor.
 
 - 15 Aralık 2026: Android renk şeritleri görüldü. Akaryakıt kartlarında marka ana başlık, istasyon adı küçük alt satır; marka meta satırında tekrarlanmaz. JS syntax PASS; Android kontrolü bekleniyor.
+
+- 15 Aralık 2026: Yolculuk ekranına mevcut ilçe ve kategori/marka filtreleri taşındı. Seçenekler rota yakınındaki ve seçilen atlas türündeki kayıtlardan türetilir; ilçe değişince kategori daralır, tür değişince kategori sıfırlanır, puan/yorum tercihleri korunur. JS syntax PASS; Android kontrolü bekliyor.
