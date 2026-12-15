@@ -6,7 +6,7 @@ const origin='https://cisey.github.io/turkiye-atlasi/';
  for(const engine of [chromium,webkit]){
   const browser=await engine.launch();
   try{
-   for(const width of [360,430]){
+   for(const width of [360,390,430]){
     const context=await browser.newContext({viewport:{width,height:800},serviceWorkers:'block'});
     const page=await context.newPage(),errors=[];
     page.on('pageerror',e=>errors.push(e.message));
@@ -18,6 +18,9 @@ const origin='https://cisey.github.io/turkiye-atlasi/';
           return route.fulfill({path:file,contentType:file.endsWith('.html')?'text/html; charset=utf-8':file.endsWith('.svg')?'image/svg+xml':'application/manifest+json'});
         }
       }
+      if(['vendor/leaflet.js','vendor/leaflet.css'].includes(url.pathname.replace('/turkiye-atlasi/','')))return route.fulfill({path:url.pathname.replace('/turkiye-atlasi/',''),contentType:url.pathname.endsWith('.js')?'application/javascript':'text/css'});
+      if(url.hostname==='raw.githubusercontent.com'&&url.pathname.includes('/lezzet-atlasi/')&&/\/data\/iller\/[^/]+\.json$/.test(url.pathname)){const il=decodeURIComponent(url.pathname.split('/').pop().replace('.json',''));return route.fulfill({json:{schema_version:2,il,I:Array.from({length:8},(_,i)=>({id:'test-'+i,n:'Örnek kebap '+i,c:'Merkez',t:'Kebapçı',S:'Döner & Kebap',p:4.8,y:8000+i,e:37.05+i*.002,b:37.38+i*.002,...(i===0?{}:{l:'https://www.google.com/maps?cid=12345'})}))},headers:{'access-control-allow-origin':'*'}})}
+      if(url.hostname==='raw.githubusercontent.com'&&url.pathname.includes('/gezi-atlasi/'))return route.fulfill({json:[{id:'gezi-test',city:'Gaziantep',district:'Şahinbey',name:'Örnek müze',tur:'Müze',lat:37.1,lon:37.4,google_puan:4.8,google_oy:400,google_cid:'12345'}],headers:{'access-control-allow-origin':'*'}});
       return route.abort();
     });
     await page.goto(origin);
@@ -29,6 +32,41 @@ const origin='https://cisey.github.io/turkiye-atlasi/';
     await page.reload();
     await page.locator('#jump-explore').waitFor({state:'visible'});
     assert.equal(await page.locator('html').getAttribute('data-tema'),theme);
+    if(engine===chromium&&width===390){
+     await page.locator('.record-card').first().waitFor();
+     assert.equal(await page.locator('#type').inputValue(),'lezzet');
+     assert.equal(await page.locator('#load').isVisible(),false);
+     assert.equal(await page.locator('#filter-drawer').isVisible(),false);
+     assert.equal(await page.locator('.record-badge').count(),8);
+     assert.ok(await page.locator('.record-card').first().evaluate(e=>e.getBoundingClientRect().top<330),'first card too far down');
+     assert.equal(await page.locator('.record-map.coordinate-only').textContent(),'Yaklaşık ↗');
+     assert.ok(await page.locator('.record-map:not(.coordinate-only)').first().getAttribute('href')==='https://www.google.com/maps?cid=12345');
+     await page.locator('#filter-toggle').click();await page.locator('#min-rating').selectOption('4.9');
+     assert.equal(await page.locator('.record-card').count(),0);
+     await page.locator('#active-filters button').filter({hasText:'4,9+'}).click();
+     await page.locator('.record-card').first().waitFor();
+     await page.locator('#filter-toggle').click();
+     await page.locator('#province').selectOption('Sakarya');await page.waitForFunction(()=>active==='lezzet'&&rows[0]?.p==='Sakarya');
+     await page.locator('#province').selectOption('Gaziantep');await page.waitForFunction(()=>active==='lezzet'&&rows[0]?.p==='Gaziantep');
+     await page.locator('#explore-kind-tabs button[data-kind=gezi]').click();await page.waitForFunction(()=>active==='gezi');
+     await page.locator('#explore-kind-tabs button[data-kind=lezzet]').click();await page.waitForFunction(()=>active==='lezzet');
+     await page.evaluate(()=>{routeLines=[[project(30,40),project(30.1,40.1)]];mapOpen=true;show()});
+     assert.equal(await page.locator('#plot polyline').count(),0,'old route must not be drawn in explore');
+     await page.evaluate(()=>{routeLines=null;mapOpen=false;show()});
+     await page.locator('#explore-map').click();await page.waitForFunction(()=>streetReady);
+     assert.equal(await page.locator('#street-frame iframe').count(),0);
+     assert.equal(await page.locator('#map.leaflet-container').count(),1);
+     await page.locator('#explore-map').click();
+     await page.locator('.record-fav').first().click();await page.waitForFunction(()=>bookmarks.length===1);
+     await page.locator('#jump-favorites').click();await page.waitForFunction(()=>onlyFavorites&&active==='all');
+     assert.equal(await page.locator('#explore-controls').isVisible(),false);
+     assert.equal(await page.locator('#route-tools').isVisible(),false);
+     assert.equal(await page.locator('.record-card').count(),1);
+     await page.locator('#jump-explore').click();await page.waitForFunction(()=>active==='lezzet'&&!onlyFavorites);
+     assert.equal(await page.locator('.record-card').count(),8);
+     await page.evaluate(()=>mutateFavorites(()=>[]));
+     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'compact mobile overflow');
+    }
     // Deterministic route fixture, no external requests or real navigation claim.
     await page.locator('#jump-route').click();
     await page.evaluate(()=>{
