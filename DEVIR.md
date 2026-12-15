@@ -175,3 +175,5 @@ Kullanıcı talebiyle yerel uygulamanın başlangıç ili Sakarya yerine Gaziant
 - 15 Aralık 2026: README güncel canlı ürün, işlevler, kaynaklar, lisanslar, kullanım sınırları ve main yayın dalına göre yenilendi. Kullanıcı kararıyla asama-1-mobil ve denetim-paketi-b9e8b94 şimdilik korunur; silme yapılmaz. Yalnız belge değişikliği; uygulama kodu değişmedi.
 
 - 15 Aralık 2026: Kullanıcı isteğiyle sol menüde Diğer atlaslar grubu en üste taşındı; ayraç alta alındı. JS syntax başarılı; canlı yayın henüz doğrulanmadı.
+
+- 15 Aralık 2026: LocalRadar README örnek alınarak Türkiye Atlası README kapsamlı yeniden yazıldı. Sabit envanter sayıları, gerçek puan formülü ve En İyi 10 geri doldurma kuralı, rota/9 durak, kaynak dosyaları, mimari, PWA, CI, lisans ve gizlilik açıklandı. Kod ve kaynak veriler değişmedi; dallar korunuyor.
