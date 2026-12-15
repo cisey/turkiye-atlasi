@@ -173,3 +173,5 @@ Kullanıcı talebiyle yerel uygulamanın başlangıç ili Sakarya yerine Gaziant
 - 15 Aralık 2026: main Pages yayını 49527239977 success; veri/Python 49526571929, coğrafi sınır 49526571867, mobil iskelet 49526572013 success (c263383d). Kullanıcı Pages dalını main olarak değiştirdi. Sol menüye Diğer atlaslar altında üç mevcut canlı atlas bağlantısı eklendi; yeni sekmede açılır, yolculuk oturumu korunur. JS syntax başarılı. Dal silme işlemi bağlayıcıda mevcut değil; kullanıcı GitHub arayüzünden yapabilir. Yeni commit yayını henüz doğrulanmadı.
 
 - 15 Aralık 2026: README güncel canlı ürün, işlevler, kaynaklar, lisanslar, kullanım sınırları ve main yayın dalına göre yenilendi. Kullanıcı kararıyla asama-1-mobil ve denetim-paketi-b9e8b94 şimdilik korunur; silme yapılmaz. Yalnız belge değişikliği; uygulama kodu değişmedi.
+
+- 15 Aralık 2026: Kullanıcı isteğiyle sol menüde Diğer atlaslar grubu en üste taşındı; ayraç alta alındı. JS syntax başarılı; canlı yayın henüz doğrulanmadı.
