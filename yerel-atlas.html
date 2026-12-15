@@ -113,8 +113,19 @@ function requestPosition(){
  note.textContent='Konum alınıyor…';
  navigator.geolocation.getCurrentPosition(pos=>{if(token!==locationRequest)return;const lat=pos.coords.latitude,lon=pos.coords.longitude;if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180){fail();return}userPosition={lat,lon};note.textContent='Konum alındı · seçili iller · kuş uçuşu';page=0;show()},fail,{enableHighAccuracy:true,timeout:12000,maximumAge:60000});
 }
-function sortOptions(kind){const common=[['nearest','En yakın'],['rating','En yüksek puan'],['reviews','En çok yorum']];return kind==='lezzet'?[['trusted','Güvenilir Skor'],['fame','Meşhurluk Skoru'],['near-good','Yakın ve İyi'],...common]:kind==='fuel'||kind==='charge'?[['default','Varsayılan'],common[0],['az','Alfabetik'],['source','Kaynak sırası']]:[['default','Varsayılan'],...common,['az','Alfabetik'],['source','Kaynak sırası']]}
+function sortOptions(kind){const common=[['nearest','En yakın'],['rating','En yüksek puan'],['reviews','En çok yorum']];return kind==='lezzet'?[['trusted','Güvenilir Skor'],['best-food','En İyi 10'],['fame','Meşhurluk Skoru'],['near-good','Yakın ve İyi'],...common]:kind==='fuel'||kind==='charge'?[['default','Varsayılan'],common[0],['az','Alfabetik'],['source','Kaynak sırası']]:[['default','Varsayılan'],...common,['az','Alfabetik'],['source','Kaynak sırası']]}
 function syncSortOptions(kind){const select=$('quality-sort');if(select.dataset.kind===kind&&select.options.length)return;select.dataset.kind=kind;select.replaceChildren(...sortOptions(kind).map(([v,label])=>option(v,label)));select.value=kind==='lezzet'?'trusted':'default';locationRequest++;$('location-note').textContent=''}
+// Source Lezzet templates/rehber.html: enIyiKutusu, global K and category diversity.
+function bestFoodSelection(f){
+ const W=Math.max(250,Math.round(f.reduce((m,r)=>Math.max(m,r.reviews||0),0)*.05));
+ const score=r=>{const y=r.reviews||0;return y/(y+W)*r.rating+W/(y+W)*4};
+ const compare=(a,b)=>score(b)-score(a)||(b.reviews||0)-(a.reviews||0);
+ const sorted=f.filter(r=>r.k==='lezzet'&&!r.unrated&&r.rating>=4.3&&(r.reviews||0)>=10).sort(compare);
+ const counts=new Map(),chosen=[],rest=[];
+ for(const r of sorted){const key=r.scoreGroup||'';if(chosen.length<10&&(counts.get(key)||0)<3){chosen.push(r);counts.set(key,(counts.get(key)||0)+1)}else rest.push(r)}
+ if(chosen.length<10)chosen.push(...rest.slice(0,10-chosen.length));
+ return chosen.sort(compare);
+}
 function qualityOrder(f,mode,scope,selectedDistrict,pos=null){
  if(mode==='nearest'&&pos)return f.sort((a,b)=>{const x=distanceFor(a,pos),y=distanceFor(b,pos);return x===y?0:x-y});
  if(mode==='near-good'&&pos)return nearGoodOrder(f,scope,pos);
@@ -124,7 +135,7 @@ function qualityOrder(f,mode,scope,selectedDistrict,pos=null){
  if(mode==='trusted')for(const r of scope){if(r.k!=='lezzet'||selectedDistrict&&(selectedDistrict==='__unknown__'?!!r.d:r.d!==selectedDistrict))continue;const k=key(r);maxima.set(k,Math.max(maxima.get(k)||0,r.reviews||0))}
  const score=r=>{if(r.k!=='lezzet'||r.unrated||r.rating===null||r.rating===undefined)return -1;const y=r.reviews||0,W=Math.max(50,Math.round((maxima.get(key(r))||0)*0.05));return y/(y+W)*r.rating+W/(y+W)*4};
  if(mode==='trusted')f.sort((a,b)=>score(b)-score(a));
- else if(mode==='rating')f.sort((a,b)=>(b.rating??-1)-(a.rating??-1));
+ else if(mode==='rating')f.sort((a,b)=>(b.rating??-1)-(a.rating??-1)||(b.reviews??-1)-(a.reviews??-1));
  else if(mode==='reviews')f.sort((a,b)=>(b.reviews??-1)-(a.reviews??-1));
  else if(mode==='az')f.sort((a,b)=>a.name.localeCompare(b.name,'tr'));
  return f;
@@ -422,7 +433,7 @@ function show(){
  const q=journeyMode?'':fold(query.value);let f=rows.filter(r=>fuelMatches(r,fuelFeatures)&&decisionMatches(r,minRating,minReviews,museumOnly)&&(onlyFavorites||!journeyMode||!routeLines||r.routeKm!==null&&Number.isFinite(r.routeKm))&&(!$('result-type').value||r.k===$('result-type').value)&&(!onlyFavorites||(pinnedLoad&&isSaved(r,saved)))&&(onlyFavorites||!r.lowPriority||$('show-low').checked)&&(!district.value||(district.value==='__unknown__'?!r.d:r.d===district.value))&&(!category.value||r.cat===category.value)&&(!q||fold([r.name,r.p,r.d,r.cat,types[r.k]].join(' ')).includes(q)));
  const foodStop=journeyMode&&!!routeLines&&!onlyFavorites&&$('route-sort').value==='food-stop';
  if(foodStop){let total=0;for(const line of routeLines)for(let i=1;i<line.length;i++)total+=Math.hypot(line[i][0]-line[i-1][0],line[i][1]-line[i-1][1]);f=molaSelection(f,rows,total)}
- else if(journeyMode&&routeLines&&!onlyFavorites)f.sort((a,b)=>$('route-sort').value==='near'?a.routeKm-b.routeKm||a.routeAlong-b.routeAlong:a.routeAlong-b.routeAlong||a.routeKm-b.routeKm);else {const kind=$('result-type').value||active,select=$('quality-sort');syncSortOptions(kind);const mode=select.value;qualityOrder(f,mode==='default'?(kind==='lezzet'?'trusted':active==='all'?'az':'source'):mode,rows,district.value,userPosition)}
+ else if(journeyMode&&routeLines&&!onlyFavorites)f.sort((a,b)=>$('route-sort').value==='near'?a.routeKm-b.routeKm||a.routeAlong-b.routeAlong:a.routeAlong-b.routeAlong||a.routeKm-b.routeKm);else {const kind=$('result-type').value||active,select=$('quality-sort');syncSortOptions(kind);const mode=select.value;if(kind==='lezzet'&&mode==='best-food')f=bestFoodSelection(f);else if(kind==='lezzet'&&mode==='trusted'&&!category.value){const W=Math.max(250,Math.round(f.reduce((m,r)=>Math.max(m,r.reviews||0),0)*.05));const score=r=>r.unrated||r.rating==null?-1:((r.reviews||0)*r.rating+W*4)/((r.reviews||0)+W);f.sort((a,b)=>score(b)-score(a)||(b.reviews||0)-(a.reviews||0))}else qualityOrder(f,mode==='default'?(kind==='lezzet'?'trusted':active==='all'?'az':'source'):mode,rows,district.value,userPosition)}
  $('quality-sort-wrap').hidden=journeyMode&&!!routeLines&&!onlyFavorites||!rows.length;
  const pages=Math.max(1,Math.ceil(f.length/40));page=Math.min(page,pages-1);$('cards').replaceChildren();
  const pageRows=f.slice(page*40,page*40+40);plotRows(pageRows);streetResults=journeyMode&&routeLines&&!onlyFavorites?pageRows:[];sendStreetResults();
@@ -446,7 +457,7 @@ function show(){
   card.append(info,actions);$('cards').append(card);
  }
  if(!f.length&&rows.length)$('cards').append(el('p',foodStop?'Uygun yemek molası yok. Yemek veya Tümü atlasını ve rota üzerindeki illeri seç.':'Eşleşen kayıt yok.'));
- $('summary').textContent=f.length.toLocaleString('tr-TR')+' / '+rows.length.toLocaleString('tr-TR')+' kayıt'+(onlyFavorites?' · Favoriler':'')+(foodStop?' · Yemek molası' :journeyMode&&routeLines&&!onlyFavorites?' · Rota yakınında':'');$('exit-favorites').hidden=!onlyFavorites;
+ $('summary').textContent=f.length.toLocaleString('tr-TR')+' / '+rows.length.toLocaleString('tr-TR')+' kayıt'+(!journeyMode&&!onlyFavorites&&$('quality-sort').value==='best-food'?' · En İyi 10':'')+(onlyFavorites?' · Favoriler':'')+(foodStop?' · Yemek molası' :journeyMode&&routeLines&&!onlyFavorites?' · Rota yakınında':'');$('exit-favorites').hidden=!onlyFavorites;
  $('page').textContent=(page+1)+' / '+pages;$('prev').disabled=page===0;$('next').disabled=page+1>=pages;$('pager').hidden=pages<=1;
 }
 function install(groups,k,p,favoriteMode,fromPinned,failures){
