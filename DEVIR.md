@@ -177,3 +177,5 @@ Kullanıcı talebiyle yerel uygulamanın başlangıç ili Sakarya yerine Gaziant
 - 15 Aralık 2026: Kullanıcı isteğiyle sol menüde Diğer atlaslar grubu en üste taşındı; ayraç alta alındı. JS syntax başarılı; canlı yayın henüz doğrulanmadı.
 
 - 15 Aralık 2026: LocalRadar README örnek alınarak Türkiye Atlası README kapsamlı yeniden yazıldı. Sabit envanter sayıları, gerçek puan formülü ve En İyi 10 geri doldurma kuralı, rota/9 durak, kaynak dosyaları, mimari, PWA, CI, lisans ve gizlilik açıklandı. Kod ve kaynak veriler değişmedi; dallar korunuyor.
+
+- 15 Aralık 2026: 9 durak ekleme sınırı kaldırıldı; tek OSRM isteği için 100 nokta güvenlik sınırı, daha fazla durak korunur, otomatik bölümlü OSRM henüz yok. Aktif plan, rota geometrisi, alternatifler, duraklar/süreler, filtreler localStorage; isimli Yolculuklarım kaydet/aç/sil. Ham kaynak listeleri saklanmaz; kaynak sonuçları yeniden yüklenir. PWA yenileme uyarısı güncellendi. JS syntax başarılı; gerçek tarayıcı/Android testi bekliyor.

@@ -56,7 +56,7 @@ Kaynak yaklaşım: [Lezzet Atlası](https://github.com/cisey/lezzet-atlasi). Tü
 1. Başlangıç ve varış seçilir; OSRM'den araç rotası, mesafe ve tahmini sürüş süresi alınır.
 2. Rota geometrisi Topografya il/ilçe poligonlarıyla karşılaştırılır. Geçilen iller tek satırda özetlenir; 3 km altındaki kısa ara geçişler özet görünümünde gizlenebilir. Asıl filtre verisi korunur.
 3. Kaynak mekânlar rota çizgisine olan yaklaşık geometrik uzaklıklarına göre süzülür; ilçe kapsamı ve tür filtreleri uygulanır.
-4. **+** düğmesiyle en fazla 9 durak eklenebilir. Duraklar sıralanabilir, kaldırılabilir ve mola süreleri düzenlenebilir.
+4. **+** düğmesiyle 9 duraklık sınır olmadan durak eklenebilir. Duraklar sıralanabilir, kaldırılabilir ve mola süreleri düzenlenebilir.
 5. Duraklarla rota yeniden hesaplandığında OSRM mesafe ve süre bilgileri güncellenir. Bilinen mola süreleri sürüş süresine eklenir; belirsiz süreler ayrıca belirtilir.
 6. Google Haritalar bağlantıları ile güzergâh veya kaynak mekân açılabilir. Mekân kimliği bulunan kaynak bağlantıları önceliklidir.
 
@@ -76,7 +76,7 @@ Uygulama üç kaynak depoyu kendi verilerinin doğruluk kaynağı olarak kullan�
 - **Veri okuma:** Tarayıcı, seçilen atlas/il kapsamına gerekli JSON dosyalarını GitHub üzerinden okur. Lezzet il bazında, Gezi ve istasyon kaynakları ülke dosyaları olarak okunup il bazında süzülür. Oturum içi bellek tekrar okumaları azaltır.
 - **Normalizasyon ve filtreleme:** Farklı kaynak şemaları ortak kart alanlarına dönüştürülür; özgün kimlikler ve kaynak harita bağlantıları korunur.
 - **Favori güvenliği:** Tür, il, kaynak commit'i ve kayıt kimliğinden oluşan referanslar saklanır. Eski sürümden yeniye yalnız benzersiz ve kesin kimlik eşleşmesi önerilir; belirsiz favoriler korunur.
-- **Rota ve harita:** OSRM rota geometrisi, mekânsal grid ve sınır poligonlarıyla yakınlık hesabı; Leaflet harita üzerinde gösterim. Keşfet/Favoriler geçişlerinde mevcut yolculuk oturumu korunur.
+- **Rota ve harita:** OSRM rota geometrisi, mekânsal grid ve sınır poligonlarıyla yakınlık hesabı; Leaflet harita üzerinde gösterim. Keşfet/Favoriler geçişlerinde ve sayfa yenilemelerinde yolculuk planı korunur. Yolculuklarım bölümünden isimli plan kaydedilir. Tek OSRM isteği için 100 nokta güvenlik sınırı uygulanır; daha uzun planın durakları silinmez.
 
 ### Ana dosyalar
 
@@ -122,7 +122,7 @@ Diğer çalışmalar: **[cisey.github.io](https://cisey.github.io/)** · Lezzet 
 
 Puanlar, çalışma durumları, istasyon özellikleri ve şarj güçleri değişebilir. Kaynak koordinatları işletme girişi olarak doğrulanmış değildir. Gitmeden önce güncel bilgileri kontrol edin. Uygulamanın Google ile resmî bağlantısı yoktur.
 
-Konum izni isteğe bağlıdır. Rota oluştururken başlangıç, varış ve durak koordinatları OSRM'ye gönderilir; harita döşemeleri OSM, kaynak dosyalar GitHub üzerinden alınır. Favoriler ve tema tarayıcıda, yolculuk planı oturum belleğinde tutulur. Konum geçmişi favori deposuna yazılmaz.
+Konum izni isteğe bağlıdır. Rota oluştururken başlangıç, varış ve durak koordinatları OSRM'ye gönderilir; harita döşemeleri OSM, kaynak dosyalar GitHub üzerinden alınır. Favoriler ve tema tarayıcıda, yolculuk planı cihazda yerel olarak saklanır. Konum geçmişi favori deposuna yazılmaz.
 
 ## 📚 Proje Hafızası ve Geliştirme
 
