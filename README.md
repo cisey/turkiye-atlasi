@@ -122,7 +122,7 @@ Diğer çalışmalar: **[cisey.github.io](https://cisey.github.io/)** · Lezzet 
 
 Puanlar, çalışma durumları, istasyon özellikleri ve şarj güçleri değişebilir. Kaynak koordinatları işletme girişi olarak doğrulanmış değildir. Gitmeden önce güncel bilgileri kontrol edin. Uygulamanın Google ile resmî bağlantısı yoktur.
 
-Konum izni isteğe bağlıdır. Rota oluştururken başlangıç, varış ve durak koordinatları OSRM'ye gönderilir; harita döşemeleri OSM, kaynak dosyalar GitHub üzerinden alınır. Favoriler ve tema tarayıcıda, yolculuk planı cihazda yerel olarak saklanır. Konum geçmişi favori deposuna yazılmaz.
+Konum izni isteğe bağlıdır. Rota oluştururken başlangıç, varış ve durak koordinatları OSRM'ye gönderilir; harita döşemeleri OSM, kaynak dosyalar GitHub üzerinden alınır. Favoriler, tema ve yolculuk planı cihazda yerel olarak saklanır. Planlar GPS başlangıcı, durak koordinatları ve rota geometrisini içerebilir. Yolculuklar JSON olarak yedeklenebilir; yedek hassas konum içerebilir. Çoklu sekmede isimli kayıtlar Web Locks ile sıraya alınır; aktif plan çakışmasında kullanıcı seçimi gerekir. Konum geçmişi favori deposuna yazılmaz.
 
 ## 📚 Proje Hafızası ve Geliştirme
 
