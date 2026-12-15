@@ -12,8 +12,9 @@ jobs:
         with:
           fetch-depth: 0
       - run: npm install --no-save --ignore-scripts playwright@1.51.1
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium webkit
       - run: node tests/mobile-design-review.cjs
+      - run: node tests/live-shell-browser.cjs
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
