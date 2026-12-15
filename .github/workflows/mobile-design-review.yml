@@ -1,0 +1,22 @@
+name: Mobil tasarım önizleme
+on:
+  push:
+    branches: [mobil-sade-tasarim]
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+      - run: npm install --no-save --ignore-scripts playwright@1.51.1
+      - run: npx playwright install --with-deps chromium webkit
+      - run: node tests/mobile-design-review.cjs
+      - run: node tests/live-shell-browser.cjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: mobile-before-after
+          path: mobile-review/
