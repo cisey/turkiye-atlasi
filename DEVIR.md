@@ -119,3 +119,5 @@ Kullanıcı talebiyle yerel uygulamanın başlangıç ili Sakarya yerine Gaziant
 - 15 Aralık 2026: Android renk şeritleri görüldü. Akaryakıt kartlarında marka ana başlık, istasyon adı küçük alt satır; marka meta satırında tekrarlanmaz. JS syntax PASS; Android kontrolü bekleniyor.
 
 - 15 Aralık 2026: Yolculuk ekranına mevcut ilçe ve kategori/marka filtreleri taşındı. Seçenekler rota yakınındaki ve seçilen atlas türündeki kayıtlardan türetilir; ilçe değişince kategori daralır, tür değişince kategori sıfırlanır, puan/yorum tercihleri korunur. JS syntax PASS; Android kontrolü bekliyor.
+
+- 15 Aralık 2026: Yolculuk Leaflet haritasına filtrelenmiş mevcut liste sayfasındaki en fazla 40 konumlu mekân, Gezi yeşil/Yemek turuncu/Akaryakıt mavi/Şarj mor işaretçilerle eklendi. Dokununca ad ve tür/ilçe, Listede göster eylemi; filtre ve sayfa değişince pinler yenilenir, rota/uçlar korunur. Harita tüm binlerce kaydı değil açık sayfayı gösterir (mobil performans). Kaynak konumları aynen kullanılır, yeni veri isteği yok. Ana ve harita JS syntax PASS; canlı Android doğrulaması bekliyor.
