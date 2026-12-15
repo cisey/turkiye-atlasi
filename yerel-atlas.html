@@ -182,7 +182,7 @@ function qualityOrder(f,mode,scope,selectedDistrict,pos=null){
  else if(mode==='az')f.sort((a,b)=>a.name.localeCompare(b.name,'tr'));
  return f;
 }
-function visitMinutes(value){return typeof value==='number'&&Number.isFinite(value)&&value>0&&value<=1440?Math.round(value):null}
+function visitMinutes(value,label){return fold(label||'').includes('degisken')?null:typeof value==='number'&&Number.isFinite(value)&&value>0&&value<=1440?Math.round(value):null}
 function durationText(min){const h=Math.floor(min/60),m=min%60;return (h?h+' sa':'')+(h&&m?' ':'')+(m||!h?m+' dk':'')}
 function adapt(docs,k,p,fromPinned=true){
  const result=[],seen=new Map();let invalid=0,hidden=0,dup=0,low=0;
@@ -202,7 +202,7 @@ function adapt(docs,k,p,fromPinned=true){
    const point=Number.isFinite(lat)&&Number.isFinite(lon)&&lat>=35&&lat<=43&&lon>=25&&lon<=46;
    const sid=k==='fuel'||k==='charge'?'row:'+index:sourceId;
    const ref=[k,p,revision(k),sid],lowPriority=k==='gezi'&&(v.onem==='dusuk'||(v.onem===undefined&&['Höyük','Tepe / Dağ'].includes(v.tur)&&!v.wikipedia_tr&&!v.image_url));
-   const row={name,d,cat,k,p,sourceId,lowPriority,visitMin:k==='gezi'?visitMinutes(v.ziyaret_dk):null,...qualityFields(v,k),...fuelFields(v,k),extraSource:k==='lezzet'&&index>=doc.I.length,lat:point?lat:null,lon:point?lon:null,mapTarget:sourceMapTarget(v,k,point?lat:null,point?lon:null),ref:validRef(ref)?ref:null};
+   const row={name,d,cat,k,p,sourceId,lowPriority,visitLabel:k==='gezi'?str(v.ziyaret_suresi):'',visitMin:k==='gezi'?visitMinutes(v.ziyaret_dk,v.ziyaret_suresi):null,...qualityFields(v,k),...fuelFields(v,k),extraSource:k==='lezzet'&&index>=doc.I.length,lat:point?lat:null,lon:point?lon:null,mapTarget:sourceMapTarget(v,k,point?lat:null,point?lon:null),ref:validRef(ref)?ref:null};
    result.push(row);if(sourceId)seen.set(sourceId,row);
   }
  }
@@ -289,7 +289,7 @@ async function checkStationAccess(r,button,note){
  if(data.code!=='Ok'||!route||!Number.isFinite(route.distance)||route.distance<=0||!Number.isFinite(route.duration)||route.duration<0||data.waypoints?.length!==3||data.waypoints.some(w=>!Number.isFinite(w.distance)||w.distance>100))throw Error('Yakın yol bağlantısı doğrulanamadı');
  if(routeLines!==lines||!journeyMode)return;
  const extra=route.distance/1000-anchors.baseline;
- note.textContent='Yerel araç rotası: '+(route.distance/1000).toFixed(1).replace('.',',')+' km · '+Math.round(route.duration/60)+' dk. '+(extra>=0?'Yaklaşık ek yol: '+extra.toFixed(1).replace('.',',')+' km. ':'')+'Giriş ve yol tarafı kesin doğrulanmış değildir.';
+ note.textContent='Yaklaşık araç rotası: '+(route.distance/1000).toFixed(1).replace('.',',')+' km · '+Math.round(route.duration/60)+' dk. '+(extra>=0?'Geometrik referansa göre yaklaşık ek yol: '+extra.toFixed(1).replace('.',',')+' km. ':'')+'Giriş ve yol tarafı kesin doğrulanmış değildir.';
  }catch(e){if(routeLines===lines&&journeyMode)note.textContent='Erişim hesaplanamadı. Google Haritalar’da kontrol et.'}
  finally{clearTimeout(timer);accessPending=false;button.disabled=false}
 }
@@ -407,7 +407,7 @@ window.addEventListener('message',e=>{
 let tripStops=[],tripApplied=null,tripCalculation='',tripBusy=false,baseRoute=null,tripRouteActive=false,tripDriveMin=null;
 const tripSignature=()=>JSON.stringify(tripStops.map(r=>r.key));
 const tripStopKey=r=>r.ref?JSON.stringify(r.ref):JSON.stringify([r.k,r.p,r.d,r.name,r.lat,r.lon]);
-function toggleTripStop(r){const key=tripStopKey(r),i=tripStops.findIndex(x=>x.key===key);if(i>=0)tripStops.splice(i,1);else{if(tripStops.length>=9){$('trip-stops').open=true;$('trip-stop-note').textContent='En fazla 9 durak ekleyebilirsin.';return}tripStops.push({key,kind:r.k,name:r.k==='fuel'?r.cat+' · '+r.name:r.name,lat:r.lat,lon:r.lon,along:r.routeAlong,visitMin:r.visitMin??null,plannedMin:r.visitMin??null})}show()}
+function toggleTripStop(r){const key=tripStopKey(r),i=tripStops.findIndex(x=>x.key===key);if(i>=0)tripStops.splice(i,1);else{if(tripStops.length>=9){$('trip-stops').open=true;$('trip-stop-note').textContent='En fazla 9 durak ekleyebilirsin.';return}tripStops.push({key,kind:r.k,name:r.k==='fuel'?r.cat+' · '+r.name:r.name,lat:r.lat,lon:r.lon,along:r.routeAlong,mapTarget:r.mapTarget??null,visitLabel:r.visitLabel||'',visitMin:r.visitMin??null,plannedMin:r.visitMin??null})}show()}
 function tripEndpoints(){
  try{return [parseEndpoint($('route-start').value),parseEndpoint($('route-end').value)]}catch{
  if(!routeLines?.length)return null;const a=routeLines[0][0],last=routeLines[routeLines.length-1],b=last[last.length-1];return [a,b].map(([x,y])=>[x/(KM*COS),y/KM])}
@@ -445,7 +445,7 @@ function renderTripStops(){
  $('trip-stop-order').disabled=tripStops.length<2;$('trip-stop-clear').disabled=!tripStops.length;
  $('trip-stop-note').textContent=tripStops.length?'Duraklar seçtiğin sırayla açılır. Google Haritalar farklı bir rota hesaplayabilir.':'Yol üzerindeki kartlarda + simgesine dokunarak durak ekle.';
  const colors={gezi:'#16a34a',lezzet:'#ea580c',fuel:'#2563eb',charge:'#9333ea'};
- for(const [i,r] of tripStops.entries()){const row=el('div',undefined,'trip-stop-row');row.style.borderInlineStartColor=colors[r.kind];const name=el('span',(i+1)+'. '+r.name);const label=el('label','Durak süresi (dk)');label.style.display='block';label.style.fontSize='.75rem';const input=el('input');input.type='number';input.min='0';input.max='1440';input.step='1';input.placeholder='Belirsiz';input.value=r.plannedMin??'';input.style.width='85px';input.setAttribute('aria-label',r.name+' durak süresi dakika');input.onchange=()=>{const n=Number(input.value);r.plannedMin=input.value.trim()!==''&&Number.isInteger(n)&&n>=0&&n<=1440?n:null;input.value=r.plannedMin??'';renderTripDuration()};label.append(input);name.append(label);row.append(name);
+ for(const [i,r] of tripStops.entries()){const row=el('div',undefined,'trip-stop-row');row.style.borderInlineStartColor=colors[r.kind];const name=el('span',(i+1)+'. '+r.name);if(r.mapTarget?.url){const a=link('Mekânı aç',r.mapTarget.url);a.style.display='block';a.style.fontSize='.8rem';name.append(a)}if(r.visitLabel){const source=el('small','Kaynak: '+r.visitLabel+(r.visitMin!==null?' · plan tahmini '+durationText(r.visitMin):''));source.style.display='block';name.append(source)}const label=el('label','Durak süresi (dk)');label.style.display='block';label.style.fontSize='.75rem';const input=el('input');input.type='number';input.min='0';input.max='1440';input.step='1';input.placeholder='Belirsiz';input.value=r.plannedMin??'';input.style.width='85px';input.setAttribute('aria-label',r.name+' durak süresi dakika');input.onchange=()=>{const n=Number(input.value);r.plannedMin=input.value.trim()!==''&&Number.isInteger(n)&&n>=0&&n<=1440?n:null;input.value=r.plannedMin??'';renderTripDuration()};label.append(input);name.append(label);row.append(name);
  for(const [label,delta,desc] of [['↑',-1,'Yukarı taşı'],['↓',1,'Aşağı taşı'],['×',0,'Duraktan çıkar']]){const b=el('button',label);b.type='button';b.setAttribute('aria-label',desc+': '+r.name);b.disabled=delta!==0&&(i+delta<0||i+delta>=tripStops.length);b.onclick=()=>{if(delta===0)tripStops.splice(i,1);else [tripStops[i],tripStops[i+delta]]=[tripStops[i+delta],tripStops[i]];show()};row.append(b)}box.append(row)}
  try{if(!tripStops.length)return;const ends=tripEndpoints();if(!ends)throw Error('Rota uçları yok');const [a,b]=ends;const q=new URLSearchParams({api:'1',origin:a.slice().reverse().join(','),destination:b.slice().reverse().join(','),travelmode:'driving',waypoints:tripStops.map(r=>r.lat+','+r.lon).join('|')});nav.append(link('Duraklarla Google Haritalar’ı aç','https://www.google.com/maps/dir/?'+q.toString()));if(tripStops.length>3){nav.replaceChildren();const points=[a,...tripStops.map(r=>[r.lon,r.lat]),b];for(let i=0,part=1;i<points.length-1;i+=4,part++){const end=Math.min(i+4,points.length-1),params=new URLSearchParams({api:'1',origin:points[i].slice().reverse().join(','),destination:points[end].slice().reverse().join(','),travelmode:'driving'});if(end>i+1)params.set('waypoints',points.slice(i+1,end).map(p=>p.slice().reverse().join(',')).join('|'));nav.append(link('Google Haritalar · Bölüm '+part,'https://www.google.com/maps/dir/?'+params.toString()))}$('trip-stop-note').textContent+=' Mobil sınırı nedeniyle bağlantılar en fazla 3 ara duraklı parçalara ayrıldı.'}}catch{$('trip-stop-note').textContent+=' Rota uçları okunamadı; navigasyon bağlantısı oluşturulamadı.'}
 }
@@ -553,12 +553,12 @@ function show(){
   const info=el('div',undefined,'record-content'),actions=el('div',undefined,'record-tools');
   info.append(el('h2',(mapOpen?(index+1)+'. ':'')+(r.k==='fuel'?r.cat:r.name)));if(r.k==='fuel'&&fold(r.name)!==fold(r.cat))info.append(el('p',r.name,'record-meta'));
   const meta=[...(active==='all'?[types[r.k]]:[]),...(selectedCities().length>1||r.p!==province.value?[r.p]:[]),r.d||'İlçe belirsiz',r.k==='fuel'?'':r.cat].filter(Boolean);
-  if(r.museumPass)meta.push('🎫 Müzekart');if(r.k==='gezi'&&r.visitMin!==null)meta.push('⏱ ~'+durationText(r.visitMin));if(r.fuelFeatures?.length)meta.push(...r.fuelFeatures.map(x=>FUEL_FEATURES[x]));const distanceMode=['nearest','near-good'].includes($('quality-sort').value)&&(!journeyMode||!routeLines||onlyFavorites)&&userPosition;if(distanceMode){const km=distanceFor(r,userPosition);if(Number.isFinite(km))meta.push(km<1?Math.round(km*1000)+' m':km.toFixed(1).replace('.',',')+' km');}info.append(el('p',meta.join(' · '),'record-meta'));
+  if(r.museumPass)meta.push('🎫 Müzekart');if(r.k==='gezi'&&(r.visitLabel||r.visitMin!==null))meta.push('⏱ '+(r.visitLabel||'~'+durationText(r.visitMin)));if(r.fuelFeatures?.length)meta.push(...r.fuelFeatures.map(x=>FUEL_FEATURES[x]));const distanceMode=['nearest','near-good'].includes($('quality-sort').value)&&(!journeyMode||!routeLines||onlyFavorites)&&userPosition;if(distanceMode){const km=distanceFor(r,userPosition);if(Number.isFinite(km))meta.push(km<1?Math.round(km*1000)+' m':km.toFixed(1).replace('.',',')+' km');}info.append(el('p',meta.join(' · '),'record-meta'));
   if((r.k==='gezi'||r.k==='lezzet')&&!r.unrated&&(r.rating!=null||r.reviews!=null)){const bits=[];if(r.rating!=null)bits.push('★ '+r.rating.toFixed(1).replace('.',','));if(r.reviews!=null)bits.push((r.rating!=null?'(':'💬 ')+r.reviews.toLocaleString('tr-TR')+(r.rating!=null?')':''));const rating=el('span',bits.join(' '),'record-rating');rating.title='Google Haritalar: '+(r.rating!=null?r.rating.toFixed(1).replace('.',',')+' puan; ':'')+(r.reviews!=null?r.reviews.toLocaleString('tr-TR')+' yorum; ':'')+'güncellik doğrulanmadı';rating.setAttribute('aria-label',rating.title);info.lastElementChild.append(document.createTextNode(' · '),rating)}
   if(journeyMode&&routeLines&&!onlyFavorites&&Number.isFinite(r.routeKm))info.append(el('p','Başlangıçtan ~'+r.routeAlong.toFixed(1).replace('.',',')+' km · rotaya kuş uçuşu '+(r.routeKm<1?Math.round(r.routeKm*1000)+' m':r.routeKm.toFixed(1).replace('.',',')+' km'),'record-meta'));
   if(journeyMode&&routeLines&&!onlyFavorites&&Number.isFinite(r.routeKm)&&['outside','unknown'].includes(r.routeDistrictClass))info.append(el('p',r.routeDistrictClass==='unknown'?'İlçe bilgisi eksik · yakınlıkla dahil':'Geçilen ilçe listesi dışında · yakınlıkla dahil','record-meta'));
   if(journeyMode&&routeLines&&!onlyFavorites&&(r.k==='fuel'||r.k==='charge')&&Number.isFinite(r.routeKm)){
-   const note=el('p','Yol tarafı / giriş doğrulanmadı.','record-meta'),button=el('button','Araçla erişimi kontrol et','station-access');button.type='button';button.onclick=()=>checkStationAccess(r,button,note);info.append(note,button);
+   const note=el('p','Yol tarafı / giriş doğrulanmadı.','record-meta'),button=el('button','Yaklaşık araç rotası','station-access');button.type='button';button.onclick=()=>checkStationAccess(r,button,note);info.append(note,button);
   }
   if(r.mapTarget){
    const a=link('',r.mapTarget.url);

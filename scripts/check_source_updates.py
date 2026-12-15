@@ -22,7 +22,7 @@ def main():
     args = p.parse_args()
     doc = json.loads(MANIFEST.read_text(encoding="utf-8"))
     html = APP.read_text(encoding="utf-8")
-    pattern = r"(const \\$=id=>document\\.getElementById\\(id\\), config=)(.*?)(, types=)"
+    pattern = r"(const \$=id=>document\.getElementById\(id\), config=)(.*?)(, types=)"
     match = re.search(pattern, html)
     if not match:
         raise SystemExit("Embedded config not found")
