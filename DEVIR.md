@@ -161,3 +161,5 @@ Kullanıcı talebiyle yerel uygulamanın başlangıç ili Sakarya yerine Gaziant
 - 15 Aralık 2026: Kullanıcı isteğiyle yoğun footer kaldırıldı; sol üst menü düğmesi ve soldan açılan modal drawer eklendi. Hakkında, paylaş, kurulum ve güncelleme mevcut ID/işlevleriyle menüye taşındı. Keşfet/Yolculuk/Favoriler ve tema ana ekranda kaldı. Kapatma düğmesi, dış alan, Escape, odak ve arka plan kaydırma kontrolü. JS syntax başarılı; gerçek Android doğrulaması bekliyor.
 
 - 15 Aralık 2026: Kullanıcı isteğiyle sade footer eklendi: Google Maps puan/yorum, OSRM, Topografya sabit sınır sürümü, OSM/ODbL kaynakları, kaynak/lisans ve gizlilik bağlantıları, GitHub ve cisey.github.io. Büyük atlas başlığı ve üç atlas ismi footer'a eklenmedi; kurulum/paylaşım/güncelleme sol menüde kaldı. Hakkında içinde kaynak ve gizlilik açıklamaları ve ilgili ankrajlar eklendi. JS syntax başarılı; canlı Android görünümü henüz doğrulanmadı.
+
+- 15 Aralık 2026: Footer Topografya bağlantısı kullanıcı isteğiyle ana GitHub deposuna yönlendirildi. Hakkında sürüm referansı ve kullanılan sınır verisi değişmedi.
