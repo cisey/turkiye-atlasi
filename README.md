@@ -18,7 +18,7 @@ Başlangıçtan bugüne yapılan işler, commit ve test kanıtları, kararlar, h
 
 **[Canlı Türkiye Atlası](https://cisey.github.io/turkiye-atlasi/)** · Ana uygulama: [yerel-atlas.html](yerel-atlas.html).
 
-Keşfet, Yolculuk ve Favoriler; mevcut üç kaynak atlasın sabit sürümlerini kullanır. OSRM rota ve durak planı, Leaflet harita, şarj türü/güç filtresi ve PWA kabuğu mevcuttur. Ücretli servis yok; kaynak depolar salt okunur. Gerçek Android kullanımında karşılaşılan sorunlar hedefli biçimde düzeltilir. Main birleştirmesi hazırlanmıştır; Pages yayın dalı değişikliği ve eski dalların kaldırılması ayrıca doğrulanmalıdır. Önceki geliştirme ve denetim kayıtları DEVIR ve STATUS arşivinde korunur.
+Keşfet, Yolculuk ve Favoriler; mevcut üç kaynak atlasın sabit sürümlerini kullanır. OSRM rota ve durak planı, Leaflet harita, şarj türü/güç filtresi ve PWA kabuğu mevcuttur. Ücretli servis yok; kaynak depolar salt okunur. Gerçek Android kullanımında karşılaşılan sorunlar hedefli biçimde düzeltilir. Main birleştirildi ve Pages yayını başarıyla doğrulandı. Eski dalların kaldırılması GitHub arayüzünde yapılabilir. Önceki geliştirme ve denetim kayıtları DEVIR ve STATUS arşivinde korunur.
 
 ## Dosyalar
 - `AGENTS.md`: sonraki kodlama modelinin çalışma kuralları
