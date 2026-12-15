@@ -165,3 +165,5 @@ Kullanıcı talebiyle yerel uygulamanın başlangıç ili Sakarya yerine Gaziant
 - 15 Aralık 2026: Footer Topografya bağlantısı kullanıcı isteğiyle ana GitHub deposuna yönlendirildi. Hakkında sürüm referansı ve kullanılan sınır verisi değişmedi.
 
 - 15 Aralık 2026: Footer Google Maps puan/yorum sayısı ve OSRM rota hesabı açıklamaları ayrıldı. Kaynaklar bölümünde Google verilerinin Gezi ve Lezzet Atlası üzerinden okunduğu netleştirildi. JS syntax başarılı; canlı yayın henüz doğrulanmadı.
+
+- 15 Aralık 2026: Keşfet araması yüklenen il/atlas kayıtlarını filtreler; veri yüklenmeden yazıldığında açıklama gösterilir, Enter ilk yüklemeyi başlatır, yazılan sorgu korunur. Her tuşta ağ sorgusu yok. Footer son satırı Projeler: Cisey.github.io. JS syntax başarılı; Android doğrulaması yapılmadı.
