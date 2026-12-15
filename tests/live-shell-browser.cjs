@@ -10,7 +10,7 @@ const origin='https://cisey.github.io/turkiye-atlasi/';
     const context=await browser.newContext({viewport:{width,height:800},serviceWorkers:'block'});
     const page=await context.newPage(),errors=[];
     page.on('pageerror',e=>errors.push(e.message));
-    await page.route('**/*',async route=>{
+    await context.route('**/*',async route=>{
       const url=new URL(route.request().url());
       if(url.origin==='https://cisey.github.io'&&url.pathname.startsWith('/turkiye-atlasi/')){
         const file=url.pathname.slice('/turkiye-atlasi/'.length)||'index.html';
@@ -42,6 +42,47 @@ const origin='https://cisey.github.io/turkiye-atlasi/';
     await page.locator('#jump-route').click();
     assert.equal(await page.locator('#trip-stops-title').textContent(),'Duraklarım (1)');
     assert.equal(await page.evaluate(()=>!!routeLines),true);
+    // Trip storage regression, one existing Chromium fixture; no public service calls.
+    if(engine===chromium&&width===360){
+     await page.evaluate(()=>{if(!storeTrip())throw Error('Initial active save failed')});
+     await page.reload();
+     await page.locator('#trip-stops-title').waitFor({state:'visible'});
+     assert.equal(await page.locator('#trip-stops-title').textContent(),'Duraklarım (1)');
+     assert.equal(await page.evaluate(()=>tripStops[0].plannedMin),30);
+     const second=await context.newPage();
+     second.on('pageerror',e=>errors.push(e.message));
+     await second.goto(origin);
+     await second.waitForURL('**/yerel-atlas.html');
+     const save=async(p,name)=>{
+      await p.locator('#saved-trips > summary').evaluate(el=>{el.parentElement.open=true});
+      await p.locator('#trip-name').fill(name);
+      await p.locator('#trip-save').click();
+      await p.waitForFunction(n=>JSON.parse(localStorage.getItem('atlas-saved-trips-v1')||'[]').some(x=>x.name===n),name);
+     };
+     await save(page,'Sekme A');await save(second,'Sekme B');
+     assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem(TRIPLIST)).map(x=>x.name).sort()),['Sekme A','Sekme B']);
+     await page.evaluate(()=>{tripStops[0].plannedMin=42;storeTrip()});
+     await second.waitForFunction(()=>activeConflict);
+     assert.equal(await second.evaluate(()=>{tripStops[0].plannedMin=15;return storeTrip()}),false);
+     assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem(TRIPKEY)).stops[0].plannedMin),42);
+     await page.evaluate(()=>{const a=JSON.parse(localStorage.getItem(TRIPLIST));a.push({name:'Bozuk',plan:{version:0}});localStorage.setItem(TRIPLIST,JSON.stringify(a));refreshTripList()});
+     await page.reload();
+     await page.locator('#trip-stops-title').waitFor({state:'visible'});
+     assert.equal(await page.locator('#saved-trip-list .saved-trip-row').count(),2);
+     assert.match(await page.locator('#trip-list-warning').textContent(),/1 bozuk/);
+     await save(page,'Sekme C');
+     assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem(TRIPLIST)).length),4);
+     const downloadPromise=page.waitForEvent('download');
+     await page.locator('#trip-export').click();
+     const download=await downloadPromise;
+     const backup=JSON.parse(fs.readFileSync(await download.path(),'utf8'));
+     assert.equal(backup.format,'atlas-trip-backup-v1');
+     assert.equal(JSON.parse(backup.listRaw).length,4);
+     await page.locator('#trip-import').setInputFiles({name:'backup.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(backup))});
+     await page.waitForFunction(()=>JSON.parse(localStorage.getItem(TRIPLIST)).some(x=>x.name==='Sekme A (2)'));
+     assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem(TRIPLIST)).filter(x=>x.name==='Bozuk').length),1);
+     await second.close();
+    }
     assert.deepEqual(errors,[]);
     await context.close();
     console.log(engine.name(),width,'live shell fixture PASS');
