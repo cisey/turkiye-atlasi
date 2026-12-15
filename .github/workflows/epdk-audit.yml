@@ -1,0 +1,43 @@
+name: EPDK kaynak ön denetimi
+on:
+  push:
+    branches: [asama-1-mobil]
+    paths:
+      - '.github/workflows/epdk-audit.yml'
+      - 'scripts/audit_epdk.py'
+      - 'tests/test_audit_epdk.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Local EPDK parser tests
+        run: python3 -m unittest discover -s tests -p 'test_audit_epdk.py'
+      - name: Bounded public query probes (diagnostic only, no raw output)
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          probe() {
+            local name="$1" url="$2" body="$3" code
+            if code=$(curl --silent --show-error --proto '=https' --connect-timeout 10 --max-time 40 --max-filesize 8388608 --request GET --header 'Content-Type: application/json' --header 'Accept: application/json' --data "$body" --output "$tmp/$name" --write-out '%{http_code}' "$url"); then
+              printf '%s HTTP %s\n' "$name" "$code"
+              if [ "$code" = 200 ]; then
+                python3 -m scripts.audit_epdk "$tmp/$name" || echo "::warning::$name response could not be profiled; source not verified"
+              else
+                echo "::warning::$name source unavailable; HTTP $code is not acceptance"
+              fi
+            else
+              echo "::warning::$name bounded probe failed; source not verified"
+            fi
+          }
+          probe charge 'https://apigateway.epdk.gov.tr/sarjIstasyonlari/' '{"markaAdi":"TRUGO"}'
+          probe fuel 'https://apigateway.epdk.gov.tr/petrolBayilikLisansiSorgula/' '{"dagiticiLisansNo":"DAĞ/459-1/06074","unvan":"OPET PETROLCÜLÜK ANONİM ŞİRKETİ"}'

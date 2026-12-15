@@ -5,7 +5,7 @@ permissions:
   contents: read
 jobs:
   audit:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - name: Türkiye Atlası
@@ -20,6 +20,11 @@ jobs:
           path: source-lezzet
           persist-credentials: false
           sparse-checkout: data/iller
+      - name: V15 kaynak snapshot ve kayıt muhasebesi (tanı)
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 -m scripts.lezzet_inventory source-lezzet a629c9246a48df354c86900022d386e0ae09292c | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Denetim
         shell: bash
         run: |

@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "Türkiye Atlası",
+  "short_name": "Türkiye Atlası",
+  "lang": "tr",
+  "start_url": "./yerel-atlas.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0f17",
+  "theme_color": "#0b0f17",
+  "icons": [
+    {
+      "src": "./atlas-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

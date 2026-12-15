@@ -1,0 +1,1046 @@
+{
+  "version": 1,
+  "publication_enabled": false,
+  "sources": {
+    "gezi_atlasi": {
+      "revision": null,
+      "reference": "https://github.com/cisey/gezi-atlasi",
+      "fields": {
+        "id": {
+          "status": "pending",
+          "reason": "Alan bazında köken ve izin kanıtı gerekli.",
+          "approval": null
+        },
+        "source_id": {
+          "status": "pending",
+          "reason": "Alan bazında köken ve izin kanıtı gerekli.",
+          "approval": null
+        },
+        "name": {
+          "status": "pending",
+          "reason": "Alan bazında köken ve izin kanıtı gerekli.",
+          "approval": null
+        },
+        "province_code": {
+          "status": "pending",
+          "reason": "Alan bazında köken ve izin kanıtı gerekli.",
+          "approval": null
+        },
+        "district_id": {
+          "status": "pending",
+          "reason": "Alan bazında köken ve izin kanıtı gerekli.",
+          "approval": null
+        },
+        "district_name": {
+          "status": "pending",
+          "reason": "Alan bazında köken ve izin kanıtı gerekli.",
+          "approval": null
+        },
+        "lat": {
+          "status": "pending",
+          "reason": "Alan bazında köken ve izin kanıtı gerekli.",
+          "approval": null
+        },
+        "lon": {
+          "status": "pending",
+          "reason": "Alan bazında köken ve izin kanıtı gerekli.",
+          "approval": null
+        },
+        "type": {
+          "status": "pending",
+          "reason": "Alan bazında köken ve izin kanıtı gerekli.",
+          "approval": null
+        },
+        "category": {
+          "status": "pending",
+          "reason": "Alan bazında köken ve izin kanıtı gerekli.",
+          "approval": null
+        },
+        "description": {
+          "status": "pending",
+          "reason": "Alan bazında köken ve izin kanıtı gerekli.",
+          "approval": null
+        },
+        "image_url": {
+          "status": "pending",
+          "reason": "Alan bazında köken ve izin kanıtı gerekli.",
+          "approval": null
+        },
+        "rating": {
+          "status": "pending",
+          "reason": "Alan bazında köken ve izin kanıtı gerekli.",
+          "approval": null
+        },
+        "review_count": {
+          "status": "pending",
+          "reason": "Alan bazında köken ve izin kanıtı gerekli.",
+          "approval": null
+        },
+        "place_id": {
+          "status": "pending",
+          "reason": "Alan bazında köken ve izin kanıtı gerekli.",
+          "approval": null
+        },
+        "raw.id": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.name": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.city": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.district": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.lat": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.lon": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.tur": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.gizli": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.onem": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.muzekart": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.donem": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.donem_kaynagi": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.snapshot": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        },
+        "muzekart": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        },
+        "donem": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        },
+        "donem_kaynagi": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        }
+      }
+    },
+    "lezzet_atlasi": {
+      "revision": null,
+      "reference": "https://github.com/cisey/lezzet-atlasi",
+      "fields": {
+        "id": {
+          "status": "blocked",
+          "reason": "Google kökenli statik aktarım kapalı; bağımsız kaynak kanıtı gerekli.",
+          "approval": null
+        },
+        "source_id": {
+          "status": "blocked",
+          "reason": "Google kökenli statik aktarım kapalı; bağımsız kaynak kanıtı gerekli.",
+          "approval": null
+        },
+        "name": {
+          "status": "blocked",
+          "reason": "Google kökenli statik aktarım kapalı; bağımsız kaynak kanıtı gerekli.",
+          "approval": null
+        },
+        "province_code": {
+          "status": "blocked",
+          "reason": "Google kökenli statik aktarım kapalı; bağımsız kaynak kanıtı gerekli.",
+          "approval": null
+        },
+        "district_id": {
+          "status": "blocked",
+          "reason": "Google kökenli statik aktarım kapalı; bağımsız kaynak kanıtı gerekli.",
+          "approval": null
+        },
+        "district_name": {
+          "status": "blocked",
+          "reason": "Google kökenli statik aktarım kapalı; bağımsız kaynak kanıtı gerekli.",
+          "approval": null
+        },
+        "lat": {
+          "status": "blocked",
+          "reason": "Google kökenli statik aktarım kapalı; bağımsız kaynak kanıtı gerekli.",
+          "approval": null
+        },
+        "lon": {
+          "status": "blocked",
+          "reason": "Google kökenli statik aktarım kapalı; bağımsız kaynak kanıtı gerekli.",
+          "approval": null
+        },
+        "type": {
+          "status": "blocked",
+          "reason": "Google kökenli statik aktarım kapalı; bağımsız kaynak kanıtı gerekli.",
+          "approval": null
+        },
+        "category": {
+          "status": "blocked",
+          "reason": "Google kökenli statik aktarım kapalı; bağımsız kaynak kanıtı gerekli.",
+          "approval": null
+        },
+        "rating": {
+          "status": "blocked",
+          "reason": "Google kökenli statik aktarım kapalı; bağımsız kaynak kanıtı gerekli.",
+          "approval": null
+        },
+        "review_count": {
+          "status": "blocked",
+          "reason": "Google kökenli statik aktarım kapalı; bağımsız kaynak kanıtı gerekli.",
+          "approval": null
+        },
+        "place_id": {
+          "status": "blocked",
+          "reason": "Google kökenli statik aktarım kapalı; bağımsız kaynak kanıtı gerekli.",
+          "approval": null
+        },
+        "maps_url": {
+          "status": "blocked",
+          "reason": "Google kökenli statik aktarım kapalı; bağımsız kaynak kanıtı gerekli.",
+          "approval": null
+        },
+        "raw.id": {
+          "status": "blocked",
+          "reason": "Google kökenli kaynak; alan izin ve bağımsız köken kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.n": {
+          "status": "blocked",
+          "reason": "Google kökenli kaynak; alan izin ve bağımsız köken kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.root.il": {
+          "status": "blocked",
+          "reason": "Google kökenli kaynak; alan izin ve bağımsız köken kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.c": {
+          "status": "blocked",
+          "reason": "Google kökenli kaynak; alan izin ve bağımsız köken kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.e": {
+          "status": "blocked",
+          "reason": "Google kökenli kaynak; alan izin ve bağımsız köken kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.b": {
+          "status": "blocked",
+          "reason": "Google kökenli kaynak; alan izin ve bağımsız köken kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.t": {
+          "status": "blocked",
+          "reason": "Google kökenli kaynak; alan izin ve bağımsız köken kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.root.guncelleme": {
+          "status": "blocked",
+          "reason": "Google kökenli kaynak; alan izin ve bağımsız köken kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.root.schema_version": {
+          "status": "blocked",
+          "reason": "Google kökenli kaynak; alan izin ve bağımsız köken kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.root.I": {
+          "status": "blocked",
+          "reason": "Google kökenli kaynak; alan izin ve bağımsız köken kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.snapshot": {
+          "status": "blocked",
+          "reason": "Google kökenli kaynak; alan izin ve bağımsız köken kanıtı bekleniyor.",
+          "approval": null
+        },
+        "updated_at": {
+          "status": "blocked",
+          "reason": "Google kökenli kaynak; alan izin ve bağımsız köken kanıtı bekleniyor.",
+          "approval": null
+        }
+      }
+    },
+    "google_maps": {
+      "revision": null,
+      "reference": "https://developers.google.com/maps/documentation/places/web-service/policies",
+      "fields": {
+        "id": {
+          "status": "blocked",
+          "reason": "Bu statik toplu aktarım politikası için izin yok; ayrı API veya URL tasarımı ayrı değerlendirilir.",
+          "approval": null
+        },
+        "source_id": {
+          "status": "blocked",
+          "reason": "Bu statik toplu aktarım politikası için izin yok; ayrı API veya URL tasarımı ayrı değerlendirilir.",
+          "approval": null
+        },
+        "name": {
+          "status": "blocked",
+          "reason": "Bu statik toplu aktarım politikası için izin yok; ayrı API veya URL tasarımı ayrı değerlendirilir.",
+          "approval": null
+        },
+        "province_code": {
+          "status": "blocked",
+          "reason": "Bu statik toplu aktarım politikası için izin yok; ayrı API veya URL tasarımı ayrı değerlendirilir.",
+          "approval": null
+        },
+        "district_id": {
+          "status": "blocked",
+          "reason": "Bu statik toplu aktarım politikası için izin yok; ayrı API veya URL tasarımı ayrı değerlendirilir.",
+          "approval": null
+        },
+        "district_name": {
+          "status": "blocked",
+          "reason": "Bu statik toplu aktarım politikası için izin yok; ayrı API veya URL tasarımı ayrı değerlendirilir.",
+          "approval": null
+        },
+        "lat": {
+          "status": "blocked",
+          "reason": "Bu statik toplu aktarım politikası için izin yok; ayrı API veya URL tasarımı ayrı değerlendirilir.",
+          "approval": null
+        },
+        "lon": {
+          "status": "blocked",
+          "reason": "Bu statik toplu aktarım politikası için izin yok; ayrı API veya URL tasarımı ayrı değerlendirilir.",
+          "approval": null
+        },
+        "type": {
+          "status": "blocked",
+          "reason": "Bu statik toplu aktarım politikası için izin yok; ayrı API veya URL tasarımı ayrı değerlendirilir.",
+          "approval": null
+        },
+        "category": {
+          "status": "blocked",
+          "reason": "Bu statik toplu aktarım politikası için izin yok; ayrı API veya URL tasarımı ayrı değerlendirilir.",
+          "approval": null
+        },
+        "rating": {
+          "status": "blocked",
+          "reason": "Bu statik toplu aktarım politikası için izin yok; ayrı API veya URL tasarımı ayrı değerlendirilir.",
+          "approval": null
+        },
+        "review_count": {
+          "status": "blocked",
+          "reason": "Bu statik toplu aktarım politikası için izin yok; ayrı API veya URL tasarımı ayrı değerlendirilir.",
+          "approval": null
+        },
+        "place_id": {
+          "status": "blocked",
+          "reason": "Bu statik toplu aktarım politikası için izin yok; ayrı API veya URL tasarımı ayrı değerlendirilir.",
+          "approval": null
+        },
+        "maps_url": {
+          "status": "blocked",
+          "reason": "Bu statik toplu aktarım politikası için izin yok; ayrı API veya URL tasarımı ayrı değerlendirilir.",
+          "approval": null
+        },
+        "image_url": {
+          "status": "blocked",
+          "reason": "Bu statik toplu aktarım politikası için izin yok; ayrı API veya URL tasarımı ayrı değerlendirilir.",
+          "approval": null
+        }
+      }
+    },
+    "yakit_sarj_atlasi": {
+      "revision": null,
+      "reference": "https://github.com/cisey/yakit-sarj-atlasi",
+      "fields": {
+        "id": {
+          "status": "pending",
+          "reason": "Operatör kökeni, revizyon ve alan izinleri doğrulanmalı.",
+          "approval": null
+        },
+        "source_id": {
+          "status": "pending",
+          "reason": "Operatör kökeni, revizyon ve alan izinleri doğrulanmalı.",
+          "approval": null
+        },
+        "name": {
+          "status": "pending",
+          "reason": "Operatör kökeni, revizyon ve alan izinleri doğrulanmalı.",
+          "approval": null
+        },
+        "province_code": {
+          "status": "pending",
+          "reason": "Operatör kökeni, revizyon ve alan izinleri doğrulanmalı.",
+          "approval": null
+        },
+        "district_id": {
+          "status": "pending",
+          "reason": "Operatör kökeni, revizyon ve alan izinleri doğrulanmalı.",
+          "approval": null
+        },
+        "district_name": {
+          "status": "pending",
+          "reason": "Operatör kökeni, revizyon ve alan izinleri doğrulanmalı.",
+          "approval": null
+        },
+        "lat": {
+          "status": "pending",
+          "reason": "Operatör kökeni, revizyon ve alan izinleri doğrulanmalı.",
+          "approval": null
+        },
+        "lon": {
+          "status": "pending",
+          "reason": "Operatör kökeni, revizyon ve alan izinleri doğrulanmalı.",
+          "approval": null
+        },
+        "type": {
+          "status": "pending",
+          "reason": "Operatör kökeni, revizyon ve alan izinleri doğrulanmalı.",
+          "approval": null
+        },
+        "category": {
+          "status": "pending",
+          "reason": "Operatör kökeni, revizyon ve alan izinleri doğrulanmalı.",
+          "approval": null
+        },
+        "brand": {
+          "status": "pending",
+          "reason": "Operatör kökeni, revizyon ve alan izinleri doğrulanmalı.",
+          "approval": null
+        },
+        "operator": {
+          "status": "pending",
+          "reason": "Operatör kökeni, revizyon ve alan izinleri doğrulanmalı.",
+          "approval": null
+        },
+        "status": {
+          "status": "pending",
+          "reason": "Operatör kökeni, revizyon ve alan izinleri doğrulanmalı.",
+          "approval": null
+        },
+        "raw.n": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.il": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.ic": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.e": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.b": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.m": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.tur": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.kw": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.tip": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        },
+        "raw.snapshot": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        },
+        "charge_kw": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        },
+        "charge_type": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        }
+      }
+    },
+    "epdk_charge": {
+      "revision": null,
+      "reference": "https://apigateway.epdk.gov.tr/sarjIstasyonlari?swagger",
+      "fields": {
+        "id": {
+          "status": "pending",
+          "reason": "Erişim gözlendi; yeniden kullanım ve istasyon kimliği açık.",
+          "approval": null
+        },
+        "source_id": {
+          "status": "pending",
+          "reason": "Erişim gözlendi; yeniden kullanım ve istasyon kimliği açık.",
+          "approval": null
+        },
+        "name": {
+          "status": "pending",
+          "reason": "Erişim gözlendi; yeniden kullanım ve istasyon kimliği açık.",
+          "approval": null
+        },
+        "province_code": {
+          "status": "pending",
+          "reason": "Erişim gözlendi; yeniden kullanım ve istasyon kimliği açık.",
+          "approval": null
+        },
+        "district_id": {
+          "status": "pending",
+          "reason": "Erişim gözlendi; yeniden kullanım ve istasyon kimliği açık.",
+          "approval": null
+        },
+        "district_name": {
+          "status": "pending",
+          "reason": "Erişim gözlendi; yeniden kullanım ve istasyon kimliği açık.",
+          "approval": null
+        },
+        "lat": {
+          "status": "pending",
+          "reason": "Erişim gözlendi; yeniden kullanım ve istasyon kimliği açık.",
+          "approval": null
+        },
+        "lon": {
+          "status": "pending",
+          "reason": "Erişim gözlendi; yeniden kullanım ve istasyon kimliği açık.",
+          "approval": null
+        },
+        "type": {
+          "status": "pending",
+          "reason": "Erişim gözlendi; yeniden kullanım ve istasyon kimliği açık.",
+          "approval": null
+        },
+        "category": {
+          "status": "pending",
+          "reason": "Erişim gözlendi; yeniden kullanım ve istasyon kimliği açık.",
+          "approval": null
+        },
+        "brand": {
+          "status": "pending",
+          "reason": "Erişim gözlendi; yeniden kullanım ve istasyon kimliği açık.",
+          "approval": null
+        },
+        "operator": {
+          "status": "pending",
+          "reason": "Erişim gözlendi; yeniden kullanım ve istasyon kimliği açık.",
+          "approval": null
+        },
+        "status": {
+          "status": "pending",
+          "reason": "Erişim gözlendi; yeniden kullanım ve istasyon kimliği açık.",
+          "approval": null
+        }
+      }
+    },
+    "epdk_fuel": {
+      "revision": null,
+      "reference": "https://apigateway.epdk.gov.tr/petrolBayilikLisansiSorgula?swagger",
+      "fields": {
+        "id": {
+          "status": "pending",
+          "reason": "HTTP 401; erişim, kimlik ve izin doğrulanmadı.",
+          "approval": null
+        },
+        "source_id": {
+          "status": "pending",
+          "reason": "HTTP 401; erişim, kimlik ve izin doğrulanmadı.",
+          "approval": null
+        },
+        "name": {
+          "status": "pending",
+          "reason": "HTTP 401; erişim, kimlik ve izin doğrulanmadı.",
+          "approval": null
+        },
+        "province_code": {
+          "status": "pending",
+          "reason": "HTTP 401; erişim, kimlik ve izin doğrulanmadı.",
+          "approval": null
+        },
+        "district_id": {
+          "status": "pending",
+          "reason": "HTTP 401; erişim, kimlik ve izin doğrulanmadı.",
+          "approval": null
+        },
+        "district_name": {
+          "status": "pending",
+          "reason": "HTTP 401; erişim, kimlik ve izin doğrulanmadı.",
+          "approval": null
+        },
+        "lat": {
+          "status": "pending",
+          "reason": "HTTP 401; erişim, kimlik ve izin doğrulanmadı.",
+          "approval": null
+        },
+        "lon": {
+          "status": "pending",
+          "reason": "HTTP 401; erişim, kimlik ve izin doğrulanmadı.",
+          "approval": null
+        },
+        "type": {
+          "status": "pending",
+          "reason": "HTTP 401; erişim, kimlik ve izin doğrulanmadı.",
+          "approval": null
+        },
+        "category": {
+          "status": "pending",
+          "reason": "HTTP 401; erişim, kimlik ve izin doğrulanmadı.",
+          "approval": null
+        },
+        "brand": {
+          "status": "pending",
+          "reason": "HTTP 401; erişim, kimlik ve izin doğrulanmadı.",
+          "approval": null
+        },
+        "operator": {
+          "status": "pending",
+          "reason": "HTTP 401; erişim, kimlik ve izin doğrulanmadı.",
+          "approval": null
+        },
+        "status": {
+          "status": "pending",
+          "reason": "HTTP 401; erişim, kimlik ve izin doğrulanmadı.",
+          "approval": null
+        }
+      }
+    },
+    "overture_places": {
+      "revision": null,
+      "reference": "https://docs.overturemaps.org/guides/places/",
+      "fields": {
+        "id": {
+          "status": "pending",
+          "reason": "Sürüm 2026-11-18.0; çoklu kaynak ve alan lisansı incelemesi açık.",
+          "approval": null
+        },
+        "source_id": {
+          "status": "pending",
+          "reason": "Sürüm 2026-11-18.0; çoklu kaynak ve alan lisansı incelemesi açık.",
+          "approval": null
+        },
+        "name": {
+          "status": "pending",
+          "reason": "Sürüm 2026-11-18.0; çoklu kaynak ve alan lisansı incelemesi açık.",
+          "approval": null
+        },
+        "province_code": {
+          "status": "pending",
+          "reason": "Sürüm 2026-11-18.0; çoklu kaynak ve alan lisansı incelemesi açık.",
+          "approval": null
+        },
+        "district_id": {
+          "status": "pending",
+          "reason": "Sürüm 2026-11-18.0; çoklu kaynak ve alan lisansı incelemesi açık.",
+          "approval": null
+        },
+        "district_name": {
+          "status": "pending",
+          "reason": "Sürüm 2026-11-18.0; çoklu kaynak ve alan lisansı incelemesi açık.",
+          "approval": null
+        },
+        "lat": {
+          "status": "pending",
+          "reason": "Sürüm 2026-11-18.0; çoklu kaynak ve alan lisansı incelemesi açık.",
+          "approval": null
+        },
+        "lon": {
+          "status": "pending",
+          "reason": "Sürüm 2026-11-18.0; çoklu kaynak ve alan lisansı incelemesi açık.",
+          "approval": null
+        },
+        "type": {
+          "status": "pending",
+          "reason": "Sürüm 2026-11-18.0; çoklu kaynak ve alan lisansı incelemesi açık.",
+          "approval": null
+        },
+        "category": {
+          "status": "pending",
+          "reason": "Sürüm 2026-11-18.0; çoklu kaynak ve alan lisansı incelemesi açık.",
+          "approval": null
+        },
+        "brand": {
+          "status": "pending",
+          "reason": "Sürüm 2026-11-18.0; çoklu kaynak ve alan lisansı incelemesi açık.",
+          "approval": null
+        },
+        "operator": {
+          "status": "pending",
+          "reason": "Sürüm 2026-11-18.0; çoklu kaynak ve alan lisansı incelemesi açık.",
+          "approval": null
+        },
+        "status": {
+          "status": "pending",
+          "reason": "Sürüm 2026-11-18.0; çoklu kaynak ve alan lisansı incelemesi açık.",
+          "approval": null
+        }
+      }
+    },
+    "foursquare_places": {
+      "revision": null,
+      "reference": "https://huggingface.co/datasets/foursquare/fsq-os-places",
+      "fields": {
+        "id": {
+          "status": "pending",
+          "reason": "Bağımsız erişim ve sürüm kanıtı eksik.",
+          "approval": null
+        },
+        "source_id": {
+          "status": "pending",
+          "reason": "Bağımsız erişim ve sürüm kanıtı eksik.",
+          "approval": null
+        },
+        "name": {
+          "status": "pending",
+          "reason": "Bağımsız erişim ve sürüm kanıtı eksik.",
+          "approval": null
+        },
+        "province_code": {
+          "status": "pending",
+          "reason": "Bağımsız erişim ve sürüm kanıtı eksik.",
+          "approval": null
+        },
+        "district_id": {
+          "status": "pending",
+          "reason": "Bağımsız erişim ve sürüm kanıtı eksik.",
+          "approval": null
+        },
+        "district_name": {
+          "status": "pending",
+          "reason": "Bağımsız erişim ve sürüm kanıtı eksik.",
+          "approval": null
+        },
+        "lat": {
+          "status": "pending",
+          "reason": "Bağımsız erişim ve sürüm kanıtı eksik.",
+          "approval": null
+        },
+        "lon": {
+          "status": "pending",
+          "reason": "Bağımsız erişim ve sürüm kanıtı eksik.",
+          "approval": null
+        },
+        "type": {
+          "status": "pending",
+          "reason": "Bağımsız erişim ve sürüm kanıtı eksik.",
+          "approval": null
+        },
+        "category": {
+          "status": "pending",
+          "reason": "Bağımsız erişim ve sürüm kanıtı eksik.",
+          "approval": null
+        }
+      }
+    },
+    "topografya": {
+      "reference": "https://github.com/topografya/veri",
+      "files": {
+        "il": {
+          "revision": "sha256:560d61f85fcb8a8f28a1f910fe1ffa898b816ac547204a158787683b5a9f409a",
+          "reference": "https://github.com/topografya/veri/blob/v2026.10.0/sinirlar/il.topo.json",
+          "fields": {
+            "geometry": {
+              "status": "pending",
+              "reason": "ODbL yükümlülükleri ve türev kullanım kapsamı açık.",
+              "approval": null
+            },
+            "province_code": {
+              "status": "pending",
+              "reason": "ODbL yükümlülükleri ve türev kullanım kapsamı açık.",
+              "approval": null
+            },
+            "district_name": {
+              "status": "pending",
+              "reason": "ODbL yükümlülükleri ve türev kullanım kapsamı açık.",
+              "approval": null
+            },
+            "district_id": {
+              "status": "pending",
+              "reason": "ODbL yükümlülükleri ve türev kullanım kapsamı açık.",
+              "approval": null
+            }
+          }
+        },
+        "kocaeli": {
+          "revision": "sha256:f7ff5d26a46391550115ed1b3c71a32549c624cca7cb8c349f36558a61d6d4e1",
+          "reference": "https://github.com/topografya/veri/blob/v2026.10.0/sinirlar/ilce/41.topo.json",
+          "fields": {
+            "geometry": {
+              "status": "pending",
+              "reason": "ODbL yükümlülükleri ve türev kullanım kapsamı açık.",
+              "approval": null
+            },
+            "province_code": {
+              "status": "pending",
+              "reason": "ODbL yükümlülükleri ve türev kullanım kapsamı açık.",
+              "approval": null
+            },
+            "district_name": {
+              "status": "pending",
+              "reason": "ODbL yükümlülükleri ve türev kullanım kapsamı açık.",
+              "approval": null
+            },
+            "district_id": {
+              "status": "pending",
+              "reason": "ODbL yükümlülükleri ve türev kullanım kapsamı açık.",
+              "approval": null
+            }
+          }
+        },
+        "sakarya": {
+          "revision": "sha256:6c71e5a820160c55e2e94ed3f08d6e62ecc36e9fe173ac0ca1a45aa0686b69e7",
+          "reference": "https://github.com/topografya/veri/blob/v2026.10.0/sinirlar/ilce/54.topo.json",
+          "fields": {
+            "geometry": {
+              "status": "pending",
+              "reason": "ODbL yükümlülükleri ve türev kullanım kapsamı açık.",
+              "approval": null
+            },
+            "province_code": {
+              "status": "pending",
+              "reason": "ODbL yükümlülükleri ve türev kullanım kapsamı açık.",
+              "approval": null
+            },
+            "district_name": {
+              "status": "pending",
+              "reason": "ODbL yükümlülükleri ve türev kullanım kapsamı açık.",
+              "approval": null
+            },
+            "district_id": {
+              "status": "pending",
+              "reason": "ODbL yükümlülükleri ve türev kullanım kapsamı açık.",
+              "approval": null
+            }
+          }
+        }
+      }
+    },
+    "overture_divisions": {
+      "revision": null,
+      "reference": "https://docs.overturemaps.org/attribution/",
+      "fields": {
+        "geometry": {
+          "status": "pending",
+          "reason": "ODbL yükümlülükleri ve gerçek geometri doğrulaması açık.",
+          "approval": null
+        },
+        "province_code": {
+          "status": "pending",
+          "reason": "ODbL yükümlülükleri ve gerçek geometri doğrulaması açık.",
+          "approval": null
+        },
+        "district_name": {
+          "status": "pending",
+          "reason": "ODbL yükümlülükleri ve gerçek geometri doğrulaması açık.",
+          "approval": null
+        },
+        "district_id": {
+          "status": "pending",
+          "reason": "ODbL yükümlülükleri ve gerçek geometri doğrulaması açık.",
+          "approval": null
+        }
+      }
+    },
+    "tga_district": {
+      "revision": "sha256:2279fb7da51f15a87af051a58641e9f4e6f1afd738b59ff182cdba5d76e296de",
+      "reference": "https://cdn.tga.net.tr/tga-prod/document_pool/2026/5/18/il_ilce_kodlari.json",
+      "fields": {
+        "province_code": {
+          "status": "pending",
+          "reason": "Resmi kod ve yeniden kullanım izni doğrulanmadı.",
+          "approval": null
+        },
+        "district_name": {
+          "status": "pending",
+          "reason": "Resmi kod ve yeniden kullanım izni doğrulanmadı.",
+          "approval": null
+        },
+        "district_id": {
+          "status": "pending",
+          "reason": "Resmi kod ve yeniden kullanım izni doğrulanmadı.",
+          "approval": null
+        },
+        "raw.il_kodu": {
+          "status": "pending",
+          "reason": "Sabit TGA referansı; kodun resmî kapsamı ve kullanım izni doğrulanmadı.",
+          "approval": null
+        },
+        "raw.il_adi": {
+          "status": "pending",
+          "reason": "Sabit TGA referansı; kodun resmî kapsamı ve kullanım izni doğrulanmadı.",
+          "approval": null
+        },
+        "raw.ilceler.ilce_kodu": {
+          "status": "pending",
+          "reason": "Sabit TGA referansı; kodun resmî kapsamı ve kullanım izni doğrulanmadı.",
+          "approval": null
+        },
+        "raw.ilceler.ilce_adi": {
+          "status": "pending",
+          "reason": "Sabit TGA referansı; kodun resmî kapsamı ve kullanım izni doğrulanmadı.",
+          "approval": null
+        }
+      }
+    },
+    "wikidata": {
+      "revision": null,
+      "reference": "https://www.wikidata.org/wiki/Wikidata:Licensing",
+      "fields": {
+        "id": {
+          "status": "pending",
+          "reason": "Bağımsız kayıt kökeni, sabit veri sürümü ve alan kapsamı doğrulanmalı.",
+          "approval": null
+        },
+        "source_id": {
+          "status": "pending",
+          "reason": "Bağımsız kayıt kökeni, sabit veri sürümü ve alan kapsamı doğrulanmalı.",
+          "approval": null
+        },
+        "name": {
+          "status": "pending",
+          "reason": "Bağımsız kayıt kökeni, sabit veri sürümü ve alan kapsamı doğrulanmalı.",
+          "approval": null
+        },
+        "province_code": {
+          "status": "pending",
+          "reason": "Bağımsız kayıt kökeni, sabit veri sürümü ve alan kapsamı doğrulanmalı.",
+          "approval": null
+        },
+        "district_id": {
+          "status": "pending",
+          "reason": "Bağımsız kayıt kökeni, sabit veri sürümü ve alan kapsamı doğrulanmalı.",
+          "approval": null
+        },
+        "district_name": {
+          "status": "pending",
+          "reason": "Bağımsız kayıt kökeni, sabit veri sürümü ve alan kapsamı doğrulanmalı.",
+          "approval": null
+        },
+        "lat": {
+          "status": "pending",
+          "reason": "Bağımsız kayıt kökeni, sabit veri sürümü ve alan kapsamı doğrulanmalı.",
+          "approval": null
+        },
+        "lon": {
+          "status": "pending",
+          "reason": "Bağımsız kayıt kökeni, sabit veri sürümü ve alan kapsamı doğrulanmalı.",
+          "approval": null
+        },
+        "type": {
+          "status": "pending",
+          "reason": "Bağımsız kayıt kökeni, sabit veri sürümü ve alan kapsamı doğrulanmalı.",
+          "approval": null
+        },
+        "category": {
+          "status": "pending",
+          "reason": "Bağımsız kayıt kökeni, sabit veri sürümü ve alan kapsamı doğrulanmalı.",
+          "approval": null
+        }
+      }
+    },
+    "atlas_derived": {
+      "revision": null,
+      "reference": "https://github.com/cisey/turkiye-atlasi",
+      "fields": {
+        "id": {
+          "status": "pending",
+          "reason": "Türetilen alanlar için tüm girdi kökenleri ve üretim adaptörü doğrulanmalı.",
+          "approval": null
+        },
+        "source": {
+          "status": "pending",
+          "reason": "Türetilen alanlar için tüm girdi kökenleri ve üretim adaptörü doğrulanmalı.",
+          "approval": null
+        },
+        "type": {
+          "status": "pending",
+          "reason": "Türetilen alanlar için tüm girdi kökenleri ve üretim adaptörü doğrulanmalı.",
+          "approval": null
+        },
+        "maps_url": {
+          "status": "pending",
+          "reason": "Türetilen alanlar için tüm girdi kökenleri ve üretim adaptörü doğrulanmalı.",
+          "approval": null
+        },
+        "district_id": {
+          "status": "pending",
+          "reason": "Türetilen alanlar için tüm girdi kökenleri ve üretim adaptörü doğrulanmalı.",
+          "approval": null
+        },
+        "rule.adapter": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        },
+        "rule.source_commit": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        },
+        "rule.updated_at": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        },
+        "source_commit": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        },
+        "updated_at": {
+          "status": "pending",
+          "reason": "Alan veya türetme kuralı için kaynak, kapsam ve izin kanıtı bekleniyor.",
+          "approval": null
+        }
+      }
+    }
+  }
+}

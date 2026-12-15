@@ -1,0 +1,68 @@
+name: Coğrafi sınır denetimi
+on:
+  push:
+    branches: [asama-1-mobil, main]
+    paths:
+      - 'scripts/geo_validation.py'
+      - 'scripts/topografya_review.py'
+      - 'scripts/spatial_review.py'
+      - 'scripts/district_index.py'
+      - 'scripts/audit_*.py'
+      - 'scripts/source_ingestion.py'
+      - 'scripts/review_batch.py'
+      - 'scripts/publication_policy.py'
+      - 'docs/contracts/publication-v1.json'
+      - 'tests/fixtures/**'
+      - 'geo_tests/**'
+      - '.github/workflows/geo-audit.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/geo_validation.py'
+      - 'scripts/topografya_review.py'
+      - 'scripts/spatial_review.py'
+      - 'scripts/district_index.py'
+      - 'scripts/audit_*.py'
+      - 'scripts/source_ingestion.py'
+      - 'scripts/review_batch.py'
+      - 'scripts/publication_policy.py'
+      - 'docs/contracts/publication-v1.json'
+      - 'tests/fixtures/**'
+      - 'geo_tests/**'
+      - '.github/workflows/geo-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: geo-audit-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'push' && github.ref == 'refs/heads/asama-1-mobil' }}
+jobs:
+  geo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install pinned isolated spatial dependencies
+        run: |
+          python3 -m venv "$RUNNER_TEMP/geo-venv"
+          "$RUNNER_TEMP/geo-venv/bin/python" -m pip install --only-binary=:all: numpy==2.2.6 shapely==2.1.2 pyproj==3.7.2 duckdb==1.4.3
+      - name: Geometry tests
+        run: |
+          "$RUNNER_TEMP/geo-venv/bin/python" -m unittest discover -s geo_tests -p 'test_*.py'
+      - name: Read-only audit of full and simplified boundaries
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          base='https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/TUR'
+          fetch() { curl -fsS --proto '=https' --connect-timeout 15 --max-time 120 --max-filesize "$3" -o "$1" "$2"; }
+          fetch "$tmp/tga" 'https://cdn.tga.net.tr/tga-prod/document_pool/2026/5/18/il_ilce_kodlari.json' 1048576
+          fetch "$tmp/adm1" "$base/ADM1/geoBoundaries-TUR-ADM1.geojson" 104857600
+          fetch "$tmp/adm2" "$base/ADM2/geoBoundaries-TUR-ADM2.geojson" 104857600
+          fetch "$tmp/simplified" "$base/ADM2/geoBoundaries-TUR-ADM2_simplified.geojson" 52428800
+          "$RUNNER_TEMP/geo-venv/bin/python" -m scripts.audit_geo_boundaries "$tmp/tga" "$tmp/adm1" "$tmp/adm2" "$tmp/simplified"
+          "$RUNNER_TEMP/geo-venv/bin/python" -m scripts.audit_boundary_overlap "$tmp/tga" "$tmp/adm1" "$tmp/adm2"

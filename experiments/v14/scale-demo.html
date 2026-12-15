@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Türkiye Atlası · V3 ölçek deneyi</title>
+<style>
+*{box-sizing:border-box}body{font:16px system-ui,sans-serif;margin:0;background:#101720;color:#f1f5f9}main{max-width:760px;margin:auto;padding:16px}h1{font-size:1.45rem;margin:0 0 8px}h2{font-size:1rem;margin:0 0 6px}p{line-height:1.5}small{color:#b9c7d8}button,select,input{font:inherit;color:inherit;background:#243244;border:1px solid #62748a;border-radius:8px;padding:10px;min-height:44px;max-width:100%}button:disabled{opacity:.5}label{display:grid;gap:4px;min-width:0}.filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.filters label:last-child{grid-column:1/-1}article{background:#1b2634;border-radius:10px;padding:12px;margin:8px 0;overflow-wrap:anywhere}.controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.notice{border-left:3px solid #f4b860;padding-left:10px;color:#eecf9b}#lookup{width:100%}[hidden]{display:none!important}:focus-visible{outline:2px solid #8be0ff;outline-offset:2px}
+</style><script defer src="./js/scale-reader.js"></script><script defer src="./scale-demo.js"></script></head>
+<body><main><h1>Türkiye Atlası · Ölçek deneyi</h1><p class="notice">Tamamen sentetik test verileri. Gerçek mekân, yol tarifi veya konum değildir.</p>
+<p id="total">Veri dizini yükleniyor…</p><div class="filters"><label>İl kodu<select id="province" disabled></select></label><label>Tür<select id="kind" disabled></select></label><label>Örnek ilçe<select id="district" disabled></select></label></div>
+<p id="state" role="status" aria-live="polite">Yükleniyor…</p><p id="summary"></p>
+<div class="controls"><button id="prev" disabled>Önceki</button><button id="next" disabled>Sonraki</button><button id="retry">Yenile</button></div>
+<section id="cards" aria-label="Örnek kayıtlar"></section>
+<section><h2>Kalıcı kimlik kontrolü</h2><label>Mekân kimliği<input id="lookup" placeholder="synthetic:place:…" autocomplete="off"></label><button id="resolve" disabled>Kimliği doğrula</button><p id="lookup-state" role="status"></p></section>
+</main></body></html>

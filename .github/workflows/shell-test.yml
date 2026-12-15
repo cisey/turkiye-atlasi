@@ -1,0 +1,170 @@
+name: Mobil iskelet testi
+on:
+  push:
+    branches: [asama-1-mobil, main]
+    paths:
+      - '*.html'
+      - 'css/**'
+      - 'js/**'
+      - 'assets/**'
+      - 'vendor/**'
+      - 'tests/*.cjs'
+      - 'experiments/v14/**'
+      - 'experiments/v14-next/**'
+      - 'scripts/preview_package.py'
+      - 'scripts/shared_v3_fixture.py'
+      - 'scripts/scale_preview.py'
+      - 'scripts/scale_release.py'
+      - 'scripts/corridor_index.py'
+      - 'scripts/standalone_preview.py'
+      - 'scripts/place_registry.py'
+      - 'scripts/atlas-compiler.cjs'
+      - 'tests/fixtures/**'
+      - 'docs/contracts/publication-v1.json'
+      - 'tests/test_shell.py'
+      - 'package*.json'
+      - 'manifest.webmanifest'
+      - 'sw.js'
+      - 'atlas-sw.js'
+      - 'atlas-icon.svg'
+      - '.github/workflows/shell-test.yml'
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      run_scale:
+        description: 'Run full 200k and spatial scale benchmarks'
+        type: boolean
+        default: false
+      build_preview:
+        description: 'Retain synthetic preview artifact'
+        type: boolean
+        default: false
+concurrency:
+  group: shell-test-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'push' && github.ref == 'refs/heads/asama-1-mobil' }}
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tests -p 'test_shell.py'
+      - run: node --check js/tema.js && node --check js/kesfet.js && node --check js/favoriler.js && node --check js/yolculuk.js && node --check js/rota-sozlesmesi.js && node --check js/ornek-yol-agi.js
+      - run: node --check js/atlas-reader.js && node --check js/atlas-app.js && node --check scripts/atlas-compiler.cjs && node tests/atlas-reader.cjs
+      - run: node tests/route-contract.cjs
+      - run: node --check js/scale-reader.js && node tests/scale-reader.cjs
+      - run: node --check js/corridor.js && node tests/corridor-index.cjs
+      - run: node --check experiments/v14-next/scale-demo.js && node experiments/v14-next/scale-view.cjs
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: npm install --no-save --ignore-scripts playwright@1.51.1
+      - run: npx playwright install --with-deps chromium webkit
+      - run: |
+          mkdir -p /tmp/atlas-preview/turkiye-atlasi
+          cp *.html /tmp/atlas-preview/turkiye-atlasi/
+          cp -r css js /tmp/atlas-preview/turkiye-atlasi/
+          python3 -m scripts.preview_package /tmp/atlas-preview/turkiye-atlasi/preview-data
+          python3 -m scripts.shared_v3_fixture /tmp/atlas-preview/turkiye-atlasi/scale-preview-data --shell /tmp/atlas-preview/turkiye-atlasi/yolculuk.html
+          python3 -m scripts.standalone_preview /tmp/atlas-preview/turkiye-atlasi/kesfet-demo.html
+          python3 -m scripts.standalone_preview /tmp/atlas-preview/turkiye-atlasi/kimlik-demo.html --identity-v2
+          mkdir -p /tmp/atlas-preview/turkiye-atlasi/identity-v2
+          cp *.html /tmp/atlas-preview/turkiye-atlasi/identity-v2/
+          sed -i 's/<html lang="tr">/<html lang="tr" data-identity-version="2">/' /tmp/atlas-preview/turkiye-atlasi/identity-v2/*.html
+          cp -r css js /tmp/atlas-preview/turkiye-atlasi/identity-v2/
+          python3 -m scripts.preview_package /tmp/atlas-preview/turkiye-atlasi/identity-v2/identity-preview-data --identity-v2
+          mv /tmp/atlas-preview/turkiye-atlasi/identity-v2/identity-preview-data /tmp/atlas-preview/turkiye-atlasi/identity-v2/preview-data
+          python3 -m http.server 8000 --bind 127.0.0.1 --directory /tmp/atlas-preview &
+          ready=0
+          for i in {1..20}; do
+            if curl -fsS http://127.0.0.1:8000/turkiye-atlasi/index.html >/dev/null; then ready=1; break; fi
+            sleep 1
+          done
+          test "$ready" = 1
+          node tests/shared-v3-browser.cjs
+          if [ "${{ github.event_name == 'workflow_dispatch' && inputs.run_scale }}" = "true" ]; then
+            for scenario in scale-balanced scale-skewed; do
+              target="/tmp/atlas-preview/turkiye-atlasi/$scenario"
+              mkdir -p "$target/js"
+              cp experiments/v14/scale-demo.html experiments/v14/scale-demo.js "$target/"
+              cp js/scale-reader.js "$target/js/"
+              if [ "$scenario" = scale-skewed ]; then
+                python3 -m scripts.scale_release "$target/scale-preview-data" --count 200000 --skew
+              else
+                python3 -m scripts.scale_release "$target/scale-preview-data" --count 200000
+              fi
+              node tests/corridor-scale.cjs "$target/scale-preview-data" "${scenario#scale-}"
+            done
+            target="/tmp/atlas-preview/turkiye-atlasi/scale-spatial"
+            mkdir -p "$target/js"
+            cp experiments/v14-next/scale-demo.html experiments/v14-next/scale-demo.js "$target/"
+            cp experiments/v14-next/scale-view.cjs "$target/scale-view.js"
+            cp js/scale-reader.js "$target/js/"
+            PYTHONPATH=. python3 experiments/v14-next/spatial_fixture.py "$target/scale-preview-data"
+            node tests/corridor-scale.cjs "$target/scale-preview-data" spatial
+          fi
+          for demo in basic spatial; do
+            for mode in paging empty; do
+              target="/tmp/atlas-preview/turkiye-atlasi/$mode-$demo"
+              mkdir -p "$target/js"
+              if [ "$demo" = spatial ]; then
+                cp experiments/v14-next/scale-demo.html experiments/v14-next/scale-demo.js "$target/"
+                cp experiments/v14-next/scale-view.cjs "$target/scale-view.js"
+              else
+                cp experiments/v14/scale-demo.html experiments/v14/scale-demo.js "$target/"
+              fi
+              cp js/scale-reader.js "$target/js/"
+              if [ "$mode" = empty ]; then
+                PYTHONPATH=. python3 experiments/v14-next/paging_fixture.py "$target/scale-preview-data" --empty
+              else
+                PYTHONPATH=. python3 experiments/v14-next/paging_fixture.py "$target/scale-preview-data"
+              fi
+            done
+          done
+          node tests/live-shell-browser.cjs
+          node tests/browser.cjs
+          node tests/discovery-browser.cjs
+          node tests/favorites-browser.cjs
+          node tests/journey-browser.cjs
+          node tests/identity-browser.cjs
+          node tests/migration-browser.cjs
+          node tests/migration-http.cjs
+          if [ "${{ github.event_name == 'workflow_dispatch' && inputs.run_scale }}" = "true" ]; then
+            node experiments/v14/scale-browser.cjs
+            node experiments/v14/scale-network.cjs
+            node experiments/v14-next/scale-view-browser.cjs
+          fi
+          node experiments/v14-next/paging-browser.cjs
+  preview:
+    if: github.event_name == 'workflow_dispatch' && inputs.build_preview
+    needs: [test, browser]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          mkdir -p preview
+          cp index.html kesfet.html yolculuk.html favoriler.html preview/
+          cp -r css js preview/
+          python3 -m scripts.preview_package preview/preview-data
+          python3 -m scripts.shared_v3_fixture preview/scale-preview-data --shell preview/yolculuk.html
+          python3 -m scripts.standalone_preview preview/kesfet-demo.html
+          python3 -m scripts.standalone_preview preview/kimlik-demo.html --identity-v2
+          printf '%s\n' "$GITHUB_SHA" > preview/SURUM.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: turkiye-atlasi-onizleme
+          path: preview/
+          retention-days: 7
+          if-no-files-found: error

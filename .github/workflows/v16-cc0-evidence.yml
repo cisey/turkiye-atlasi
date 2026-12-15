@@ -1,0 +1,161 @@
+name: V16 sabit CC0 kaynak kanıtı
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Compare two pinned CC0 records and two ODbL map ways; metadata only
+        run: |
+          set -eu
+          python3 - <<'PY'
+          import hashlib, json, math, urllib.request, unicodedata
+          from pathlib import Path
+          from scripts.location_access import review
+          from scripts.publication_policy import load_policy, assess
+          from scripts.v16_pilot_bundle import build, report
+          policy_raw = Path('docs/contracts/publication-v16-pilot.json').read_bytes()
+          policy = load_policy(policy_raw)
+          raw_by_qid = {}
+          targets = {"Q28197519": 2578165491, "Q6047922": 2578164945}
+          expected = {
+              "Q28197519": ("0298592fd1a0da842154a6156a5bc6a9d27f13bfa185af52acca732697772a88", "Q129649", 737391255, ["Kocaeli Arkeoloji Müzesi", "Kocaeli Arkeoloji ve Etnografya Müzesi", "Kocaeli Müzesi", "İzmit Müzesi"]),
+              "Q6047922": ("fed00f5aa82262d2ff50afdd41c422382b6c71378b4134af2c23a6c31f9075db", "Q1966518", 824625647, ["Deprem ve Kültür Müzesi", "Adapazarı Deprem ve Kültür Müzesi", "Deprem Kültür Müzesi", "Adapazarı Deprem Müzesi", "Deprem Müzesi"])
+          }
+          def norm(s):
+              return " ".join(unicodedata.normalize("NFC", s).replace("I", "ı").replace("İ", "i").casefold().split())
+          def geometry(qid, point, wayid, names):
+              url = f"https://api.openstreetmap.org/api/0.6/way/{wayid}/full.json"
+              req = urllib.request.Request(url, headers={"User-Agent": "TurkiyeAtlasiPilot/0.1 (https://github.com/cisey/turkiye-atlasi)"})
+              with urllib.request.urlopen(req, timeout=25) as response:
+                  raw = response.read(2097153)
+              if not 0 < len(raw) <= 2097152:
+                  raise ValueError("osm_size")
+              elements = json.loads(raw, object_pairs_hook=unique)["elements"]
+              ways = [e for e in elements if e["type"] == "way"]
+              if len(ways) != 1 or ways[0]["id"] != wayid:
+                  raise ValueError("osm_way")
+              way = ways[0]
+              tags = way.get("tags", {})
+              linked = tags.get("wikidata") == qid
+              name_match = norm(tags.get("name", "")) in names
+              museum = tags.get("tourism") == "museum"
+              if not museum or not (linked or name_match):
+                  return {"way": wayid, "version": way["version"], "qid_match": linked, "name_match": name_match, "museum_tag": museum, "status": "identity_review_required"}
+              nodes = {e["id"]: e for e in elements if e["type"] == "node"}
+              ids = way["nodes"]
+              if len(ids) < 4 or ids[0] != ids[-1] or len(set(ids[:-1])) != len(ids)-1:
+                  raise ValueError("osm_ring")
+              lat, lon = point
+              def xy(node):
+                  return ((node["lon"]-lon)*111195*math.cos(math.radians(lat)), (node["lat"]-lat)*111195)
+              ring = [xy(nodes[i]) for i in ids]
+              inside = False
+              distances = []
+              for (ax, ay), (bx, by) in zip(ring, ring[1:]):
+                  if (ay > 0) != (by > 0) and ax + (bx-ax)*(-ay)/(by-ay) > 0:
+                      inside = not inside
+                  dx, dy = bx-ax, by-ay
+                  t = max(0, min(1, -(ax*dx+ay*dy)/(dx*dx+dy*dy))) if dx or dy else 0
+                  distances.append(math.hypot(ax+t*dx, ay+t*dy))
+              boundary = min(distances)
+              entrances = [nodes[i] for i in set(ids) if nodes[i].get("tags", {}).get("entrance") in ("main", "yes")]
+              return {"way": wayid, "version": way["version"], "sha256": hashlib.sha256(raw).hexdigest(), "qid_match": linked, "name_match": name_match, "museum_tag": museum, "building_tag": bool(tags.get("building")), "point_inside_or_boundary": inside or boundary < 0.01, "distance_to_area_m_approx": round(0 if inside else boundary, 1), "mapped_entrance_candidates": len(entrances), "entrance_verified": False, "status": "diagnostic_only", "license": "ODbL", "attribution": "© OpenStreetMap contributors"} 
+          def unique(pairs):
+              d = {}
+              for k, v in pairs:
+                  if k in d:
+                      raise ValueError("duplicate_key")
+                  d[k] = v
+              return d
+          def claims(entity, prop):
+              rows = entity.get("claims", {}).get(prop, [])
+              preferred = [r for r in rows if r.get("rank") == "preferred"]
+              return preferred or [r for r in rows if r.get("rank") == "normal"]
+          failures = 0
+          for qid, rev in targets.items():
+              try:
+                  url = f"https://www.wikidata.org/wiki/Special:EntityData/{qid}.json?revision={rev}"
+                  request = urllib.request.Request(url, headers={"User-Agent": "TurkiyeAtlasiPilot/0.1 (https://github.com/cisey/turkiye-atlasi)", "Accept": "application/json"})
+                  with urllib.request.urlopen(request, timeout=25) as response:
+                      raw = response.read(2097153)
+                  if not 0 < len(raw) <= 2097152:
+                      raise ValueError("size")
+                  digest, district, wayid, accepted_names = expected[qid]
+                  file_id = qid.lower()
+                  pinned = policy["sources"]["wikidata"]["files"][file_id]
+                  if pinned["revision"] != "sha256:" + digest or pinned["reference"] != url:
+                      raise ValueError("policy_pin_mismatch")
+                  if hashlib.sha256(raw).hexdigest() != digest:
+                      raise ValueError("pinned_digest_mismatch")
+                  doc = json.loads(raw, object_pairs_hook=unique)
+                  if set(doc["entities"]) != {qid}:
+                      raise ValueError("entity_set")
+                  e = doc["entities"][qid]
+                  if e.get("id") != qid or e.get("lastrevid") != rev or e.get("type") != "item" or "missing" in e:
+                      raise ValueError("revision_mismatch")
+                  label = e.get("labels", {}).get("tr", {})
+                  label_ok = label.get("language") == "tr" and isinstance(label.get("value"), str) and bool(label["value"].strip())
+                  p31 = claims(e, "P31")
+                  types = sorted({c["mainsnak"]["datavalue"]["value"]["id"] for c in p31})
+                  coords = set()
+                  p625 = claims(e, "P625")
+                  for c in p625:
+                      v = c["mainsnak"]["datavalue"]["value"]
+                      lat, lon = v["latitude"], v["longitude"]
+                      if v.get("globe") not in ("http://www.wikidata.org/entity/Q2", "https://www.wikidata.org/entity/Q2") or not (math.isfinite(lat) and math.isfinite(lon) and -90 <= lat <= 90 and -180 <= lon <= 180):
+                          raise ValueError("invalid_coordinate")
+                      coords.add((lat, lon))
+                  result = {"qid": qid, "revision": rev, "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest(), "tr_label_present": label_ok, "instance_of": types, "single_earth_point": len(coords) == 1, "coordinate_reference_count": sum(len(c.get("references", [])) for c in p625), "location_verified": False, "publication_approved": False}
+                  names = {norm(s) for s in accepted_names}
+                  aliases = [a["value"] for a in e.get("aliases", {}).get("tr", []) if a.get("language") == "tr"]
+                  districts = sorted({c["mainsnak"]["datavalue"]["value"]["id"] for c in claims(e, "P131")})
+                  result.update({"name_match": norm(label.get("value", "")) in names, "alias_match": any(norm(a) in names for a in aliases), "district_claim_match": districts == [district], "district_claims": districts})
+                  raw_by_qid[qid] = raw
+                  print("V16 CC0 EVIDENCE " + json.dumps(result, sort_keys=True), flush=True)
+                  if len(coords) == 1:
+                      lat, lon = next(iter(coords))
+                      location = {"place_id": "wikidata:" + qid, "map_point": {
+                          "lat": lat, "lon": lon, "evidence_url": url,
+                          "lineage": {k: [{"source": "wikidata", "file": file_id, "revision": "sha256:" + digest, "field": "raw.wikidata.p625"}] for k in ("lat", "lon")}
+                      }, "access_points": []}
+                      gate = review(location, policy, as_of="2026-12-14")
+                      print("V16 ACCESS REVIEW " + qid + " " + json.dumps(gate, sort_keys=True), flush=True)
+                      # Raw label and QID only; no normalized district/category approval inferred.
+                      direct = assess(policy, {k: [{"source": "wikidata", "file": file_id, "revision": "sha256:" + digest, "field": f}] for k, f in (("source_id", "raw.wikidata.qid"), ("name", "raw.wikidata.label_tr"))}, as_of="2026-12-14")
+                      print("V16 DIRECT FIELDS " + qid + " " + json.dumps(direct, sort_keys=True), flush=True)
+                      if not gate["map_declared_permissions_pass"] or not direct["declared_permissions_pass"] or gate["publication_approved"] or direct["publication_approved"]:
+                          failures += 1
+                      try:
+                          geo = geometry(qid, next(iter(coords)), wayid, names)
+                          print("V16 OSM DIAGNOSTIC " + qid + " " + json.dumps(geo, sort_keys=True), flush=True)
+                      except Exception as exc:
+                          print("V16 OSM BLOCKED " + qid + " " + type(exc).__name__, flush=True)
+                  if not (label_ok and types and len(coords) == 1):
+                      failures += 1
+              except Exception as exc:
+                  # Never print remote payload, coordinates, labels or exception body.
+                  print("V16 CC0 BLOCKED " + qid + " " + type(exc).__name__, flush=True)
+                  failures += 1
+          if not failures:
+              bundle = build(raw_by_qid, policy_raw, as_of="2026-12-14")
+              summary = report(bundle)
+              if summary["candidate_count"] != 2 or summary["published_records"] != 0:
+                  raise ValueError("pilot_bundle_scope")
+              print("V16 PRIVATE BUNDLE " + json.dumps(summary, sort_keys=True), flush=True)
+              from scripts.v16_normalization import normalize, summary as normalization_summary, REFERENCE_URL
+              request = urllib.request.Request(REFERENCE_URL, headers={"User-Agent": "TurkiyeAtlasiPilot/0.1 (https://github.com/cisey/turkiye-atlasi)"})
+              with urllib.request.urlopen(request, timeout=25) as response:
+                  reference_raw = response.read(1048577)
+              result = normalization_summary(normalize(raw_by_qid, policy_raw, reference_raw, as_of="2026-12-14"))
+              if result["candidate_count"] != 2 or result["published_records"] != 0:
+                  raise ValueError("normalization_scope")
+              print("V16 NORMALIZATION " + json.dumps(result, sort_keys=True), flush=True)
+          raise SystemExit(1 if failures else 0)
+          PY

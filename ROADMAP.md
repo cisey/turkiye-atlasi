@@ -1,19 +1,14 @@
-# Yol haritası
+# Türkiye Atlası v0.1 — teslimat planı
+Eski [yol haritası](docs/archive/ROADMAP-pre-v01.md) korunur. [Dot](docs/V17_DOT_DECISIONS.md) · [Carbon ve Dot kararları](docs/V01_CARBON_DECISIONS.md).
 
-Her aşama kabul koşulları sağlanmadan bir sonrakine geçilmez. İlk prototipte gerçek veri yerine açıkça etiketlenmiş örnek veri kullanılabilir.
-
-| Aşama | İş | Kabul koşulu |
+| Grup | Çıktı | Kabul |
 |---|---|---|
-| 0 | Kaynak denetimi | Her deponun commit SHA, JSON örneği/şeması, boyutu, kayıt sayısı, lisans ve alan bazlı yeniden kullanım durumu; rota, tema, konum, SW, build yolları belgelenmiş; bilinmeyenler işaretlenmiş. |
-| 1 | Yeni depo ve temel iskelet | Ayrı turkiye-atlasi deposu, mobil kabuk, göreli yollar, test altyapısı, ayrı önizleme; mevcut siteler değişmemiş. |
-| 2 | Veri dönüştürücüler | Üç kaynak için adaptörler; küçük izinli örnek veri, kararlı kaynak kimlikleri, koordinat ve alan doğrulama, il/ilçe eşleme, tekrar raporu; testler geçiyor. |
-| 3 | Veri paketleme | İl ve tür bazlı JSON, küçük dizin, kaynak sürüm bilgisi; bozuk veri yayınlanmaz, eksik kategori diğerlerini engellemez. |
-| 4 | Ortak keşif | Harita/liste, kategori filtreleri, il/ilçe, ad araması, mesafe, kartlar, doğru orijinal mekan bağlantıları. Mobil 360–430 px ve masaüstü testleri. |
-| 5 | Yolculuk | Yakıt projesindeki rota kodu denetlenip modüler uyarlanır; başlangıç/varış, koridor filtresi, rota boyunca sıralama; kuş uçuşu sapma gerçek sürüş sapması diye sunulmaz; karşı şerit tahmini açıkça belirtilir. |
-| 6 | Favoriler ve paylaşım | Yerel kaydetme, sürümlü depolama, paylaşılabilir URL, veri kaybı/bozuk URL testleri. |
-| 7 | Otomatik güncelleme | Actions ile sabit SHA üzerinden aktarım, doğrulama, başarısızlıkta son iyi yayın korunur; manuel çalıştırma ve güncellik etiketi. |
-| 8 | PWA | Yeni depoya özel scope/cache, shell çevrimdışı, isteğe bağlı veri saklama, kota ve sürüm temizliği; eski sitelerin cache'lerine dokunulmaz. |
-| 9 | Yayın denetimi | Gerçek Pages alt yolunda 404/link/test, telefon performansı, erişilebilirlik, veri lisansı, gizlilik, rota servisi limitleri; kullanıcı kabulü ve geri dönüş prosedürü. |
+| 1 | Deneyleri dondur, CI sadeleştir, gerçek veri sözleşmesi, yerel inceleme | Eski kimlik/veri/geçmiş korunur; rutin ağır deney ve dış ağ yok; şema yayın izni değildir |
+| 2 | Tek gerçek okuyucu, kimlik ve güvenli kart motoru | Sabit release, bozuk paket reddi, kurum/pin/giriş ayrı, alias ve favori A→B→geri |
+| 3 | Gezi tohumları, izinli istasyon/şarj/yemek adayları, görsel inceleme | 24 adaydan başla; P31/P131/P625 ve poligon, muhasebe, izin ve bağımsız fiziksel kanıt |
+| 4 | Gerçek Keşfet, harita, arama, filtre, favoriler, üç atlas bağlantısı | Gerçek kartlar, doğrulanmış pinler, ayrı giriş eylemi |
+| 5 | İlk dar yayın ve geri dönüş | D-01/D-06, aynı SHA CI, Android/iOS/Pages alt yolu, iki sürüm, izin |
 
-## MVP sınırı
-Ortak keşif ve yolculuk: gezi, yemek, akaryakıt, şarj. Önce 1–2 il pilot; ardından doğrulanmış izinli verilerle Türkiye kapsamı. Hava, yol kapanması, ücret, kamp, hesap sistemi ve native Android sonraki sürümlere bırakılır. Doğrulanmamış canlı bilgi sunulmaz.
+İlk kullanıcıya açık sürüm sayısal kota beklemez; sadece kabul edilen alanlar. 100–300 aday sonraki genişleme; 81 il ve gerçek rota/PWA sonra. Üretim kilidi kapalı, ücretli servis yok, main ve üç atlas korunur. Giriş bulunmadan kurum kartı olabilir; doğrulanmamış koordinat pin/rota olmaz.
+
+Kişisel v0.1 güncel sıra: [Dot/Claude kararları](docs/V01_PRODUCT_AUDIT_DECISIONS.md) → kaynak görünürlük/oturum belleği/kimlik kusurları → gerçek telefon → paylaşım kararı. Önceki beş grup uzun vadeli hedef olarak donduruldu.

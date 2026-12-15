@@ -1,0 +1,69 @@
+{
+  "reviewed_on": "2026-12-13",
+  "purpose": "private_review_only",
+  "records": [
+    {
+      "qid": "Q6009286",
+      "revision": 2350386607,
+      "province": "41",
+      "district": "İzmit",
+      "source": "https://dosim.ktb.gov.tr/TR-321197/kocaeli.html",
+      "pin": null
+    },
+    {
+      "qid": "Q27890315",
+      "revision": 2564776604,
+      "province": "41",
+      "district": "İzmit",
+      "source": "https://okuldisiogrenme.eba.gov.tr/mekan-detay/seka-kagit-muzesi-3034",
+      "pin": [
+        40.7626704,
+        29.9081661
+      ]
+    },
+    {
+      "qid": "Q28197519",
+      "revision": 2578165491,
+      "province": "41",
+      "district": "İzmit",
+      "source": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=KOC02",
+      "pin": [
+        40.762672,
+        29.915706
+      ]
+    },
+    {
+      "qid": "Q6047922",
+      "revision": 2578164945,
+      "province": "54",
+      "district": "Adapazarı",
+      "source": "https://okuldisiogrenme.eba.gov.tr/mekan-detay/deprem-ve-kultur-muzesi-44",
+      "pin": [
+        40.77709573,
+        30.40238857
+      ]
+    },
+    {
+      "qid": "Q28136525",
+      "revision": 2578165464,
+      "province": "54",
+      "district": "Adapazarı",
+      "source": "https://muze.gov.tr/muze-detay?distId=MRK&sectionId=SKM01",
+      "pin": [
+        40.773991,
+        30.400167
+      ]
+    },
+    {
+      "qid": "Q20476230",
+      "revision": 2578165302,
+      "province": "54",
+      "district": "Geyve",
+      "source": "https://okuldisiogrenme.eba.gov.tr/mekan-detay/ali-fuat-cebesoy-muzesi-1456",
+      "pin": [
+        40.5353854,
+        30.2952964
+      ]
+    }
+  ]
+}

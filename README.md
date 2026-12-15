@@ -4,9 +4,9 @@ Mobil öncelikli, statik, modüler Türkiye keşif ve yolculuk platformu. Mevcut
 
 ## 📚 Proje hafızası ve devir rehberi
 
-**[Kaldığın yerden devam et — DEVIR.md](https://github.com/cisey/turkiye-atlasi/blob/asama-1-mobil/DEVIR.md)** · **[Tüm ayrıntılı çalışma geçmişi — STATUS.md](https://github.com/cisey/turkiye-atlasi/blob/asama-1-mobil/STATUS.md)**
+**[Kaldığın yerden devam et — DEVIR.md](DEVIR.md)** · **[Güncel ilerleme — STATUS.md](STATUS.md)** · **[Tam geçmiş arşivi](docs/archive/STATUS-v0-v17.md)**
 
-Güncel çalışmalar [asama-1-mobil](https://github.com/cisey/turkiye-atlasi/tree/asama-1-mobil) dalında. Bu bağlantılar her zaman aktif çalışma belgelerine gider; aşağıdaki eski başlangıç bilgileri güncel durumu temsil etmez. Kota dolarsa veya model değişirse önce rehberi ve geçmişi oku. Belgeler her çalışma grubunda güncellenir.
+Başlangıçtan bugüne yapılan işler, commit ve test kanıtları, kararlar, hatalar, çözüm yolları ve sıradaki görevler burada. Her çalışma grubunda kullanıcı hatırlatmadan güncellenir. Kota dolarsa veya model değişirse önce bu iki belgeyi oku.
 
 ## Kaynak depolar
 - https://github.com/cisey/gezi-atlasi — gezi, kültür, Müzekart
@@ -14,8 +14,11 @@ Güncel çalışmalar [asama-1-mobil](https://github.com/cisey/turkiye-atlasi/tr
 - https://github.com/cisey/yakit-sarj-atlasi — akaryakıt ve şarj
 - https://github.com/cisey/local-radar — lezzet veri üreticisi; mevcut işleyiş korunacak.
 
-## Başlangıç durumu — 13 Aralık 2026
-Plan hazır; kod, veri aktarımı, test ve yayın henüz yapılmadı. Ön incelemede kaynak README ve temel HTML/SW dosyaları incelendi. Tam şema ve lisans denetimi yapılmadı. Yeni depo adı önerisi: `cisey/turkiye-atlasi`.
+## Güncel durum — 15 Aralık 2026
+
+**[Canlı Türkiye Atlası](https://cisey.github.io/turkiye-atlasi/)** · Ana uygulama: [yerel-atlas.html](yerel-atlas.html).
+
+Keşfet, Yolculuk ve Favoriler; mevcut üç kaynak atlasın sabit sürümlerini kullanır. OSRM rota ve durak planı, Leaflet harita, şarj türü/güç filtresi ve PWA kabuğu mevcuttur. Ücretli servis yok; kaynak depolar salt okunur. Gerçek Android kullanımında karşılaşılan sorunlar hedefli biçimde düzeltilir. Main birleştirmesi hazırlanmıştır; Pages yayın dalı değişikliği ve eski dalların kaldırılması ayrıca doğrulanmalıdır. Önceki geliştirme ve denetim kayıtları DEVIR ve STATUS arşivinde korunur.
 
 ## Dosyalar
 - `AGENTS.md`: sonraki kodlama modelinin çalışma kuralları
@@ -24,4 +27,8 @@ Plan hazır; kod, veri aktarımı, test ve yayın henüz yapılmadı. Ön incele
 - `STATUS.md`: ilerleme kaydı
 - `DEVIR.md`: kullanıcı ve sonraki model için başlangıç talimatı
 
-Güncel sıradaki görev için yukarıdaki devir rehberine bak. Aşama 0'a yeniden başlanmaz. Kaynak depolara yazma veya bütün verileri kopyalama yok.
+Güncel görev ve test kanıtı DEVIR.md / STATUS.md'dedir.
+
+## Kullanım ve kaynaklar
+
+Uygulama mevcut kaynak dosyalarından okur; Google puanları ve yorum sayıları kaynak atlaslardan gelir. Harita bağlantıları kaynak kimliğini öncelikli kullanır; koordinat veya yol erişimi doğrulanmış giriş anlamına gelmez. Favoriler tarayıcıda saklanır, yolculuk oturumluk. OSRM ve OSM çevrimiçi hizmetlerdir; çevrimdışı PWA yalnız kabuğu kapsar. [Kaynak envanteri](docs/contracts/existing-sources-v1.json) · [DEVIR](DEVIR.md).

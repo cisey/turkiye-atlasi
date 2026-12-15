@@ -1,0 +1,23 @@
+name: İdari kaynak karşılaştırması
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Compare candidates without retaining source files
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          curl -fsS --proto '=https' --connect-timeout 15 --max-time 60 --max-filesize 1048576 -o "$tmp/tga" 'https://cdn.tga.net.tr/tga-prod/document_pool/2026/5/18/il_ilce_kodlari.json'
+          curl -fsS --proto '=https' --connect-timeout 15 --max-time 60 --max-filesize 5242880 -o "$tmp/other" 'https://api.turkiyeapi.dev/v2/datasets/2025/districts.json'
+          curl -fsS --proto '=https' --connect-timeout 15 --max-time 90 --max-filesize 52428800 -o "$tmp/boundary" 'https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/TUR/ADM2/geoBoundaries-TUR-ADM2_simplified.geojson'
+          python3 -m scripts.audit_admin_comparison "$tmp/tga" "$tmp/other" "$tmp/boundary"

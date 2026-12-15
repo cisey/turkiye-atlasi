@@ -1,0 +1,216 @@
+{
+  "format": "atlas-identity-v1",
+  "events": [
+    {
+      "op": "allocate",
+      "id": "place:7e19e6f9356d422e921693923a59cac5",
+      "evidence_url": "https://kvmgm.ktb.gov.tr/TR-44115/kocaeli-muze-mudurlugu.html"
+    },
+    {
+      "op": "attach",
+      "id": "place:7e19e6f9356d422e921693923a59cac5",
+      "alias": {
+        "source": "wikidata",
+        "source_id": "Q28197519"
+      },
+      "evidence_url": "https://www.wikidata.org/wiki/Q28197519"
+    },
+    {
+      "op": "allocate",
+      "id": "place:76d11b9100504e408cf8170ba9c3d6ef",
+      "evidence_url": "https://kvmgm.ktb.gov.tr/TR-44115/kocaeli-muze-mudurlugu.html"
+    },
+    {
+      "op": "attach",
+      "id": "place:76d11b9100504e408cf8170ba9c3d6ef",
+      "alias": {
+        "source": "wikidata",
+        "source_id": "Q6009286"
+      },
+      "evidence_url": "https://www.wikidata.org/wiki/Q6009286"
+    },
+    {
+      "op": "allocate",
+      "id": "place:db44a4f814324af2bf3eaf424e39959e",
+      "evidence_url": "https://www.kocaeli.bel.tr/haber/seka-kgit-muzesinde-kgittan-tasarimlar-sergisi-45682.html"
+    },
+    {
+      "op": "attach",
+      "id": "place:db44a4f814324af2bf3eaf424e39959e",
+      "alias": {
+        "source": "wikidata",
+        "source_id": "Q27890315"
+      },
+      "evidence_url": "https://www.wikidata.org/wiki/Q27890315"
+    },
+    {
+      "op": "allocate",
+      "id": "place:d72078404a8e47119af6060494052fbd",
+      "evidence_url": "https://www.kocaeli.bel.tr/haber/turkcenin-en-guzel-kelimeleriyle-heybenizi-doldurun-45760.html"
+    },
+    {
+      "op": "allocate",
+      "id": "place:ac6628e2cf4e46c39ccc9f93996bdb41",
+      "evidence_url": "https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=OHM01"
+    },
+    {
+      "op": "attach",
+      "id": "place:ac6628e2cf4e46c39ccc9f93996bdb41",
+      "alias": {
+        "source": "wikidata",
+        "source_id": "Q106858914"
+      },
+      "evidence_url": "https://www.wikidata.org/wiki/Q106858914"
+    },
+    {
+      "op": "allocate",
+      "id": "place:f84079fef6814a12b7687802d2ee6910",
+      "evidence_url": "https://www.kocaeli.bel.tr/haber/130-yillik-sirri-pasa-konagi-sizleri-bekliyor-34146.html"
+    },
+    {
+      "op": "attach",
+      "id": "place:f84079fef6814a12b7687802d2ee6910",
+      "alias": {
+        "source": "wikidata",
+        "source_id": "Q104669707"
+      },
+      "evidence_url": "https://www.wikidata.org/wiki/Q104669707"
+    },
+    {
+      "op": "allocate",
+      "id": "place:cae6d1364a4449a282a3919daf7a1d2b",
+      "evidence_url": "https://okuldisiogrenme.eba.gov.tr/mekan-detay/servetiye-muzesi-6146"
+    },
+    {
+      "op": "allocate",
+      "id": "place:2895d297491744b1835e01687534d8af",
+      "evidence_url": "https://www.kulturportali.gov.tr/turkiye/sakarya/gezilecekyer/adapazari-deprem-ve-kultur-muzesi"
+    },
+    {
+      "op": "attach",
+      "id": "place:2895d297491744b1835e01687534d8af",
+      "alias": {
+        "source": "wikidata",
+        "source_id": "Q6047922"
+      },
+      "evidence_url": "https://www.wikidata.org/wiki/Q6047922"
+    },
+    {
+      "op": "allocate",
+      "id": "place:4c52dddbecc642c5ad5773ea9907da8c",
+      "evidence_url": "https://www.kulturportali.gov.tr/turkiye/sakarya/gezilecekyer/sakarya-muzesi-ataturk-evi"
+    },
+    {
+      "op": "allocate",
+      "id": "place:7e705201cec34ea48d619fc7101f38f6",
+      "evidence_url": "https://sakarya.ktb.gov.tr/TR-340493/ali-fuat-pasa-kavay-i-milliye-muzesi.html"
+    },
+    {
+      "op": "attach",
+      "id": "place:7e705201cec34ea48d619fc7101f38f6",
+      "alias": {
+        "source": "wikidata",
+        "source_id": "Q20476230"
+      },
+      "evidence_url": "https://www.wikidata.org/wiki/Q20476230"
+    },
+    {
+      "op": "allocate",
+      "id": "place:094437ebff884b04a0ec323ef1564454",
+      "evidence_url": "https://gebze.gov.tr/ballikayalar-tabiat-parki"
+    },
+    {
+      "op": "attach",
+      "id": "place:094437ebff884b04a0ec323ef1564454",
+      "alias": {
+        "source": "wikidata",
+        "source_id": "Q6027918"
+      },
+      "evidence_url": "https://www.wikidata.org/wiki/Q6027918"
+    },
+    {
+      "op": "allocate",
+      "id": "place:f6b5e88ccfe24dbbba87025b4873bf3c",
+      "evidence_url": "https://www.gebze.gov.tr/eskihisar-kalesi"
+    },
+    {
+      "op": "attach",
+      "id": "place:f6b5e88ccfe24dbbba87025b4873bf3c",
+      "alias": {
+        "source": "wikidata",
+        "source_id": "Q114742350"
+      },
+      "evidence_url": "https://www.wikidata.org/wiki/Q114742350"
+    },
+    {
+      "op": "allocate",
+      "id": "place:34b3cbb265bd41f5ae69b0383cb3edac",
+      "evidence_url": "https://www.korfez.gov.tr/kaiser-wilhelm-kosku"
+    },
+    {
+      "op": "attach",
+      "id": "place:34b3cbb265bd41f5ae69b0383cb3edac",
+      "alias": {
+        "source": "wikidata",
+        "source_id": "Q108680788"
+      },
+      "evidence_url": "https://www.wikidata.org/wiki/Q108680788"
+    },
+    {
+      "op": "allocate",
+      "id": "place:4386081658d64e4c8b8b60376e5f3631",
+      "evidence_url": "https://sakarya.ktb.gov.tr/TR-340117/tarihi-justinianus-koprusu.html"
+    },
+    {
+      "op": "attach",
+      "id": "place:4386081658d64e4c8b8b60376e5f3631",
+      "alias": {
+        "source": "wikidata",
+        "source_id": "Q144629"
+      },
+      "evidence_url": "https://www.wikidata.org/wiki/Q144629"
+    },
+    {
+      "op": "allocate",
+      "id": "place:4af8130054ea4ff9a636d5535e41bb59",
+      "evidence_url": "https://sakarya.ktb.gov.tr/TR-340202/tarihi-harmantepe-kalesi.html"
+    },
+    {
+      "op": "attach",
+      "id": "place:4af8130054ea4ff9a636d5535e41bb59",
+      "alias": {
+        "source": "wikidata",
+        "source_id": "Q20474472"
+      },
+      "evidence_url": "https://www.wikidata.org/wiki/Q20474472"
+    },
+    {
+      "op": "allocate",
+      "id": "place:b882bb475c5f469ba46f48a912524b66",
+      "evidence_url": "https://www.ferizli.gov.tr/seyifler-kalesi"
+    },
+    {
+      "op": "attach",
+      "id": "place:b882bb475c5f469ba46f48a912524b66",
+      "alias": {
+        "source": "wikidata",
+        "source_id": "Q6050764"
+      },
+      "evidence_url": "https://www.wikidata.org/wiki/Q6050764"
+    },
+    {
+      "op": "allocate",
+      "id": "place:5c02b18e066944618376baee72a534ab",
+      "evidence_url": "https://geyve.gov.tr/selale"
+    },
+    {
+      "op": "attach",
+      "id": "place:5c02b18e066944618376baee72a534ab",
+      "alias": {
+        "source": "wikidata",
+        "source_id": "Q27610263"
+      },
+      "evidence_url": "https://www.wikidata.org/wiki/Q27610263"
+    }
+  ]
+}

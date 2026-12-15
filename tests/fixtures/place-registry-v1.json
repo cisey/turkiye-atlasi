@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "synthetic": true,
+  "events": [
+    {
+      "op": "create",
+      "id": "synthetic:place:00000000000000000000000000000001",
+      "kind": "gezi",
+      "evidence": "demo-v13b-review-1"
+    },
+    {
+      "op": "attach",
+      "id": "synthetic:place:00000000000000000000000000000001",
+      "source": "demo-gezi_atlasi",
+      "key": "demo-demo-gez-1",
+      "evidence": "demo-v13b-review-1"
+    },
+    {
+      "op": "create",
+      "id": "synthetic:place:00000000000000000000000000000002",
+      "kind": "gezi",
+      "evidence": "demo-v13b-review-2"
+    },
+    {
+      "op": "attach",
+      "id": "synthetic:place:00000000000000000000000000000002",
+      "source": "demo-gezi_atlasi",
+      "key": "demo-demo-gez-2",
+      "evidence": "demo-v13b-review-2"
+    },
+    {
+      "op": "create",
+      "id": "synthetic:place:00000000000000000000000000000003",
+      "kind": "lezzet",
+      "evidence": "demo-v13b-review-3"
+    },
+    {
+      "op": "attach",
+      "id": "synthetic:place:00000000000000000000000000000003",
+      "source": "demo-lezzet_atlasi",
+      "key": "demo-0xa:0xb",
+      "evidence": "demo-v13b-review-3"
+    },
+    {
+      "op": "create",
+      "id": "synthetic:place:00000000000000000000000000000004",
+      "kind": "akaryakit",
+      "evidence": "demo-v13b-review-4"
+    },
+    {
+      "op": "attach",
+      "id": "synthetic:place:00000000000000000000000000000004",
+      "source": "demo-yakit_sarj_atlasi",
+      "key": "demo-demo-station-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "evidence": "demo-v13b-review-4"
+    },
+    {
+      "op": "create",
+      "id": "synthetic:place:00000000000000000000000000000005",
+      "kind": "sarj",
+      "evidence": "demo-v13b-review-5"
+    },
+    {
+      "op": "attach",
+      "id": "synthetic:place:00000000000000000000000000000005",
+      "source": "demo-yakit_sarj_atlasi",
+      "key": "demo-demo-station-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "evidence": "demo-v13b-review-5"
+    },
+    {
+      "op": "create",
+      "id": "synthetic:place:00000000000000000000000000000006",
+      "kind": "sarj",
+      "evidence": "demo-v13b-review-6"
+    },
+    {
+      "op": "attach",
+      "id": "synthetic:place:00000000000000000000000000000006",
+      "source": "demo-yakit_sarj_atlasi",
+      "key": "demo-demo-station-cccccccccccccccccccccccccccccccc",
+      "evidence": "demo-v13b-review-6"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+name: V14 bütünleşik sentetik sürüm
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: scale-bundle-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'push' && github.ref == 'refs/heads/asama-1-mobil' }}
+env:
+  PYTHONPATH: .:experiments/v14-lifecycle:experiments/v14-discovery:experiments/v14-bundle
+jobs:
+  contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s experiments/v14-bundle -p 'test_*.py' -v
+  disk-scale:
+    needs: contract
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 experiments/v14-bundle/bundle_benchmark.py
+  integrated-browser:
+    needs: contract
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: npm install --no-save --ignore-scripts playwright@1.51.1
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Test integrated immutable HTTP releases
+        run: |
+          target="$RUNNER_TEMP/bundle-ci/http/turkiye-atlasi/bundle-http-preview"
+          mkdir -p "$target"
+          python3 experiments/v14-bundle/preview_fixture.py "$target" > "$RUNNER_TEMP/bundle-pins.json"
+          # Serve only the explicitly projected HTTP tree, never its sibling private store.
+          test -d "$RUNNER_TEMP/bundle-ci/scale-bundle-data"
+          test -z "$(find "$RUNNER_TEMP/bundle-ci/http" -name ledger.json -o -name manifest.json)"
+          first="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["a"])' "$RUNNER_TEMP/bundle-pins.json")"
+          python3 -m http.server 8000 --bind 127.0.0.1 --directory "$RUNNER_TEMP/bundle-ci/http" > "$RUNNER_TEMP/bundle-http.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; cat "$RUNNER_TEMP/bundle-http.log" >&2' EXIT
+          ready=0
+          for i in {1..20}; do
+            kill -0 "$pid" || exit 1
+            if curl -fsS --max-time 2 "http://127.0.0.1:8000/turkiye-atlasi/bundle-http-preview/$first/bundle-demo.html" > "$RUNNER_TEMP/bundle-probe.html" && cmp -s "$RUNNER_TEMP/bundle-probe.html" "$target/$first/bundle-demo.html"; then ready=1; break; fi
+            sleep 1
+          done
+          test "$ready" -eq 1
+          node --check experiments/v14-bundle/bundle-demo.js
+          node --unhandled-rejections=strict experiments/v14-bundle/preview-browser.cjs "$RUNNER_TEMP/bundle-pins.json"

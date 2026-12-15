@@ -1,0 +1,80 @@
+name: V14 Türkiye geneli arama ve harita indeksi
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: scale-discovery-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'push' && github.ref == 'refs/heads/asama-1-mobil' }}
+jobs:
+  discovery:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: PYTHONPATH=. python3 -m unittest discover -s experiments/v14-discovery -p 'test_*.py' -v
+      - name: Verify bounded discovery reader
+        run: |
+          node --check experiments/v14-discovery/corridor.js
+          node --unhandled-rejections=strict experiments/v14-discovery/corridor-test.cjs
+          node --check experiments/v14-discovery/discovery-reader.js
+          PYTHONPATH=. node --unhandled-rejections=strict experiments/v14-discovery/discovery-reader-test.cjs
+          PYTHONPATH=. node --unhandled-rejections=strict experiments/v14-discovery/discovery-reader-test.cjs --segmented
+      - run: PYTHONPATH=. python3 experiments/v14-discovery/discovery_benchmark.py
+  unicode-scale:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [utf8, nfd]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Measure adversarial Unicode package capacity
+        run: PYTHONPATH=. python3 experiments/v14-discovery/unicode_scale_benchmark.py --case ${{ matrix.case }}
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    needs: discovery
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: npm install --no-save --ignore-scripts playwright@1.51.1
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Verify mobile discovery over HTTP
+        run: |
+          target="$RUNNER_TEMP/discovery-http/turkiye-atlasi/discovery"
+          mkdir -p "$target"
+          cp experiments/v14-discovery/{discovery-demo.html,discovery-demo.js,discovery-reader.js,corridor.js} "$target/"
+          cp js/scale-reader.js "$target/"
+          PYTHONPATH=. python3 experiments/v14-discovery/discovery_fixture.py "$target" > "$RUNNER_TEMP/discovery-pins.json"
+          python3 -c 'import json,sys; print("globalThis.ATLAS_DISCOVERY_FIXTURE=Object.freeze("+json.dumps(json.load(open(sys.argv[1])))+");")' "$RUNNER_TEMP/discovery-pins.json" > "$target/trusted-fixture.js"
+          segmented="$RUNNER_TEMP/discovery-http/turkiye-atlasi/discovery-segmented"
+          mkdir -p "$segmented"
+          cp "$target"/{discovery-demo.html,discovery-demo.js,discovery-reader.js,corridor.js,scale-reader.js} "$segmented/"
+          PYTHONPATH=. python3 experiments/v14-discovery/discovery_fixture.py "$segmented" --segmented > "$RUNNER_TEMP/discovery-segmented-pins.json"
+          python3 -c 'import json,sys; print("globalThis.ATLAS_DISCOVERY_FIXTURE=Object.freeze("+json.dumps(json.load(open(sys.argv[1])))+");")' "$RUNNER_TEMP/discovery-segmented-pins.json" > "$segmented/trusted-fixture.js"
+          dense="$RUNNER_TEMP/discovery-http/turkiye-atlasi/discovery-scale"
+          mkdir -p "$dense"
+          cp "$target"/{discovery-demo.html,discovery-demo.js,discovery-reader.js,corridor.js,scale-reader.js} "$dense/"
+          PYTHONPATH=. python3 experiments/v14-discovery/discovery_fixture.py "$dense" --dense > "$RUNNER_TEMP/discovery-dense-pins.json"
+          python3 -c 'import json,sys; print("globalThis.ATLAS_DISCOVERY_FIXTURE=Object.freeze("+json.dumps(json.load(open(sys.argv[1])))+");")' "$RUNNER_TEMP/discovery-dense-pins.json" > "$dense/trusted-fixture.js"
+          python3 -m http.server 8000 --bind 127.0.0.1 --directory "$RUNNER_TEMP/discovery-http" > "$RUNNER_TEMP/discovery-http.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true; cat "$RUNNER_TEMP/discovery-http.log" >&2' EXIT
+          ready=0
+          for i in {1..20}; do
+            kill -0 "$server_pid" || exit 1
+            if curl -fsS --max-time 2 http://127.0.0.1:8000/turkiye-atlasi/discovery/discovery-demo.html > "$RUNNER_TEMP/discovery-probe.html" && cmp -s "$RUNNER_TEMP/discovery-probe.html" "$target/discovery-demo.html"; then ready=1; break; fi
+            sleep 1
+          done
+          test "$ready" -eq 1
+          node --check experiments/v14-discovery/discovery-demo.js
+          node --unhandled-rejections=strict experiments/v14-discovery/discovery-browser.cjs
+          node --unhandled-rejections=strict experiments/v14-discovery/discovery-browser.cjs --segmented
+          node --unhandled-rejections=strict experiments/v14-discovery/corridor-scale-browser.cjs

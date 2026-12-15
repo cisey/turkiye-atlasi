@@ -1,0 +1,28 @@
+name: Açık mekân pilotu
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: open-poi-audit-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install isolated dependencies and test
+        run: |
+          python3 -m venv "$RUNNER_TEMP/poi"
+          "$RUNNER_TEMP/poi/bin/python" -m pip install --only-binary=:all: numpy==2.2.6 shapely==2.1.2 pyproj==3.7.2 duckdb==1.4.3
+          "$RUNNER_TEMP/poi/bin/python" -m unittest discover -s geo_tests -p 'test_audit_open_poi.py'
+      - name: Read-only pilot coverage
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          curl -fsS --proto '=https' --connect-timeout 15 --max-time 60 --max-filesize 10485760 -o "$tmp/il" 'https://raw.githubusercontent.com/topografya/veri/v2026.10.0/sinirlar/il.topo.json'
+          timeout 240 "$RUNNER_TEMP/poi/bin/python" -m scripts.audit_open_poi "$tmp/il"

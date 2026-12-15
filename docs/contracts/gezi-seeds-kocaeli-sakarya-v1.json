@@ -1,0 +1,864 @@
+{
+  "format": "atlas-gezi-seed-index-v1",
+  "source": "cisey/gezi-atlasi",
+  "source_commit": "d90b364b24e48ebd95fa5eae4718d1604f92a2c4",
+  "files": [
+    {
+      "path": "data/yerler.json",
+      "blob": "9cdb6cdf597c2f3fffef524e576d010a675c7555"
+    },
+    {
+      "path": "data/yerler_diger.json",
+      "blob": "1f9ea9ed1a173b0d2d7288494266ba7f5a46b8ba"
+    }
+  ],
+  "scope": [
+    "41",
+    "54"
+  ],
+  "count": 119,
+  "unique_qids": 119,
+  "duplicate_qid_groups": [],
+  "batch_requested": 24,
+  "batch_matched": 23,
+  "by_province": {
+    "41": 95,
+    "54": 24
+  },
+  "seeds": [
+    {
+      "qid": "Q6083171",
+      "source_id": "1508",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q106619418",
+      "source_id": "1914",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q5237722",
+      "source_id": "3987",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q6009286",
+      "source_id": "4102",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q106114079",
+      "source_id": "4152",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q27890315",
+      "source_id": "4221",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q28197519",
+      "source_id": "4229",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q106624186",
+      "source_id": "4307",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q106858914",
+      "source_id": "4309",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q108802041",
+      "source_id": "4317",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q101265669",
+      "source_id": "4326",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q104669707",
+      "source_id": "4327",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q132681939",
+      "source_id": "4453",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q118955894",
+      "source_id": "4507",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q132681828",
+      "source_id": "4527",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q132681829",
+      "source_id": "4528",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q132681999",
+      "source_id": "4558",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q132682000",
+      "source_id": "4559",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q132681998",
+      "source_id": "4706",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q135583029",
+      "source_id": "4993",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q209349",
+      "source_id": "5040",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q65045277",
+      "source_id": "5246",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q65045287",
+      "source_id": "5248",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q65045298",
+      "source_id": "5249",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q65045318",
+      "source_id": "5250",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q65045324",
+      "source_id": "5251",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q65045330",
+      "source_id": "5252",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q65046346",
+      "source_id": "5272",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q65046390",
+      "source_id": "5277",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q65046398",
+      "source_id": "5280",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q65046399",
+      "source_id": "5281",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q65046400",
+      "source_id": "5282",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q65046406",
+      "source_id": "5283",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q65046409",
+      "source_id": "5285",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q65046417",
+      "source_id": "5287",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q65046429",
+      "source_id": "5292",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q65050961",
+      "source_id": "5326",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q65070150",
+      "source_id": "5542",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q65088659",
+      "source_id": "5570",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q65059743",
+      "source_id": "5581",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q65046437",
+      "source_id": "5840",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q139421632",
+      "source_id": "5870",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q136339790",
+      "source_id": "5972",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q118947867",
+      "source_id": "6183",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q5073952",
+      "source_id": "7873",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q131901972",
+      "source_id": "8471",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q106858944",
+      "source_id": "8857",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q139421002",
+      "source_id": "9198",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q139430246",
+      "source_id": "9992",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q139430459",
+      "source_id": "9994",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q139420913",
+      "source_id": "10475",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q139432324",
+      "source_id": "10697",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q133684020",
+      "source_id": "13084",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q133853901",
+      "source_id": "31301",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q49334337",
+      "source_id": "33789",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q6027918",
+      "source_id": "40425",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q15622676",
+      "source_id": "41352",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q27161",
+      "source_id": "41504",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q30623231",
+      "source_id": "41630",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q132089121",
+      "source_id": "1122",
+      "file": "data/yerler.json",
+      "province_hint": "54",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q6050764",
+      "source_id": "3202",
+      "file": "data/yerler.json",
+      "province_hint": "54",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q6047922",
+      "source_id": "4126",
+      "file": "data/yerler.json",
+      "province_hint": "54",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q28136525",
+      "source_id": "4226",
+      "file": "data/yerler.json",
+      "province_hint": "54",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q20476230",
+      "source_id": "4239",
+      "file": "data/yerler.json",
+      "province_hint": "54",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q65050952",
+      "source_id": "5325",
+      "file": "data/yerler.json",
+      "province_hint": "54",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q65050970",
+      "source_id": "5328",
+      "file": "data/yerler.json",
+      "province_hint": "54",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q65050974",
+      "source_id": "5329",
+      "file": "data/yerler.json",
+      "province_hint": "54",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q65050983",
+      "source_id": "5330",
+      "file": "data/yerler.json",
+      "province_hint": "54",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q144629",
+      "source_id": "7743",
+      "file": "data/yerler.json",
+      "province_hint": "54",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q131901936",
+      "source_id": "8438",
+      "file": "data/yerler.json",
+      "province_hint": "54",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q20474472",
+      "source_id": "8839",
+      "file": "data/yerler.json",
+      "province_hint": "54",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q139430354",
+      "source_id": "9993",
+      "file": "data/yerler.json",
+      "province_hint": "54",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q139430478",
+      "source_id": "9995",
+      "file": "data/yerler.json",
+      "province_hint": "54",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q27610263",
+      "source_id": "31466",
+      "file": "data/yerler.json",
+      "province_hint": "54",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q20476350",
+      "source_id": "32605",
+      "file": "data/yerler.json",
+      "province_hint": "54",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q61071758",
+      "source_id": "33075",
+      "file": "data/yerler.json",
+      "province_hint": "54",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q114742350",
+      "source_id": "osm-way-372680297",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q108680788",
+      "source_id": "osm-way-896753174",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q106628345",
+      "source_id": "osm-way-1090339941",
+      "file": "data/yerler.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q127787992",
+      "source_id": "osm-way-683842187",
+      "file": "data/yerler.json",
+      "province_hint": "54",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q132134228",
+      "source_id": "osm-way-1084007747",
+      "file": "data/yerler.json",
+      "province_hint": "54",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q132134229",
+      "source_id": "osm-way-1474884217",
+      "file": "data/yerler.json",
+      "province_hint": "54",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q132681766",
+      "source_id": "4372",
+      "file": "data/yerler_diger.json",
+      "province_hint": "41",
+      "hidden_hint": true
+    },
+    {
+      "qid": "Q132681785",
+      "source_id": "4382",
+      "file": "data/yerler_diger.json",
+      "province_hint": "41",
+      "hidden_hint": true
+    },
+    {
+      "qid": "Q132681830",
+      "source_id": "4529",
+      "file": "data/yerler_diger.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q65045353",
+      "source_id": "5253",
+      "file": "data/yerler_diger.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q65046389",
+      "source_id": "5276",
+      "file": "data/yerler_diger.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q65046396",
+      "source_id": "5278",
+      "file": "data/yerler_diger.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q65046397",
+      "source_id": "5279",
+      "file": "data/yerler_diger.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q65046407",
+      "source_id": "5284",
+      "file": "data/yerler_diger.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q65046416",
+      "source_id": "5286",
+      "file": "data/yerler_diger.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q65046418",
+      "source_id": "5288",
+      "file": "data/yerler_diger.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q65046419",
+      "source_id": "5289",
+      "file": "data/yerler_diger.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q65046426",
+      "source_id": "5290",
+      "file": "data/yerler_diger.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q65046428",
+      "source_id": "5291",
+      "file": "data/yerler_diger.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q65046448",
+      "source_id": "5293",
+      "file": "data/yerler_diger.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q65089003",
+      "source_id": "5620",
+      "file": "data/yerler_diger.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q139433379",
+      "source_id": "5911",
+      "file": "data/yerler_diger.json",
+      "province_hint": "41",
+      "hidden_hint": true
+    },
+    {
+      "qid": "Q135746901",
+      "source_id": "5971",
+      "file": "data/yerler_diger.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q135959936",
+      "source_id": "8417",
+      "file": "data/yerler_diger.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q139430568",
+      "source_id": "9849",
+      "file": "data/yerler_diger.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q130718228",
+      "source_id": "12827",
+      "file": "data/yerler_diger.json",
+      "province_hint": "41",
+      "hidden_hint": true
+    },
+    {
+      "qid": "Q127632948",
+      "source_id": "31430",
+      "file": "data/yerler_diger.json",
+      "province_hint": "41",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q34848478",
+      "source_id": "31994",
+      "file": "data/yerler_diger.json",
+      "province_hint": "41",
+      "hidden_hint": true
+    },
+    {
+      "qid": "Q34850208",
+      "source_id": "32007",
+      "file": "data/yerler_diger.json",
+      "province_hint": "41",
+      "hidden_hint": true
+    },
+    {
+      "qid": "Q34850304",
+      "source_id": "32010",
+      "file": "data/yerler_diger.json",
+      "province_hint": "41",
+      "hidden_hint": true
+    },
+    {
+      "qid": "Q34863437",
+      "source_id": "32028",
+      "file": "data/yerler_diger.json",
+      "province_hint": "41",
+      "hidden_hint": true
+    },
+    {
+      "qid": "Q34919396",
+      "source_id": "32085",
+      "file": "data/yerler_diger.json",
+      "province_hint": "41",
+      "hidden_hint": true
+    },
+    {
+      "qid": "Q34952433",
+      "source_id": "32412",
+      "file": "data/yerler_diger.json",
+      "province_hint": "41",
+      "hidden_hint": true
+    },
+    {
+      "qid": "Q34961186",
+      "source_id": "32472",
+      "file": "data/yerler_diger.json",
+      "province_hint": "41",
+      "hidden_hint": true
+    },
+    {
+      "qid": "Q111387220",
+      "source_id": "32871",
+      "file": "data/yerler_diger.json",
+      "province_hint": "41",
+      "hidden_hint": true
+    },
+    {
+      "qid": "Q111386542",
+      "source_id": "32897",
+      "file": "data/yerler_diger.json",
+      "province_hint": "41",
+      "hidden_hint": true
+    },
+    {
+      "qid": "Q111386543",
+      "source_id": "32898",
+      "file": "data/yerler_diger.json",
+      "province_hint": "41",
+      "hidden_hint": true
+    },
+    {
+      "qid": "Q128476",
+      "source_id": "3204",
+      "file": "data/yerler_diger.json",
+      "province_hint": "54",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q65050948",
+      "source_id": "5324",
+      "file": "data/yerler_diger.json",
+      "province_hint": "54",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q131902263",
+      "source_id": "8705",
+      "file": "data/yerler_diger.json",
+      "province_hint": "54",
+      "hidden_hint": false
+    },
+    {
+      "qid": "Q49138593",
+      "source_id": "31685",
+      "file": "data/yerler_diger.json",
+      "province_hint": "54",
+      "hidden_hint": true
+    },
+    {
+      "qid": "Q662555",
+      "source_id": "osm-way-173068031",
+      "file": "data/yerler_diger.json",
+      "province_hint": "41",
+      "hidden_hint": true
+    },
+    {
+      "qid": "Q105622258",
+      "source_id": "osm-way-1340311843",
+      "file": "data/yerler_diger.json",
+      "province_hint": "41",
+      "hidden_hint": true
+    }
+  ],
+  "publication_approved": false
+}
