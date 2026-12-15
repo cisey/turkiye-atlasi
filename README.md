@@ -25,7 +25,7 @@ Sayılar [kaynak envanterindeki](docs/contracts/existing-sources-v1.json) ham sa
 - 📱 **Mobil öncelikli arayüz:** Açık/koyu tema, kompakt mekân kartları, soldan açılan menü, diğer atlaslara hızlı erişim.
 - 🔎 **Keşfet:** İl ve atlas seçimi; yüklenen kayıtlarda mekân, kategori, ilçe veya marka araması. İlçe, puan, yorum sayısı ve türe göre filtreleme. Arama tüm Türkiye'yi aynı anda taramaz.
 - 🏛️ **Gezi:** Kültürel ve turistik yerler, Müzekart filtresi, kaynakta bulunan ziyaret süresi önerileri. Düşük öncelikli kayıtlar isteğe bağlı gösterilir.
-- 🍴 **Yemek:** Güvenilir Skor, En İyi 10, puan ve yorum sayısına göre sıralama; uygun durumlarda yakınlık ve lezzet molası seçenekleri.
+- 🍴 **Yemek:** Lezzet Atlası ana kategori grupları, Yolculuk ekranında ayrıca Dinlenme Tesisi filtresi; Güvenilir Skor, En İyi 10, puan ve yorum sayısına göre sıralama; uygun durumlarda yakınlık ve lezzet molası seçenekleri.
 - 🛣️ **Yolculuk:** Başlangıç ve varış seçimi, OSRM araç rotaları, alternatif güzergâhlar, geçilen il ve ilçeler, güzergâha yakın mekânlar. Gezi/Yemek/Yakıt/Şarj türleri arasında geçiş.
 - ⛽ **Akaryakıt:** Marka ve kaynakta mevcut istasyon özelliklerine göre filtreleme; tek istasyon için isteğe bağlı araç erişimi tahmini.
 - ⚡ **Şarj:** Şarj ağı, AC/DC, minimum güç filtreleri; kaynakta bilinmeyen güç veya tip tahmin edilmez.

@@ -477,7 +477,7 @@ function checkedTrip(p){
 function applySavedFilters(){
  const f=pendingTripFilters;if(!f||!journeyMode||!rows.length)return;pendingTripFilters=null;
  const set=(id,value)=>{const e=$(id);if(typeof value==='string'&&[...e.options].some(o=>o.value===value))e.value=value};
- set('result-type',f.fields?.['result-type']);syncResultFilters();set('district',f.fields?.district);syncResultFilters();set('category',f.fields?.category);syncSortOptions($('result-type').value||active);
+ set('result-type',f.fields?.['result-type']);syncResultFilters();set('district',f.fields?.district);syncResultFilters();set('category',f.fields?.category);if(f.fields?.category&&!category.value&&($('result-type').value||active)==='lezzet'){const matches=new Set(rows.filter(r=>r.k==='lezzet'&&r.cat===f.fields.category).map(r=>foodFilterGroup(r,journeyMode)));if(matches.size===1)set('category',[...matches][0])}syncSortOptions($('result-type').value||active);
  for(const id of ['min-rating','min-reviews','quality-sort','charge-type','charge-power'])set(id,f.fields?.[id]);
  $('museum-pass').checked=!!f.museum;$('show-low').checked=!!f.low;document.querySelectorAll('[data-fuel-feature]').forEach(x=>x.checked=Array.isArray(f.fuel)&&f.fuel.includes(x.dataset.fuelFeature));
 }
@@ -636,13 +636,15 @@ function updateRoute(){
  $('route-district-note').textContent=routeDistricts?(outside+unknown).toLocaleString('tr-TR')+' yakın kayıt geçilen ilçe listesi dışında veya ilçesi belirsiz'+(strict?' (gizli).':' (dahil).')+' Yalnız yüklenen iller.':'İlçe sınırları doğrulanamadı; yalnız mesafe filtresi uygulanıyor.';
  $('route-status').textContent=(routeLabel||'Rota açık')+' · '+(radius<1?Math.round(radius*1000)+' m':radius+' km')+' kuş uçuşu yakınlık · '+n.toLocaleString('tr-TR')+' kayıt';
 }
+function foodFilterGroup(r,journey){if(journey&&fold(r.cat)==='dinlenme tesisi')return 'Dinlenme Tesisi';return FAME_GROUPS.has(r.scoreGroup)?r.scoreGroup:'Diğer yemek kategorileri'}
+function filterCategory(r,kind,journey){return kind==='lezzet'&&r.k==='lezzet'?foodFilterGroup(r,journey):r.cat}
 function syncResultFilters(){
  const savedRefs=onlyFavorites?new Set(bookmarks.map(refKey)):null;const kind=$('result-type').value||active, pool=rows.filter(r=>(!savedRefs||isSaved(r,savedRefs))&&(!kind||kind==='all'||r.k===kind)&&(!journeyMode||!routeLines||onlyFavorites||Number.isFinite(r.routeKm)));
  function sync(select,values,label){const old=select.value;const next=[...new Set(values.filter(Boolean))].sort((a,b)=>a.localeCompare(b,'tr'));const key=JSON.stringify([label,next]);if(select.dataset.filterKey!==key){choices(select,next,label);select.dataset.filterKey=key;}select.value=next.includes(old)?old:'';}
  const brand=kind==='fuel'||kind==='charge';$('category-caption').textContent=kind==='fuel'?'Akaryakıt markası':kind==='charge'?'Şarj ağı':kind==='gezi'?'Gezi kategorisi':kind==='lezzet'?'Yemek kategorisi':'Kategori / marka';
  sync(district,pool.map(r=>r.d||'__unknown__'),'Tüm ilçeler');
  const subset=pool.filter(r=>!district.value||(district.value==='__unknown__'?!r.d:r.d===district.value));
- sync(category,subset.map(r=>r.cat),brand?'Tüm markalar':'Tüm kategoriler');
+ sync(category,subset.map(r=>filterCategory(r,kind,journeyMode)),brand?'Tüm markalar':'Tüm kategoriler');
  $('district-wrap').hidden=journeyMode&&!routeLines;$('category-wrap').hidden=journeyMode&&(!routeLines||kind==='all'||!kind);if(journeyMode&&(kind==='all'||!kind))category.value='';for(const b of $('journey-kind-tabs').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.kind===$('result-type').value));
 }
 function show(){
@@ -656,7 +658,7 @@ function show(){
  const chargeAvailable=selectedKind==='charge'&&rows.some(r=>r.k==='charge');$('charge-features-wrap').hidden=!chargeAvailable;const chargeType=chargeAvailable?$('charge-type').value:'',chargePower=chargeAvailable?Number($('charge-power').value):0;
  const fuelAvailable=(journeyMode?selectedKind==='fuel':['fuel','all'].includes(selectedKind))&&rows.some(r=>r.k==='fuel');$('fuel-features-wrap').hidden=!fuelAvailable;const fuelFeatures=fuelAvailable?[...document.querySelectorAll('[data-fuel-feature]:checked')].map(x=>x.dataset.fuelFeature):[];
  const minRating=qualityAvailable&&!onlyFavorites?Number($('min-rating').value):0,minReviews=qualityAvailable&&!onlyFavorites?Number($('min-reviews').value):0,museumOnly=museumAvailable&&!onlyFavorites&&$('museum-pass').checked;
- const q=journeyMode?'':fold(query.value);let f=rows.filter(r=>chargeMatches(r,chargeType,chargePower)&&fuelMatches(r,fuelFeatures)&&decisionMatches(r,minRating,minReviews,museumOnly)&&(onlyFavorites||!journeyMode||!routeLines||r.routeKm!==null&&Number.isFinite(r.routeKm))&&(!$('result-type').value||r.k===$('result-type').value)&&(!onlyFavorites||(pinnedLoad&&isSaved(r,saved)))&&(onlyFavorites||!r.lowPriority||$('show-low').checked)&&(!district.value||(district.value==='__unknown__'?!r.d:r.d===district.value))&&(!category.value||r.cat===category.value)&&(!q||fold([r.name,r.p,r.d,r.cat,types[r.k]].join(' ')).includes(q)));
+ const q=journeyMode?'':fold(query.value);let f=rows.filter(r=>chargeMatches(r,chargeType,chargePower)&&fuelMatches(r,fuelFeatures)&&decisionMatches(r,minRating,minReviews,museumOnly)&&(onlyFavorites||!journeyMode||!routeLines||r.routeKm!==null&&Number.isFinite(r.routeKm))&&(!$('result-type').value||r.k===$('result-type').value)&&(!onlyFavorites||(pinnedLoad&&isSaved(r,saved)))&&(onlyFavorites||!r.lowPriority||$('show-low').checked)&&(!district.value||(district.value==='__unknown__'?!r.d:r.d===district.value))&&(!category.value||filterCategory(r,selectedKind,journeyMode)===category.value)&&(!q||fold([r.name,r.p,r.d,r.cat,types[r.k]].join(' ')).includes(q)));
  const foodStop=journeyMode&&!!routeLines&&!onlyFavorites&&$('route-sort').value==='food-stop';
  if(foodStop){let total=0;for(const line of routeLines)for(let i=1;i<line.length;i++)total+=Math.hypot(line[i][0]-line[i-1][0],line[i][1]-line[i-1][1]);f=molaSelection(f,rows,total)}
  else if(journeyMode&&routeLines&&!onlyFavorites)f.sort((a,b)=>$('route-sort').value==='near'?a.routeKm-b.routeKm||a.routeAlong-b.routeAlong:a.routeAlong-b.routeAlong||a.routeKm-b.routeKm);else {const kind=$('result-type').value||active,select=$('quality-sort');syncSortOptions(kind);const mode=select.value;if(kind==='lezzet'&&mode==='best-food')f=bestFoodSelection(f);else if(kind==='lezzet'&&mode==='trusted'&&!category.value){const W=Math.max(250,Math.round(f.reduce((m,r)=>Math.max(m,r.reviews||0),0)*.05));const score=r=>r.unrated||r.rating==null?-1:((r.reviews||0)*r.rating+W*4)/((r.reviews||0)+W);f.sort((a,b)=>score(b)-score(a)||(b.reviews||0)-(a.reviews||0))}else qualityOrder(f,mode==='default'?(kind==='lezzet'?'trusted':active==='all'?'az':'source'):mode,rows,district.value,userPosition)}
@@ -691,7 +693,7 @@ function show(){
  $('page').textContent=(page+1)+' / '+pages;$('prev').disabled=page===0;$('next').disabled=page+1>=pages;$('pager').hidden=pages<=1;
 }
 function install(groups,k,p,favoriteMode,fromPinned,failures){
- resetDecisionFilters();rows=groups.flatMap(g=>g.result);active=k;page=0;syncSortOptions(k);$('quality-sort').value=k==='lezzet'?'trusted':'default';pinnedLoad=fromPinned;onlyFavorites=favoriteMode&&fromPinned;$('exit-favorites').hidden=!onlyFavorites;choices(district,rows.map(r=>r.d||'__unknown__'),'Tüm ilçeler');$('low-wrap').hidden=!rows.some(r=>r.k==='gezi'&&r.lowPriority);choices(category,rows.map(r=>r.cat),'Tüm kategoriler');
+ resetDecisionFilters();rows=groups.flatMap(g=>g.result);active=k;page=0;syncSortOptions(k);$('quality-sort').value=k==='lezzet'?'trusted':'default';pinnedLoad=fromPinned;onlyFavorites=favoriteMode&&fromPinned;$('exit-favorites').hidden=!onlyFavorites;choices(district,rows.map(r=>r.d||'__unknown__'),'Tüm ilçeler');$('low-wrap').hidden=!rows.some(r=>r.k==='gezi'&&r.lowPriority);choices(category,rows.map(r=>filterCategory(r,k,journeyMode)),'Tüm kategoriler');
  const totals=groups.reduce((a,g)=>({hidden:a.hidden+g.hidden,dup:a.dup+g.dup,invalid:a.invalid+g.invalid,low:a.low+g.low}),{hidden:0,dup:0,invalid:0,low:0});
  $('status').textContent=(failures.length?'Eksik kaynak: '+failures.join(', ')+'. ':'')+(fromPinned?'':'Yerel JSON: favori kaydı kapalı.');$('data-info').hidden=false;$('data-info-text').textContent='Kaynak kayıtları: '+rows.length.toLocaleString('tr-TR')+' · gizli '+totals.hidden+' · düşük öncelik '+totals.low+' · tekrar '+totals.dup+' · bozuk ad '+totals.invalid+'. Konumlar bağımsız doğrulanmış sayılmaz.'+(onlyFavorites?' Favoriler rota filtresinden bağımsız gösterilir.':'');
  updateRoute();show();
