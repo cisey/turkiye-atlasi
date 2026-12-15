@@ -121,3 +121,5 @@ Kullanıcı talebiyle yerel uygulamanın başlangıç ili Sakarya yerine Gaziant
 ## 15 Aralık 2026 — Ana dal konsolidasyonu
 
 - 15 Aralık 2026: Kullanıcı onayıyla main konsolidasyonu: main'deki 3 ayrı commit yalnız AGENTS/README/DEVIR yönlendirme ve proje hafızası kuralları; güncel dal bunları içerik olarak daha kapsamlı koruyor. Main ve geliştirme dalı geçmişleri birleştirme commit'inde korunur; eski denetim dalının tek ek audit-export workflow'u etkinleştirilmeden docs/archive/audit-export.yml altında arşivlenir ve üçüncü parent ile geçmişi korunur. Uygulama ağacı d21b3c76 ile aynı, yalnız belgeler/arşiv değişir. Pages kaynağı ve dal silme erişimi ayrı engel; yayın doğrulanmadan dallar silinmez.
+
+- 15 Aralık 2026: README güncel canlı ürün, işlevler, kaynaklar, lisanslar, kullanım sınırları ve main yayın dalına göre yenilendi. Kullanıcı kararıyla asama-1-mobil ve denetim-paketi-b9e8b94 şimdilik korunur; silme yapılmaz. Yalnız belge değişikliği; uygulama kodu değişmedi.

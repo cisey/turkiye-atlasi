@@ -1,34 +1,46 @@
 # Türkiye Atlası
 
-Mobil öncelikli, statik, modüler Türkiye keşif ve yolculuk platformu. Mevcut üç uygulamayı değiştirmeden ortak bir harita, arama ve rota arayüzünde birleştirmek hedeflenir.
+Türkiye'yi keşfetmek ve otomobille yolculuk planlamak için mobil öncelikli, ücretsiz web uygulaması. Gezi, yemek, akaryakıt ve şarj kayıtlarını tek arayüzde birleştirir; kaynak atlaslar bağımsız kalır.
 
-## 📚 Proje hafızası ve devir rehberi
+**[Türkiye Atlası'nı aç](https://cisey.github.io/turkiye-atlasi/)** · [Diğer projeler](https://cisey.github.io/)
 
-**[Kaldığın yerden devam et — DEVIR.md](DEVIR.md)** · **[Güncel ilerleme — STATUS.md](STATUS.md)** · **[Tam geçmiş arşivi](docs/archive/STATUS-v0-v17.md)**
+## Özellikler
 
-Başlangıçtan bugüne yapılan işler, commit ve test kanıtları, kararlar, hatalar, çözüm yolları ve sıradaki görevler burada. Her çalışma grubunda kullanıcı hatırlatmadan güncellenir. Kota dolarsa veya model değişirse önce bu iki belgeyi oku.
+- **Keşfet:** il ve atlas seçimi, yüklenen kayıtlarda arama, ilçe/kategori/marka filtreleri, kaynak puan ve yorum sayıları, Müzekart ve uygun sıralama seçenekleri.
+- **Yolculuk:** başlangıç ve varış seçimi, OSRM rota alternatifleri, güzergâha yakın mekânlar, il ve ilçe kapsamı, renkli harita işaretçileri, durak sıralama ve yeniden rota hesabı.
+- **Duraklarım:** ziyaret ve mola süreleri, tahmini toplam süre, kaynak mekân bağlantısı ve Google Haritalar rota bağlantıları.
+- **Akaryakıt ve şarj:** marka/ağ, istasyon özellikleri, yaklaşık araç erişimi, kaynak AC/DC ve güç filtreleri.
+- **Favoriler:** tarayıcıda saklanan kaynak referansları, JSON yedekleme ve kesin eşleşme ile sürüm taşıma.
+- **Mobil kullanım:** açık/koyu tema, PWA kurulum ve güncelleme, soldan açılan menü, diğer atlaslara bağlantılar, sade kaynak footer'ı.
 
-## Kaynak depolar
-- https://github.com/cisey/gezi-atlasi — gezi, kültür, Müzekart
-- https://github.com/cisey/lezzet-atlasi — restoranlar, il bazlı veri
-- https://github.com/cisey/yakit-sarj-atlasi — akaryakıt ve şarj
-- https://github.com/cisey/local-radar — lezzet veri üreticisi; mevcut işleyiş korunacak.
+## Diğer atlaslar
+
+| Uygulama | Kaynak depo |
+|---|---|
+| [Gezi Atlası](https://cisey.github.io/gezi-atlasi/) | [gezi-atlasi](https://github.com/cisey/gezi-atlasi) |
+| [Lezzet Atlası](https://cisey.github.io/lezzet-atlasi/) | [lezzet-atlasi](https://github.com/cisey/lezzet-atlasi) |
+| [Yakıt ve Şarj Atlası](https://cisey.github.io/yakit-sarj-atlasi/) | [yakit-sarj-atlasi](https://github.com/cisey/yakit-sarj-atlasi) |
+
+Lezzet veri üreticisi: [Local Radar](https://github.com/cisey/local-radar). Kaynak depolar salt okunur kullanılır; ücretli servis yoktur.
+
+## Veri kaynakları ve kullanım sınırları
+
+Google Maps puanları ve yorum sayıları mevcut Gezi ve Lezzet Atlası verilerinden okunur; doğrudan Google sorgusu yapılmaz. İl/ilçe sınırları [Topografya](https://github.com/topografya/veri) v2026.10.0, © [OpenStreetMap katkıcıları](https://www.openstreetmap.org/copyright) (ODbL). Rota: [OSRM](https://project-osrm.org/); harita kitaplığı: Leaflet 1.9.4 ([BSD lisansı](vendor/LEAFLET-LICENSE.txt)).
+
+Rota yakınlığı kuş uçuşu tahminidir; istasyon erişimi, kaynak konumu ve işletme girişleri bağımsız doğrulanmış değildir. Şarj gücü tahmini olabilir; soket standardı kaynakta yoktur. Favoriler yerel depolamada, yolculuk planı oturum belleğinde tutulur. Çevrimdışı PWA yalnız uygulama kabuğunu kapsar. [Kaynak envanteri](docs/contracts/existing-sources-v1.json).
 
 ## Güncel durum — 15 Aralık 2026
 
-**[Canlı Türkiye Atlası](https://cisey.github.io/turkiye-atlasi/)** · Ana uygulama: [yerel-atlas.html](yerel-atlas.html).
+Aktif bakım ve GitHub Pages yayın dalı: **main**. Ana uygulama: [yerel-atlas.html](yerel-atlas.html). Main birleştirmesi c263383d için Pages, veri/Python, coğrafi sınır ve mobil iskelet testleri başarılı. Sonraki değişiklikler ve doğrulama durumu DEVIR.md'de kayıtlıdır; fiziksel Android kontrolleri kullanım sırasında yapılır.
 
-Keşfet, Yolculuk ve Favoriler; mevcut üç kaynak atlasın sabit sürümlerini kullanır. OSRM rota ve durak planı, Leaflet harita, şarj türü/güç filtresi ve PWA kabuğu mevcuttur. Ücretli servis yok; kaynak depolar salt okunur. Gerçek Android kullanımında karşılaşılan sorunlar hedefli biçimde düzeltilir. Main birleştirildi ve Pages yayını başarıyla doğrulandı. Eski dalların kaldırılması GitHub arayüzünde yapılabilir. Önceki geliştirme ve denetim kayıtları DEVIR ve STATUS arşivinde korunur.
+`asama-1-mobil` ve `denetim-paketi-b9e8b94` geçmişleri main'e dahil edilmiştir. Kullanıcı kararıyla iki dal şimdilik korunur; geliştirmeler main üzerinden sürer.
 
-## Dosyalar
-- `AGENTS.md`: sonraki kodlama modelinin çalışma kuralları
-- `ROADMAP.md`: aşamalar ve kabul koşulları
-- `ARCHITECTURE.md`: teknik tasarım ve veri sözleşmesi taslağı
-- `STATUS.md`: ilerleme kaydı
-- `DEVIR.md`: kullanıcı ve sonraki model için başlangıç talimatı
+## Proje hafızası ve devir rehberi
 
-Güncel görev ve test kanıtı DEVIR.md / STATUS.md'dedir.
+**[DEVIR.md — kaldığın yerden devam et](DEVIR.md)** · [STATUS.md — ilerleme](STATUS.md) · [Tam geçmiş arşivi](docs/archive/STATUS-v0-v17.md)
 
-## Kullanım ve kaynaklar
+- [AGENTS.md](AGENTS.md): çalışma kuralları.
+- [ROADMAP.md](ROADMAP.md): tarihsel aşamalar ve kabul koşulları.
+- [ARCHITECTURE.md](ARCHITECTURE.md): teknik tasarım ve veri sözleşmesi.
 
-Uygulama mevcut kaynak dosyalarından okur; Google puanları ve yorum sayıları kaynak atlaslardan gelir. Harita bağlantıları kaynak kimliğini öncelikli kullanır; koordinat veya yol erişimi doğrulanmış giriş anlamına gelmez. Favoriler tarayıcıda saklanır, yolculuk oturumluk. OSRM ve OSM çevrimiçi hizmetlerdir; çevrimdışı PWA yalnız kabuğu kapsar. [Kaynak envanteri](docs/contracts/existing-sources-v1.json) · [DEVIR](DEVIR.md).
+Yeni oturumda önce DEVIR.md okunur; Aşama 0'a yeniden başlanmaz. Kullanıcı hatırlatmadan önemli değişiklikler kaydedilir. Yeni özellik yerine gerçek kullanımda karşılaşılan hatalar önceliklidir.
