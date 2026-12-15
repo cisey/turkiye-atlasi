@@ -19,8 +19,22 @@ class Parser(HTMLParser):
             self.ids.append(a['id'])
         self.links.extend(a[k] for k in ('href', 'src') if k in a)
 class ShellTests(unittest.TestCase):
+    def test_live_entry(self):
+        html = (ROOT / 'index.html').read_text(encoding='utf-8')
+        self.assertIn('url=./yerel-atlas.html', html)
+        self.assertIn('href="./yerel-atlas.html"', html)
+        app = (ROOT / 'yerel-atlas.html').read_text(encoding='utf-8')
+        p = Parser()
+        p.feed(app)
+        self.assertEqual(len(p.ids), len(set(p.ids)))
+        for element in ('app','jump-explore','jump-route','jump-favorites',
+                        'theme-toggle','route-tools','trip-stops','app-update'):
+            self.assertIn(element, p.ids)
+        for path in ('manifest.webmanifest','atlas-sw.js','vendor/leaflet.js',
+                     'vendor/leaflet.css','atlas-icon.svg'):
+            self.assertTrue((ROOT / path).is_file(), path)
     def test_pages(self):
-        for name in ('index.html','kesfet.html','yolculuk.html','favoriler.html'):
+        for name in ('kesfet.html','yolculuk.html','favoriler.html'):
             html = (ROOT / name).read_text(encoding='utf-8')
             p = Parser()
             p.feed(html)

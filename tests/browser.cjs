@@ -17,7 +17,7 @@ const assert = require('node:assert/strict');
      if(name==='kesfet')await page.locator('.explore-card').first().waitFor();
     };
     let expectedTheme = colorScheme;
-    for (const name of ['index','kesfet','yolculuk','favoriler']) {
+    for (const name of ['kesfet','yolculuk','favoriler']) {
      const response = await page.goto('http://127.0.0.1:8000/turkiye-atlasi/'+name+'.html');
      assert.equal(response.status(),200);
      await ready(name);
@@ -38,7 +38,7 @@ const assert = require('node:assert/strict');
      assert.equal(await page.locator('html').getAttribute('data-theme'),theme);
      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     }
-    for (const target of ['index','kesfet','yolculuk','favoriler','index']) {
+    for (const target of ['kesfet','yolculuk','favoriler','kesfet']) {
      await page.locator('nav a[href="./'+target+'.html"]').click();
      await page.waitForURL('**/'+target+'.html');
      await ready(target);

@@ -25,6 +25,8 @@ on:
       - 'package*.json'
       - 'manifest.webmanifest'
       - 'sw.js'
+      - 'atlas-sw.js'
+      - 'atlas-icon.svg'
       - '.github/workflows/shell-test.yml'
   pull_request:
     branches: [main]
@@ -128,6 +130,7 @@ jobs:
               fi
             done
           done
+          node tests/live-shell-browser.cjs
           node tests/browser.cjs
           node tests/discovery-browser.cjs
           node tests/favorites-browser.cjs
