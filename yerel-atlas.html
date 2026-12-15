@@ -516,7 +516,7 @@ function applySavedFilters(){
  for(const id of ['min-rating','min-reviews','quality-sort','charge-type','charge-power'])set(id,f.fields?.[id]);
  $('museum-pass').checked=!!f.museum;$('show-low').checked=!!f.low;document.querySelectorAll('[data-fuel-feature]').forEach(x=>x.checked=Array.isArray(f.fuel)&&f.fuel.includes(x.dataset.fuelFeature));
 }
-function restoreTrip(raw){
+function restoreTrip(raw,persist=true){
  const p=checkedTrip(raw);tripRestoring=true;clearTimeout(tripTimer);
  try{cancelRoute();resetCitySuggestions();request?.abort();request=null;if(!journeyMode)setJourneyMode(true);resetCitySuggestions();clear();journeySnapshot=null;
  for(const [id,v] of [['route-start',p.start],['route-end',p.end],['start-name',p.startName],['end-name',p.endName]])$(id).value=tripText(v);
@@ -527,7 +527,7 @@ function restoreTrip(raw){
  $('route-radius').disabled=$('route-sort').value==='food-stop';
  pendingTripFilters=p.filters||null;updateRoute();updateExternalRoute();show();if(routeLines)suggestCities();
  }finally{tripRestoring=false}
- storeTrip();
+ if(persist)storeTrip();else tripLastSaved=JSON.stringify({...collectTrip(),at:0});
 }
 
 function readTripList(raw){
@@ -562,9 +562,9 @@ function initTrips(){
  tripReady=true;refreshTripList();
  $('trip-save').onclick=async()=>{const name=$('trip-name').value.trim();if(!name){$('trip-name').focus();return}const plan=JSON.parse(JSON.stringify(collectTrip()));if(await mutateTripList(list=>{const matches=list.filter(x=>x?.name===name);if(matches.length){if(inspectTripList(matches).broken)throw Error('Bu isimde bozuk kayıt var. Başka isim kullan.');if(!confirm('Aynı adlı plan güncellensin mi?'))throw Error('Güncelleme iptal edildi.')}return [...list.filter(x=>x?.name!==name),{name,plan}]}))$('trip-storage-note').textContent='Plan kaydedildi: '+name};
  $('trip-export').onclick=exportTrips;$('trip-import').onchange=e=>{const file=e.target.files[0];e.target.value='';if(file)importTrips(file)};
- $('trip-use-disk').onclick=()=>{try{const raw=localStorage.getItem(TRIPKEY),p=JSON.parse(raw);checkedTrip(p);if(!confirm('Bu sekmedeki açık plan yerine cihazdaki kayıt açılsın mı?'))return;activeDisk=raw;activeConflict=tripStorageBlocked=false;tripLastSaved='';$('trip-conflict').hidden=true;restoreTrip(p)}catch(e){$('trip-storage-note').textContent='Aktif kayıt açılamadı. Yedek alıp mevcut planı aktif yapabilirsin.'}};
+ $('trip-use-disk').onclick=()=>{try{const raw=localStorage.getItem(TRIPKEY),p=JSON.parse(raw);checkedTrip(p);if(!confirm('Bu sekmedeki açık plan yerine cihazdaki kayıt açılsın mı?'))return;activeDisk=raw;activeConflict=tripStorageBlocked=false;tripLastSaved='';$('trip-conflict').hidden=true;restoreTrip(p,false)}catch(e){$('trip-storage-note').textContent='Aktif kayıt açılamadı. Yedek alıp mevcut planı aktif yapabilirsin.'}};
  $('trip-use-current').onclick=()=>{if(!confirm('Cihazdaki aktif kayıt değiştirilecek. İsimli kayıtlar etkilenmez. Önce JSON yedeği alabilirsin. Devam?'))return;try{activeDisk=localStorage.getItem(TRIPKEY);activeConflict=tripStorageBlocked=false;tripLastSaved='';if(storeTrip())$('trip-conflict').hidden=true}catch{}};
- try{activeDisk=localStorage.getItem(TRIPKEY);if(activeDisk){const p=JSON.parse(activeDisk);checkedTrip(p);if(p.lines||p.stops?.length||p.startName||p.endName||p.start||p.end)restoreTrip(p)}}catch{tripStorageBlocked=true;$('trip-conflict').hidden=false;$('trip-storage-note').textContent='Kayıtlı plan okunamadı; eski kayıt silinmedi.'}
+ try{activeDisk=localStorage.getItem(TRIPKEY);if(activeDisk){const p=JSON.parse(activeDisk);checkedTrip(p);if(p.lines||p.stops?.length||p.startName||p.endName||p.start||p.end)restoreTrip(p,false)}}catch{tripStorageBlocked=true;$('trip-conflict').hidden=false;$('trip-storage-note').textContent='Kayıtlı plan okunamadı; eski kayıt silinmedi.'}
  window.addEventListener('storage',e=>{if(e.key===TRIPLIST||e.key===null)refreshTripList();if((e.key===TRIPKEY||e.key===null)&&localStorage.getItem(TRIPKEY)!==activeDisk){activeConflict=true;$('trip-conflict').hidden=false;$('trip-storage-note').textContent='Başka sekmede aktif plan değişti. Bu sekme otomatik üzerine yazmayacak.'}});
  window.addEventListener('pagehide',storeTrip);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')storeTrip()});
 }
