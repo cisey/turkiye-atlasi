@@ -96,7 +96,13 @@ const origin='https://cisey.github.io/turkiye-atlasi/';
     // Trip storage regression, one existing Chromium fixture; no public service calls.
     if(engine===chromium&&width===360){
      await page.evaluate(()=>{if(!storeTrip())throw Error('Initial active save failed')});
+     const beforeReload=await page.evaluate(()=>localStorage.getItem(TRIPKEY));
      await page.reload();
+     await page.locator('#jump-explore').waitFor({state:'visible'});
+     assert.equal(await page.locator('#jump-explore').getAttribute('aria-pressed'),'true');
+     assert.equal(await page.locator('#route-tools').isVisible(),false);
+     assert.equal(await page.evaluate(()=>localStorage.getItem(TRIPKEY)),beforeReload);
+     await page.locator('#jump-route').click();
      await page.locator('#trip-stops-title').waitFor({state:'visible'});
      assert.equal(await page.locator('#trip-stops-title').textContent(),'Duraklarım (1)');
      assert.equal(await page.evaluate(()=>tripStops[0].plannedMin),30);
@@ -105,6 +111,9 @@ const origin='https://cisey.github.io/turkiye-atlasi/';
      second.on('pageerror',e=>errors.push(e.message));
      await second.goto(origin);
      await second.waitForURL('**/yerel-atlas.html');
+     await second.locator('#jump-explore').waitFor({state:'visible'});
+     assert.equal(await second.locator('#jump-explore').getAttribute('aria-pressed'),'true');
+     await second.locator('#jump-route').click();
      await second.locator('#trip-stops-title').waitFor({state:'visible'});
      assert.equal(await second.evaluate(()=>localStorage.getItem(TRIPKEY)),initialRaw,'Opening a second tab must not rewrite the active plan');
      const save=async(p,name)=>{
@@ -121,6 +130,8 @@ const origin='https://cisey.github.io/turkiye-atlasi/';
      assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem(TRIPKEY)).stops[0].plannedMin),42);
      await page.evaluate(()=>{const a=JSON.parse(localStorage.getItem(TRIPLIST));a.push({name:'Bozuk',plan:{version:0}});localStorage.setItem(TRIPLIST,JSON.stringify(a));refreshTripList()});
      await page.reload();
+     await page.locator('#jump-explore').waitFor({state:'visible'});
+     await page.locator('#jump-route').click();
      await page.locator('#trip-stops-title').waitFor({state:'visible'});
      assert.equal(await page.locator('#saved-trip-list .saved-trip-row').count(),2);
      assert.match(await page.locator('#trip-list-warning').textContent(),/1 bozuk/);
