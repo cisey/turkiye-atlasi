@@ -125,3 +125,5 @@ Kullanıcı talebiyle yerel uygulamanın başlangıç ili Sakarya yerine Gaziant
 - 15 Aralık 2026: PWA manifesti, pusula SVG simgesi, Chrome yükleme düğmesi ve yalnız uygulama HTML kabuğunu saklayan network-first service worker eklendi. Harici kaynak verileri, rota ve harita önbelleğe alınmaz; internet gerektirir. Favori anahtarı değişmedi. JS syntax PASS; Android kurulum ve canlı yayın doğrulaması bekliyor.
 
 - 15 Aralık 2026: Mobil yolculuk ekranında uzun il geçiş listesi açılır ayrıntıya alındı; sonuçlara git düğmesi, rota yokken gereksiz durum kutusu/boş sonuç metni gizleme. Mevcut rota ve filtre işlevleri korunuyor. JS syntax PASS; Android görünümü ve canlı yayın doğrulaması bekliyor.
+
+- 15 Aralık 2026: Kullanım akışı kod kontrolünde eski rota sonuçlarının rota kaldırma/uç değiştirmede kalması, Keşfet aramasının Yolculuk sonuçlarını gizlice filtrelemesi, favori ilçe/kategori seçeneklerinin kaydedilmemiş kayıtlardan oluşması tespit edildi ve düzeltildi. Tek sayfada sayfalama gizlenir; 1 km altındaki rota uzaklıkları metreyle gösterilir. JS syntax PASS; gerçek Android uç değişimi, favori ve rota testi henüz yapılmadı.

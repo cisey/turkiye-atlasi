@@ -214,14 +214,14 @@ function nearest(grid,lon,lat,radius){const [x,y]=project(lon,lat),segments=grid
 function parseEndpoint(value){const parts=value.trim().split(/\s*,\s*/);if(parts.length!==2||parts.some(x=>!x||!/^[-+]?\d+(?:\.\d+)?$/.test(x)))throw Error('Enlem, boylam biçiminde iki sayı gir.');const [lat,lon]=parts.map(Number);if(lat<35||lat>43||lon<25||lon>46)throw Error('Koordinat Türkiye çevresi dışında.');return [lon,lat]}
 function cancelRoute(){routeEpoch++;routeRequest?.abort();routeRequest=null;$('route-build').disabled=false}
 let routeAlternatives=[];
-function invalidateRoute(){cancelRoute();routeAlternatives=[];$('route-choice-wrap').hidden=true;routeLines=null;routeLabel='';resetCitySuggestions();page=0;updateRoute();show();updateExternalRoute()}
+function invalidateRoute(){const hadRoute=!!routeLines;cancelRoute();routeAlternatives=[];$('route-choice-wrap').hidden=true;routeLines=null;routeLabel='';resetCitySuggestions();if(hadRoute){clear()}else{page=0;updateRoute();show()}sendStreetPlan(true);updateExternalRoute()}
 let streetFrame=null,streetReady=false,streetPick='',streetTimer=null;
 let journeyMode=false,placeIndex=null,placeIndexPromise=null;
 function setJourneyMode(on){
- journeyMode=on;$('route-tools').hidden=!on;$('extra-city-tools').hidden=true;$('explore-controls').hidden=on;const filters=$('journey-filters');for(const id of ['result-type-wrap','district-wrap','category-wrap','fuel-features-wrap','min-rating-wrap','min-reviews-wrap','museum-pass-wrap']){const node=$(id);if(on)filters.append(node);else $('explore-controls').append(node)}filters.hidden=!on;
+ const changed=journeyMode!==on;journeyMode=on;$('route-tools').hidden=!on;$('extra-city-tools').hidden=true;$('explore-controls').hidden=on;const filters=$('journey-filters');for(const id of ['result-type-wrap','district-wrap','category-wrap','fuel-features-wrap','min-rating-wrap','min-reviews-wrap','museum-pass-wrap']){const node=$(id);if(on)filters.append(node);else $('explore-controls').append(node)}filters.hidden=!on;
  $('jump-explore').setAttribute('aria-pressed',String(!on));$('jump-route').setAttribute('aria-pressed',String(on));
- if(on){$('route-tools').open=true;$('route-tools').scrollIntoView({block:'start'})}
- else{if(streetFrame)closeStreet();if(routeLines)invalidateRoute();if(extraCities.size){extraCities.clear();renderCities();clear()}$('explore-controls').scrollIntoView({block:'start'})}
+ if(on){if(changed&&!routeLines)clear();$('route-tools').open=true;$('route-tools').scrollIntoView({block:'start'})}
+ else{if(streetFrame)closeStreet();if(routeLines||routeRequest)invalidateRoute();if(extraCities.size){extraCities.clear();renderCities();clear()}if(changed)clear();$('explore-controls').scrollIntoView({block:'start'})}
 }
 async function getPlaceIndex(){
  if(placeIndex)return placeIndex;
@@ -373,10 +373,10 @@ function updateRoute(){
  if(!routeLines){for(const r of rows){r.routeKm=null;r.routeAlong=null}$('route-status').textContent='Rota seçilmedi.';return}
  const grid=routeGrid(routeLines,radius);let n=0;
  for(const r of rows){const hit=r.lat===null||routeDistricts&&!routeDistricts.has(districtKey(r.p,r.d))?null:nearest(grid,r.lon,r.lat,radius);r.routeKm=hit?.near??null;r.routeAlong=hit?.along??null;if(hit)n++}
- $('route-status').textContent=(routeLabel||'Rota açık')+' · '+radius+' km yakınlık · '+n.toLocaleString('tr-TR')+' kayıt';
+ $('route-status').textContent=(routeLabel||'Rota açık')+' · '+(radius<1?Math.round(radius*1000)+' m':radius+' km')+' yakınlık · '+n.toLocaleString('tr-TR')+' kayıt';
 }
 function syncResultFilters(){
- const kind=$('result-type').value||active, pool=rows.filter(r=>(!kind||kind==='all'||r.k===kind)&&(!routeLines||onlyFavorites||Number.isFinite(r.routeKm)));
+ const savedRefs=onlyFavorites?new Set(bookmarks.map(refKey)):null;const kind=$('result-type').value||active, pool=rows.filter(r=>(!savedRefs||isSaved(r,savedRefs))&&(!kind||kind==='all'||r.k===kind)&&(!routeLines||onlyFavorites||Number.isFinite(r.routeKm)));
  function sync(select,values,label){const old=select.value;const next=[...new Set(values.filter(Boolean))].sort((a,b)=>a.localeCompare(b,'tr'));const key=JSON.stringify([label,next]);if(select.dataset.filterKey!==key){choices(select,next,label);select.dataset.filterKey=key;}select.value=next.includes(old)?old:'';}
  const brand=kind==='fuel'||kind==='charge';$('category-caption').textContent=brand?'Marka / ağ':'Kategori / marka';
  sync(district,pool.map(r=>r.d||'__unknown__'),'Tüm ilçeler');
@@ -392,7 +392,7 @@ function show(){
  $('min-rating-wrap').hidden=$('min-reviews-wrap').hidden=!qualityAvailable;$('museum-pass-wrap').hidden=!museumAvailable;
  const fuelAvailable=['fuel','all'].includes(selectedKind)&&rows.some(r=>r.k==='fuel');$('fuel-features-wrap').hidden=!fuelAvailable;const fuelFeatures=fuelAvailable?[...document.querySelectorAll('[data-fuel-feature]:checked')].map(x=>x.dataset.fuelFeature):[];
  const minRating=qualityAvailable&&!onlyFavorites?Number($('min-rating').value):0,minReviews=qualityAvailable&&!onlyFavorites?Number($('min-reviews').value):0,museumOnly=museumAvailable&&!onlyFavorites&&$('museum-pass').checked;
- const q=fold(query.value);let f=rows.filter(r=>fuelMatches(r,fuelFeatures)&&decisionMatches(r,minRating,minReviews,museumOnly)&&(onlyFavorites||!routeLines||r.routeKm!==null&&Number.isFinite(r.routeKm))&&(!$('result-type').value||r.k===$('result-type').value)&&(!onlyFavorites||(pinnedLoad&&isSaved(r,saved)))&&(onlyFavorites||!r.lowPriority||$('show-low').checked)&&(!district.value||(district.value==='__unknown__'?!r.d:r.d===district.value))&&(!category.value||r.cat===category.value)&&(!q||fold([r.name,r.p,r.d,r.cat,types[r.k]].join(' ')).includes(q)));
+ const q=journeyMode?'':fold(query.value);let f=rows.filter(r=>fuelMatches(r,fuelFeatures)&&decisionMatches(r,minRating,minReviews,museumOnly)&&(onlyFavorites||!routeLines||r.routeKm!==null&&Number.isFinite(r.routeKm))&&(!$('result-type').value||r.k===$('result-type').value)&&(!onlyFavorites||(pinnedLoad&&isSaved(r,saved)))&&(onlyFavorites||!r.lowPriority||$('show-low').checked)&&(!district.value||(district.value==='__unknown__'?!r.d:r.d===district.value))&&(!category.value||r.cat===category.value)&&(!q||fold([r.name,r.p,r.d,r.cat,types[r.k]].join(' ')).includes(q)));
  const foodStop=!!routeLines&&!onlyFavorites&&$('route-sort').value==='food-stop';
  if(foodStop){let total=0;for(const line of routeLines)for(let i=1;i<line.length;i++)total+=Math.hypot(line[i][0]-line[i-1][0],line[i][1]-line[i-1][1]);f=molaSelection(f,rows,total)}
  else if(routeLines&&!onlyFavorites)f.sort((a,b)=>$('route-sort').value==='near'?a.routeKm-b.routeKm||a.routeAlong-b.routeAlong:a.routeAlong-b.routeAlong||a.routeKm-b.routeKm);else {const kind=$('result-type').value||active,select=$('quality-sort');syncSortOptions(kind);const mode=select.value;qualityOrder(f,mode==='default'?(kind==='lezzet'?'trusted':active==='all'?'az':'source'):mode,rows,district.value,userPosition)}
@@ -406,7 +406,7 @@ function show(){
   const meta=[...(active==='all'?[types[r.k]]:[]),...(selectedCities().length>1||r.p!==province.value?[r.p]:[]),r.d||'İlçe belirsiz',r.k==='fuel'?'':r.cat].filter(Boolean);
   if(r.museumPass)meta.push('🎫 Müzekart');if(r.fuelFeatures?.length)meta.push(...r.fuelFeatures.map(x=>FUEL_FEATURES[x]));const distanceMode=['nearest','near-good'].includes($('quality-sort').value)&&(!routeLines||onlyFavorites)&&userPosition;if(distanceMode){const km=distanceFor(r,userPosition);if(Number.isFinite(km))meta.push(km<1?Math.round(km*1000)+' m':km.toFixed(1).replace('.',',')+' km');}info.append(el('p',meta.join(' · '),'record-meta'));
   if((r.k==='gezi'||r.k==='lezzet')&&!r.unrated&&(r.rating!=null||r.reviews!=null)){const bits=[];if(r.rating!=null)bits.push('★ '+r.rating.toFixed(1).replace('.',','));if(r.reviews!=null)bits.push((r.rating!=null?'(':'💬 ')+r.reviews.toLocaleString('tr-TR')+(r.rating!=null?')':''));const rating=el('span',bits.join(' '),'record-rating');rating.title='Google Haritalar: '+(r.rating!=null?r.rating.toFixed(1).replace('.',',')+' puan; ':'')+(r.reviews!=null?r.reviews.toLocaleString('tr-TR')+' yorum; ':'')+'güncellik doğrulanmadı';rating.setAttribute('aria-label',rating.title);info.lastElementChild.append(document.createTextNode(' · '),rating)}
-  if(routeLines&&!onlyFavorites&&Number.isFinite(r.routeKm))info.append(el('p','Başlangıçtan ~'+r.routeAlong.toFixed(1)+' km · rotaya '+r.routeKm.toFixed(1)+' km','record-meta'));
+  if(routeLines&&!onlyFavorites&&Number.isFinite(r.routeKm))info.append(el('p','Başlangıçtan ~'+r.routeAlong.toFixed(1).replace('.',',')+' km · rotaya '+(r.routeKm<1?Math.round(r.routeKm*1000)+' m':r.routeKm.toFixed(1).replace('.',',')+' km'),'record-meta'));
   if(r.mapTarget){
    const a=link('',r.mapTarget.url);
    a.className='record-map'+(r.mapTarget.kind==='coordinate'?' coordinate-only':'');const label=r.mapTarget.kind==='coordinate'?'Yalnız kaynak koordinatını aç':'Google Haritalar’da mekânı aç';a.setAttribute('aria-label',label+': '+r.name);a.title=label;
@@ -419,7 +419,7 @@ function show(){
  }
  if(!f.length&&rows.length)$('cards').append(el('p',foodStop?'Uygun yemek molası yok. Yemek veya Tümü atlasını ve rota üzerindeki illeri seç.':'Eşleşen kayıt yok.'));
  $('summary').textContent=f.length.toLocaleString('tr-TR')+' / '+rows.length.toLocaleString('tr-TR')+' kayıt'+(onlyFavorites?' · Favoriler':'')+(foodStop?' · Yemek molası':routeLines&&!onlyFavorites?' · Rota yakınında':'');$('exit-favorites').hidden=!onlyFavorites;
- $('page').textContent=(page+1)+' / '+pages;$('prev').disabled=page===0;$('next').disabled=page+1>=pages;$('pager').hidden=!rows.length;
+ $('page').textContent=(page+1)+' / '+pages;$('prev').disabled=page===0;$('next').disabled=page+1>=pages;$('pager').hidden=pages<=1;
 }
 function install(groups,k,p,favoriteMode,fromPinned,failures){
  resetDecisionFilters();rows=groups.flatMap(g=>g.result);active=k;page=0;syncSortOptions(k);$('quality-sort').value=k==='lezzet'?'trusted':'default';pinnedLoad=fromPinned;onlyFavorites=favoriteMode&&fromPinned;$('exit-favorites').hidden=!onlyFavorites;choices(district,rows.map(r=>r.d||'__unknown__'),'Tüm ilçeler');$('low-wrap').hidden=!rows.some(r=>r.k==='gezi'&&r.lowPriority);choices(category,rows.map(r=>r.cat),'Tüm kategoriler');
