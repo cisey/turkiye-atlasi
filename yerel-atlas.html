@@ -223,7 +223,7 @@ function plotRows(items){
  for(let i=1;i<6;i++)s('line',{x1:60*i,y1:10,x2:60*i,y2:220,class:'plot-grid'});for(let i=1;i<4;i++)s('line',{x1:10,y1:57*i,x2:350,y2:57*i,class:'plot-grid'});
  s('text',{x:18,y:22,class:'plot-label'}).textContent='↑ K';
  if(routeLines){for(const l of routeLines)s('polyline',{points:l.map(p=>pos(p).map(v=>v.toFixed(1)).join(',')).join(' '),fill:'none',stroke:'var(--accent)','stroke-width':2.5,'stroke-linejoin':'round'});for(const [p,label] of [[routeLines[0][0],'B'],[routeLines.at(-1).at(-1),'V']]){const [x,y]=pos(p);s('circle',{cx:x,cy:y,r:7,fill:'var(--panel)',stroke:'var(--accent)','stroke-width':2});s('text',{x:x+8,y:y+3,class:'plot-label'}).textContent=label}}
- const colors={gezi:'#b7791f',lezzet:'#dc5945',fuel:'#2772b8',charge:'#7e57c2'};
+ const colors={gezi:'#16a34a',lezzet:'#ea580c',fuel:'#2563eb',charge:'#9333ea'};
  for(const x of points){const [px,py]=pos(x.xy),dot=s('circle',{cx:px,cy:py,r:5,class:'plot-dot',style:'fill:'+colors[x.r.k]});const title=document.createElementNS(ns,'title');title.textContent=x.r.name;dot.append(title);dot.addEventListener('click',()=>document.getElementById('source-card-'+x.i)?.scrollIntoView({block:'center'}));s('text',{x:px+7,y:py-5,class:'plot-label'}).textContent=String(x.i+1)}
 }
 // The user's route stays in memory. A bounded spatial grid avoids scanning every segment for every place.
@@ -359,10 +359,10 @@ function routeMapChild(){
  window.addEventListener('message',e=>{if(e.source!==parent||!e.data||typeof e.data!=='object')return;const d=e.data;if(d.atlasStreet==='plan'&&Array.isArray(d.lines)&&Array.isArray(d.ends)){plan={lines:d.lines,ends:d.ends};update(!!d.fit)}else if(d.atlasStreet==='places'&&Array.isArray(d.items))updatePlaces(d.items.slice(0,40));else if(d.atlasStreet==='pick')pick=['start','end'].includes(d.which)?d.which:''});
  try{
   if(!window.L)throw Error('Harita kitaplığı yüklenemedi.');
-  map=L.map('map').setView([39,35],5);const tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map);
+  map=L.map('map').setView([39,35],5);const tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,referrerPolicy:'origin',attribution:'© OpenStreetMap contributors'}).addTo(map);
   layer=L.layerGroup().addTo(map);placesLayer=L.layerGroup().addTo(map);
-  let ready=false;tiles.on('tileload',()=>{if(!ready){ready=true;send('ready');update(true)}});
-  tiles.on('tileerror',()=>{if(!ready)status('Harita görselleri yüklenemedi. İnternet bağlantısını kontrol et.')});
+  let ready=false;send('ready');update(true);tiles.on('tileload',()=>{if(!ready){ready=true;status('Haritada başlangıç veya varış seçebilirsin.')}});
+  tiles.on('tileerror',()=>{if(!ready)status('Harita görselleri yüklenemedi. Rota çizgisi ve işaretçiler kullanılabilir.')});
   map.on('click',e=>{if(!pick)return;const which=pick;pick='';send('picked',{which,lat:e.latlng.lat,lon:e.latlng.lng})});
  }catch(e){status(String(e.message||e).slice(0,160))}
 }
@@ -382,10 +382,10 @@ function closeStreet(){clearTimeout(streetTimer);streetFrame?.remove();streetFra
 function openStreet(){
  if(streetFrame){closeStreet();return}
  $('street-panel').hidden=false;$('street-toggle').setAttribute('aria-expanded','true');$('street-toggle').textContent='Sokak haritasını kapat';$('street-note').textContent='Harita yükleniyor…';
- const f=el('iframe');f.title='Rota için sokak haritası';f.setAttribute('sandbox','allow-scripts');f.referrerPolicy='no-referrer';
+ const f=el('iframe');f.title='Rota için sokak haritası';f.setAttribute('sandbox','allow-scripts');f.referrerPolicy='origin';
  const start='<'+ 'script',end='</'+'script>';
- const cdn='https://unpkg.com/leaflet@1.9.4/dist/';
- f.srcdoc='<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="'+cdn+'leaflet.css"><style>html,body,#map{width:100%;height:100%;margin:0}body{background:#e4eee8}</style><div id="map"></div>'+start+' src="'+cdn+'leaflet.js" crossorigin="anonymous">'+end+start+'>'+ '('+routeMapChild.toString()+')();'+end+'</html>';
+ const assets=hostedMode?new URL('./vendor/',location.href).href:'https://cisey.github.io/turkiye-atlasi/vendor/';
+ f.srcdoc='<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="origin"><link rel="stylesheet" href="'+assets+'leaflet.css"><style>html,body,#map{width:100%;height:100%;margin:0}body{background:#e4eee8}</style><div id="map"></div>'+start+' src="'+assets+'leaflet.js">'+end+start+'>'+ '('+routeMapChild.toString()+')();'+end+'</html>';
  streetFrame=f;$('street-frame').append(f);
  streetTimer=setTimeout(()=>{if(streetFrame===f&&!streetReady)$('street-note').textContent='Harita yüklenemedi. Chrome veya internet bağlantısını kontrol et; il/ilçe adıyla rota oluşturabilirsin.'},20000);
 }
