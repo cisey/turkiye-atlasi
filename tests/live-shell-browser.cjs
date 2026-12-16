@@ -6,7 +6,7 @@ const origin='https://cisey.github.io/turkiye-atlasi/';
  for(const engine of [chromium,webkit]){
   const browser=await engine.launch();
   try{
-   for(const width of [360,390,430]){
+   for(const width of [360,390,430,1280]){
     const context=await browser.newContext({viewport:{width,height:800},serviceWorkers:'block'});
     const page=await context.newPage(),errors=[];
     page.on('pageerror',e=>errors.push(e.message));
@@ -26,6 +26,34 @@ const origin='https://cisey.github.io/turkiye-atlasi/';
     await page.goto(origin);
     await page.waitForURL('**/yerel-atlas.html');
     await page.locator('#jump-explore').waitFor({state:'visible'});
+
+    const expected=width>=1024?'desktop':'mobile';
+    assert.equal(await page.locator('html').getAttribute('data-layout'),expected);
+    assert.equal(await page.locator('#layout-'+expected).getAttribute('aria-pressed'),'true');
+    if(width===1280){
+     await page.locator('.record-card').first().waitFor();
+     assert.ok(await page.locator('main').evaluate(e=>e.getBoundingClientRect().width>850),'desktop must use available width');
+     assert.ok(await page.locator('#cards').evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length>=2),'desktop cards must use multiple columns');
+     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'desktop overflow');
+     await page.locator('#explore-map').click();await page.waitForFunction(()=>streetReady);
+     assert.ok(await page.evaluate(()=>$('street-panel').getBoundingClientRect().left>$('cards').getBoundingClientRect().left),'desktop map beside records');
+     await page.locator('#layout-mobile').click();
+     assert.equal(await page.locator('html').getAttribute('data-layout'),'mobile');
+     assert.ok(await page.locator('main').evaluate(e=>e.getBoundingClientRect().width<=850));
+     assert.equal(await page.locator('#street-panel').isVisible(),true,'switch must not close map');
+     await page.reload();
+     assert.equal(await page.locator('html').getAttribute('data-layout'),'mobile');
+     await page.locator('#layout-desktop').click();
+     assert.equal(await page.locator('html').getAttribute('data-layout'),'desktop');
+     await page.setViewportSize({width:390,height:800});
+     assert.equal(await page.locator('html').getAttribute('data-layout'),'desktop');
+     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'forced desktop narrow overflow');
+     await page.reload();
+     assert.equal(await page.locator('html').getAttribute('data-layout'),'desktop');
+     await page.locator('#layout-mobile').click();
+     assert.equal(await page.locator('html').getAttribute('data-layout'),'mobile');
+     continue;
+    }
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'mobile overflow');
     await page.locator('#theme-toggle').click();
     const theme=await page.locator('html').getAttribute('data-tema');
