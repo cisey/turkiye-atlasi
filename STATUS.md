@@ -1,4 +1,6 @@
 # Güncel ilerleme
+
+- 17 Aralık 2026 · Yerel Yolculuk önizlemesi (7472898 tabanı): yerel-atlas.html değişti; ücretli servis veya kaynak atlas değişikliği yok. Standart OSRM rotası çalıştı; exclude=motorway yanıtı HTTP 400 InvalidValue. Canlı ortam veya Android WhatsApp kabulü yapılmadı.
 Ayrıntılı geçmiş eksiksiz [arşivde](docs/archive/STATUS-v0-v17.md), önceki [DEVIR](docs/archive/DEVIR-v0-v17.md) de saklı. Geçmiş silinmez.
 
 ## 14 Aralık 2026 — v0.1 grup1

@@ -1,4 +1,6 @@
 # Türkiye Atlası — güncel devir
+
+- Yolculuk yenilikleri önizleme (yerel dal): önerilen/otoyolsuz kartları, tek sokak haritası, aday dışa aktarımı ve seçili durak paylaşımı. Demo OSRM otoyol dışlamayı reddediyor; kullanıcıya açıkça gösteriliyor. Yayın yok.
 Ana dal main konsolidasyonu; hedef v0.1 bakım, üretim veri kilidi kapalı. Pages yayın dalı ayrıca doğrulanmalı.
 Önce [AGENTS](AGENTS.md), [ROADMAP](ROADMAP.md), [STATUS](STATUS.md), [ARCHITECTURE](ARCHITECTURE.md). Eski [DEVIR arşivi](docs/archive/DEVIR-v0-v17.md), [STATUS arşivi](docs/archive/STATUS-v0-v17.md); [Dot](docs/V17_DOT_DECISIONS.md), [Carbon kararları](docs/V01_CARBON_DECISIONS.md).
 - Önceki 24 aday: 21 inceleme/3 kategori karantinası, 20 aday koordinat, 0 fiziksel pin/yayın. [Manifest](docs/contracts/v17-museum-batch-2026-12-14.json), [CI49319177288](https://github.com/cisey/turkiye-atlasi/actions/runs/49319177288).
