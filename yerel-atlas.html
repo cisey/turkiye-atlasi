@@ -148,19 +148,25 @@ html[data-layout=desktop] #journey-more{margin:0;padding:7px 9px}
 html[data-layout=desktop] #app[data-view=journey]>#status{grid-column:2/-1;grid-row:3}
 html[data-layout=desktop] #app[data-view=journey]>#data-info{grid-column:2/-1;grid-row:4;margin:0}
 html[data-layout=desktop] #app[data-view=journey]>#results-bar{grid-column:2/-1;grid-row:5;margin:0}
-html[data-layout=desktop] #app[data-view=journey]>#street-panel{grid-column:2/-1;grid-row:7;margin:0}
-html[data-layout=desktop] #app[data-view=journey]>#cards{grid-column:2/-1;grid-row:8;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));align-content:start}
+html[data-layout=desktop] #app[data-view=journey]>#street-panel{grid-column:2/-1;grid-row:7;margin:0;min-width:0}
+html[data-layout=desktop] #app[data-view=journey] #street-toggle,html[data-layout=desktop] #app[data-view=journey] #street-close{display:none}
+html[data-layout=desktop] main:has(>#app[data-view=journey]){min-width:0}
+@media(max-width:680px){
+ html[data-layout=desktop] #app[data-view=journey]{display:block}
+ html[data-layout=desktop] #app[data-view=journey]>.quick-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ html[data-layout=desktop] #app[data-view=journey]>.quick-nav button{min-width:0;padding:6px 4px;gap:4px}
+ html[data-layout=desktop] #app[data-view=journey]>#route-tools{position:static;max-height:none;margin:8px 0}
+}
+html[data-layout=desktop] #app[data-view=journey]>#cards{grid-column:2/-1;grid-row:8;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}
+@media(max-width:899px){
+ html[data-layout=desktop] #app[data-view=journey]>#cards{grid-template-columns:minmax(0,1fr)}
+}
 html[data-layout=desktop] #app[data-view=journey]>#pager{grid-column:2/-1;grid-row:9}
 html[data-layout=desktop] #app[data-view=journey]>#offline-tools{grid-column:2/-1;grid-row:10}
 html[data-layout=desktop] #app[data-view=journey]>.source-footer{grid-column:1/-1;grid-row:12}
 html[data-layout=desktop] #app[data-view=journey] #cards:empty{display:none}
 html[data-layout=desktop] #app[data-view=journey] .record-card[data-kind]{min-height:88px;padding:9px;gap:7px;grid-template-columns:56px minmax(0,1fr) auto}
 html[data-layout=desktop] #app[data-view=journey] .record-card .record-meta{font-size:.76rem}
-@media(min-width:1440px){
- html[data-layout=desktop] #app[data-view=journey]:has(#street-panel:not([hidden])){grid-template-columns:300px minmax(0,1fr) minmax(360px,0.95fr)}
- html[data-layout=desktop] #app[data-view=journey]:has(#street-panel:not([hidden]))>#street-panel{grid-column:3;grid-row:5/span 5;position:sticky;top:12px}
- html[data-layout=desktop] #app[data-view=journey]:has(#street-panel:not([hidden]))>#results-bar,html[data-layout=desktop] #app[data-view=journey]:has(#street-panel:not([hidden]))>#cards,html[data-layout=desktop] #app[data-view=journey]:has(#street-panel:not([hidden]))>#pager{grid-column:2}
-}
 html[data-layout=mobile] #route-tools #trip-storage-note{font-size:.72rem;margin:0}
 html[data-layout=mobile] #route-tools #route-gps{min-height:34px;padding:4px 8px;font-size:.78rem}
 html[data-layout=mobile] #route-tools .controls>label>input,html[data-layout=mobile] #route-tools .controls>label>select{min-height:40px}
@@ -207,11 +213,6 @@ html[data-layout=desktop] .header-province #province{font-size:.96rem}
 #app[data-view=journey] .street-map{height:clamp(235px,40vh,440px)}
 html[data-layout=mobile] #app[data-view=journey]>#street-panel:not([hidden]){position:static;inset:auto;z-index:auto;margin:8px 0;border:1px solid var(--line);border-radius:9px;display:block;overflow:visible}
 html[data-layout=mobile] #app[data-view=journey] #street-frame .street-map{height:clamp(235px,40vh,440px);min-height:235px;flex:none}
-@media(min-width:1200px){
- html[data-layout=desktop] #app[data-view=journey]:has(#street-panel:not([hidden])){grid-template-columns:minmax(238px,295px) minmax(0,1fr) minmax(330px,1fr)}
- html[data-layout=desktop] #app[data-view=journey]:has(#street-panel:not([hidden]))>#street-panel{grid-column:3;grid-row:5/span 5;position:sticky;top:12px}
- html[data-layout=desktop] #app[data-view=journey]:has(#street-panel:not([hidden]))>#results-bar,html[data-layout=desktop] #app[data-view=journey]:has(#street-panel:not([hidden]))>#cards,html[data-layout=desktop] #app[data-view=journey]:has(#street-panel:not([hidden]))>#pager{grid-column:2}
-}
 #journey-export-dialog{max-width:min(90vw,570px);width:100%;padding:14px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px}
 #journey-export-dialog::backdrop{background:#0007}
 #journey-export-dialog textarea{width:100%;min-height:170px;max-height:45dvh;resize:vertical;box-sizing:border-box;padding:8px;background:var(--panel);color:var(--ink);border:1px solid var(--line)}
@@ -232,7 +233,7 @@ html[data-layout=mobile] #app[data-view=journey] #street-frame .street-map{heigh
   document.querySelector('meta[name=viewport]').content=mode==='desktop'&&choice==='desktop'&&screen.width<1024?'width=1200':'width=device-width, initial-scale=1';
   const panel=document.getElementById('filter-drawer');panel.hidden=mode!=='desktop';document.getElementById('filter-toggle').setAttribute('aria-expanded',String(!panel.hidden));
   for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset.layoutChoice===mode));
-  if(changed)requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));
+  if(changed)requestAnimationFrame(()=>{window.dispatchEvent(new Event('resize'));window.dispatchEvent(new Event('atlas-layout-change'))});
  }
  for(const b of buttons)b.addEventListener('click',()=>{choice=b.dataset.layoutChoice;try{localStorage.setItem(key,choice)}catch{}apply()});
  const follow=()=>{if(choice==='auto')apply()};
@@ -560,7 +561,7 @@ function setJourneyMode(on,auto=true){
  if(changed){if(document.documentElement.dataset.layout==='mobile'){$('filter-drawer').hidden=true;$('filter-toggle').setAttribute('aria-expanded','false')}if(streetFrame)closeStreet();if(journeyMode){journeySnapshot=snapshotView();if(routeRequest)cancelRoute();boundaryRequest?.abort();boundaryRequest=null;routeVersion++;}else exploreSnapshot=snapshotView();}
  journeyMode=on;$('route-tools').hidden=!on;$('extra-city-tools').hidden=true;$('explore-controls').hidden=on;const filters=$('journey-filters');for(const id of ['result-type-wrap','district-wrap','category-wrap','fuel-features-wrap','charge-features-wrap','min-rating-wrap','min-reviews-wrap','museum-pass-wrap']){const node=$(id);if(on)(id==='result-type-wrap'||id==='category-wrap'?filters:$('journey-extra-filters')).append(node);else $('explore-filter-fields').insertBefore(node,$('filter-reset'))}filters.hidden=!on;if(on){filters.insertBefore($('category-wrap'),$('journey-more'));$('category-wrap').classList.add('wide')}else $('category-wrap').classList.remove('wide');$('app').dataset.view=on?'journey':'explore';$('province-wrap').hidden=on;$('jump-favorites').setAttribute('aria-pressed','false');$('jump-favorites').setAttribute('aria-expanded','false');syncExploreChips();
  $('jump-explore').setAttribute('aria-pressed',String(!on));$('jump-route').setAttribute('aria-pressed',String(on));$('jump-route').title=routeLines?'Kayıtlı yolculuğa dön':'Yolculuk';
- if(on){if(changed){restoreView(journeySnapshot);if(routeLines&&!rows.length){if(citySuggestions.length&&routeDistricts)applyCities();else suggestCities()}}$('route-tools').open=true;window.scrollTo(0,0)}
+ if(on){if(changed){restoreView(journeySnapshot);if(routeLines&&!rows.length){if(citySuggestions.length&&routeDistricts)applyCities();else suggestCities()}}$('route-tools').open=true;requestAnimationFrame(syncJourneyStreet);window.scrollTo(0,0)}
  else{if(streetFrame)closeStreet();if(changed){restoreView(exploreSnapshot);if(!exploreSnapshot){extraCities.clear();renderCities();}}if(auto&&!active&&!request)load();window.scrollTo(0,0)}
 }
 async function getPlaceIndex(){
@@ -586,8 +587,41 @@ function sendStreetResults(){
  $('street-results-note').textContent=points.length+' mekân · listenin açık sayfası';if(!journeyMode&&points.length){streetMap.invalidateSize();if(points.length===1)streetMap.setView(points[0],13);else streetMap.fitBounds(L.latLngBounds(points),{padding:[24,24],maxZoom:14})}
 }
 function sendStreetPlan(fit=false){if(!streetReady||!streetLayer)return;streetLayer.clearLayers();if(!journeyMode)return;const points=[];for(const line of routeLines||[]){const p=line.map(([x,y])=>[y/KM,x/(KM*COS)]);if(p.length<2)continue;points.push(...p);L.polyline(p,{color:'#fff',weight:8}).addTo(streetLayer);L.polyline(p,{color:'#0369a1',weight:5}).addTo(streetLayer)}for(const [id,label] of [['route-start','B'],['route-end','V']])try{const p=parseEndpoint($(id).value).reverse();points.push(p);L.circleMarker(p,{radius:8,color:'#fff',weight:2,fillColor:label==='B'?'#047857':'#b91c1c',fillOpacity:1}).bindTooltip(label==='B'?'Başlangıç':'Varış',{permanent:true,direction:'top'}).addTo(streetLayer)}catch{}if(fit&&points.length){streetMap.invalidateSize();if(points.length===1)streetMap.setView(points[0],13);else streetMap.fitBounds(L.latLngBounds(points),{padding:[24,24],maxZoom:14})}}
-function closeStreet(){clearTimeout(streetTimer);streetMap?.remove();streetMap=streetLayer=streetPlaces=null;streetFrame?.remove();streetFrame=null;streetReady=false;streetPick='';$('street-panel').hidden=true;$('street-toggle').setAttribute('aria-expanded','false');$('explore-map').setAttribute('aria-expanded','false');$('street-toggle').textContent='Haritayı göster'}
-async function openStreet(){if(streetFrame){closeStreet();return}if(favoriteScreen)return;$('street-panel').hidden=false;$('street-pick-tools').hidden=!journeyMode;$('street-toggle').setAttribute('aria-expanded',String(journeyMode));$('explore-map').setAttribute('aria-expanded',String(!journeyMode));$('street-toggle').textContent='Haritayı gizle';$('street-note').textContent='Harita yükleniyor…';const node=el('div',undefined,'street-map');node.id='map';node.setAttribute('aria-label','Sokak haritası');streetFrame=node;$('street-frame').append(node);
+let journeyStreetMobileOpen=false,streetOpening=null;
+function desktopJourney(){return journeyMode&&document.documentElement.dataset.layout==='desktop'}
+function setStreetVisible(visible){
+ const panel=$('street-panel'),wasHidden=panel.hidden;
+ panel.hidden=!visible;
+ if(!visible&&streetPick){streetPick='';$('street-note').textContent='Haritada başlangıç veya varış seçebilirsin.'}
+ $('street-pick-tools').hidden=!journeyMode;
+ $('street-toggle').setAttribute('aria-expanded',String(visible&&journeyMode));
+ $('explore-map').setAttribute('aria-expanded',String(visible&&!journeyMode));
+ $('street-toggle').textContent=visible&&journeyMode?'Haritayı gizle':'Haritayı göster';
+ if(visible&&wasHidden&&streetMap)requestAnimationFrame(()=>{if(!panel.hidden)streetMap?.invalidateSize({pan:false})});
+}
+function revealStreet(){
+ if(streetFrame){setStreetVisible(true);return streetOpening||Promise.resolve()}
+ const opening=mountStreet();streetOpening=opening;opening.finally(()=>{if(streetOpening===opening)streetOpening=null});return opening;
+}
+function syncJourneyStreet(){
+ if(!journeyMode)return;
+ if(desktopJourney()||journeyStreetMobileOpen)void revealStreet();
+ else if(streetFrame)setStreetVisible(false);
+}
+function closeStreetControl(){
+ if(!journeyMode){closeStreet();return}
+ if(!desktopJourney()){journeyStreetMobileOpen=false;syncJourneyStreet()}
+}
+async function openStreet(){
+ if(favoriteScreen)return;
+ if(journeyMode){
+  if(!desktopJourney())journeyStreetMobileOpen=$('street-panel').hidden;
+  if(desktopJourney()||journeyStreetMobileOpen)await revealStreet();else syncJourneyStreet();
+ }else if(streetFrame)closeStreet();else await revealStreet();
+}
+function closeStreet(){streetOpening=null;clearTimeout(streetTimer);streetMap?.remove();streetMap=streetLayer=streetPlaces=null;streetFrame?.remove();streetFrame=null;streetReady=false;streetPick='';$('street-panel').hidden=true;$('street-toggle').setAttribute('aria-expanded','false');$('explore-map').setAttribute('aria-expanded','false');$('street-toggle').textContent='Haritayı göster'}
+async function mountStreet(){
+ if(streetFrame||favoriteScreen)return;setStreetVisible(true);$('street-note').textContent='Harita yükleniyor…';const node=el('div',undefined,'street-map');node.id='map';node.setAttribute('aria-label','Sokak haritası');streetFrame=node;$('street-frame').append(node);
  try{await getLeaflet();if(streetFrame!==node)return;streetMap=L.map(node).setView([39,35],5);streetLayer=L.layerGroup().addTo(streetMap);streetPlaces=L.layerGroup().addTo(streetMap);streetReady=true;let loaded=false;const tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,referrerPolicy:'strict-origin-when-cross-origin',attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'});tiles.on('tileload',()=>{if(!loaded){loaded=true;$('street-note').textContent=journeyMode?'Haritada başlangıç veya varış seçebilirsin.':'Mekân işaretçilerine dokunabilirsin.'}});tiles.on('tileerror',()=>{if(!loaded)$('street-note').textContent='Harita görselleri yüklenemedi; işaretçiler ve rota çizgisi kullanılabilir.'});tiles.addTo(streetMap);streetMap.on('click',e=>{if(!streetPick||!journeyMode)return;const which=streetPick;streetPick='';const {lat,lng:lon}=e.latlng;if(lat<35||lat>43||lon<25||lon>46){$('street-note').textContent='Türkiye çevresinden bir nokta seç.';return}setNamedEndpoint(which,[lat,lon],'Haritadan seçilen nokta');$('street-note').textContent=(which==='start'?'Başlangıç':'Varış')+' seçildi. Rotayı planlayabilirsin.'});sendStreetPlan(true);sendStreetResults();requestAnimationFrame(()=>streetMap?.invalidateSize())}catch(e){if(streetFrame===node)$('street-note').textContent='Harita açılamadı: '+String(e.message).slice(0,150)}}
 function chooseStreetPoint(which){if(!streetReady||!journeyMode){$('street-note').textContent='Önce haritanın yüklenmesini bekle.';return}streetPick=which;$('street-note').textContent=(which==='start'?'Başlangıç':'Varış')+' için haritada istediğin noktaya dokun.'}
 // User-selected stops are session-only; source coordinates are not persisted.
@@ -997,7 +1031,7 @@ function show(){
   if(pinnedLoad&&r.ref){const has=isSaved(r,saved),b=el('button',has?'♥':'♡','record-fav');b.type='button';b.setAttribute('aria-pressed',String(has));b.setAttribute('aria-label',(has?'Favoriden çıkar: ':'Favoriye ekle: ')+r.name);b.title=has?'Favoriden çıkar':'Favoriye ekle';b.onclick=()=>toggleFavorite(r,has);buttons.append(b)}
   if(journeyMode&&routeLines&&!onlyFavorites&&Number.isFinite(r.lat)&&Number.isFinite(r.lon)){const added=tripStops.some(x=>x.key===tripStopKey(r)),b=el('button',added?'✓':'+','record-fav trip-add');b.type='button';b.setAttribute('aria-pressed',String(added));b.setAttribute('aria-label',(added?'Duraktan çıkar: ':'Durak ekle: ')+r.name);b.title=added?'Duraktan çıkar':'Durak ekle';b.onclick=()=>toggleTripStop(r);buttons.prepend(b)}
   if(journeyMode&&routeLines&&!onlyFavorites&&Number.isFinite(r.lat)&&Number.isFinite(r.lon)){
-   const pin=el('button','Haritada göster','record-map');pin.type='button';pin.onclick=async()=>{if(!streetFrame)await openStreet();if(!streetReady)return;const p=[r.lat,r.lon];streetMap.setView(p,Math.max(13,streetMap.getZoom()));streetPlaces.eachLayer(marker=>{if(marker.options.atlasRow===r)marker.openPopup()});if(innerWidth<1200)$('street-panel').scrollIntoView({block:'nearest'})};actions.append(pin);
+   const pin=el('button','Haritada göster','record-map');pin.type='button';pin.onclick=async()=>{if(!desktopJourney())journeyStreetMobileOpen=true;await revealStreet();if(!streetReady)return;const p=[r.lat,r.lon];streetMap.setView(p,Math.max(13,streetMap.getZoom()));streetPlaces.eachLayer(marker=>{if(marker.options.atlasRow===r)marker.openPopup()});if(innerWidth<1200)$('street-panel').scrollIntoView({block:'nearest'})};actions.append(pin);
   }
   if(buttons.childNodes.length)actions.append(buttons);card.append(badge,info,actions);$('cards').append(card);
  }
@@ -1072,7 +1106,7 @@ if(!localMode){
  readFavorites();renderFavoriteGroups();window.addEventListener('storage',e=>{if(e.key===FKEY||e.key===null){readFavorites();refreshFavoriteUI()}});$('migrate-favs').onclick=migrateFavorites;$('export-favs').onclick=exportFavorites;$('all-favs').onclick=()=>openFavorites();
  $('import-favs').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;try{if(file.size>150000)throw Error('Favori dosyası çok büyük');const added=checkedRefs(JSON.parse(await file.text()));await mutateFavorites(current=>{const merged=[...new Map([...current,...added].map(r=>[refKey(r),r])).values()];if(merged.length>MAX_FAV)throw Error('En fazla 500 favori');return merged})}catch(err){storageWarning=String(err.message);renderFavoriteGroups()}};
  $('offline-destination').append($('offline-tools'));$('offline-tools').hidden=false;$('jump-explore').onclick=()=>setJourneyMode(false);$('jump-route').onclick=()=>setJourneyMode(true);for(const which of ['start','end']){let timer;$(which+'-name').oninput=()=>{clearTimeout(timer);$(which==='start'?'route-start':'route-end').value='';invalidateRoute();$(which+'-suggestions').hidden=true;$(which+'-suggestions').replaceChildren();timer=setTimeout(()=>matchEndpoint(which),250)}}$('route-gps').onclick=()=>{const btn=$('route-gps'),note=$('start-selected'),input=$('start-name'),previous=input.value;if(!navigator.geolocation||!globalThis.isSecureContext){note.textContent=gpsError();return}btn.disabled=true;note.textContent='Konum alınıyor…';const done=()=>{btn.disabled=false};navigator.geolocation.getCurrentPosition(p=>{done();if(input.value!==previous||!journeyMode)return;const {latitude:lat,longitude:lon}=p.coords;if(!Number.isFinite(lat)||!Number.isFinite(lon)||lat<35||lat>43||lon<25||lon>46){note.textContent='Türkiye çevresinde geçerli konum bulunamadı.';return}setNamedEndpoint('start',[lat,lon],'Mevcut konumum')},err=>{done();if(input.value===previous)note.textContent=gpsError(err)},{enableHighAccuracy:true,timeout:15000,maximumAge:60000})};$('jump-favorites').onclick=()=>openFavorites();$('exit-favorites').onclick=()=>{if(!journeyMode&&routeLines){setJourneyMode(true);return}onlyFavorites=false;page=0;show()};
- $('filter-toggle').onclick=()=>{const open=$('filter-drawer').hidden;$('filter-drawer').hidden=!open;$('filter-toggle').setAttribute('aria-expanded',String(open))};$('filter-close').onclick=()=>{$('filter-drawer').hidden=true;$('filter-toggle').setAttribute('aria-expanded','false');$('filter-toggle').focus()};$('street-close').onclick=closeStreet;$('filter-reset').onclick=()=>{resetDecisionFilters();$('min-rating').value='0';$('min-reviews').value='0';district.value='';category.value='';$('show-low').checked=false;syncSortOptions($('result-type').value||active);$('quality-sort').value=defaultQualitySort($('result-type').value||active);page=0;show()};$('explore-map').onclick=openStreet;
+ $('filter-toggle').onclick=()=>{const open=$('filter-drawer').hidden;$('filter-drawer').hidden=!open;$('filter-toggle').setAttribute('aria-expanded',String(open))};$('filter-close').onclick=()=>{$('filter-drawer').hidden=true;$('filter-toggle').setAttribute('aria-expanded','false');$('filter-toggle').focus()};$('street-close').onclick=closeStreetControl;window.addEventListener('atlas-layout-change',syncJourneyStreet);$('filter-reset').onclick=()=>{resetDecisionFilters();$('min-rating').value='0';$('min-reviews').value='0';district.value='';category.value='';$('show-low').checked=false;syncSortOptions($('result-type').value||active);$('quality-sort').value=defaultQualitySort($('result-type').value||active);page=0;show()};$('explore-map').onclick=openStreet;
  $('quality-sort').onchange=()=>{page=0;const mode=$('quality-sort').value;if(['nearest','near-good'].includes(mode)){requestPosition()}else{locationRequest++;$('location-note').textContent='';show()}};document.querySelectorAll('[data-fuel-feature]').forEach(x=>x.onchange=()=>{page=0;show()});$('charge-type').onchange=$('charge-power').onchange=district.onchange=category.onchange=$('show-low').onchange=$('min-rating').onchange=$('min-reviews').onchange=$('museum-pass').onchange=()=>{page=0;show()};for(const b of $('journey-kind-tabs').querySelectorAll('button'))b.onclick=()=>{if($('result-type').value===b.dataset.kind)return;$('result-type').value=b.dataset.kind;$('result-type').onchange()};$('result-type').onchange=()=>{const rating=$('min-rating').value,reviews=$('min-reviews').value;resetDecisionFilters();$('min-rating').value=rating;$('min-reviews').value=reviews;category.value='';page=0;show()};let searchTimer;query.oninput=()=>{clearTimeout(searchTimer);if(!active){$('search-help').textContent=request?'Kayıtlar yükleniyor; araman uygulanacak.':'Yeniden yüklemek için Enter kullan.';return}searchTimer=setTimeout(()=>{if(!journeyMode&&active){page=0;show()}},160)};query.onkeydown=e=>{if(e.key!=='Enter'||journeyMode)return;e.preventDefault();clearTimeout(searchTimer);if(request)return;if(!active)load();else{page=0;show()}};
  $('route-file').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;cancelRoute();const epoch=routeEpoch;try{if(file.size>5000000)throw Error('Rota dosyası en fazla 5 MB.');const text=await file.text();if(epoch!==routeEpoch)return;const next=readRoute(text,file.name.toLowerCase().endsWith('.gpx'));routeGrid(next,20);routeAlternatives=[];motorwayNotice='';renderRouteOptions();routeLines=next;resetCitySuggestions();sendStreetPlan(true);tripStops=[];tripApplied=null;tripCalculation='';baseRoute=null;tripRouteActive=false;tripDriveMin=null;routeLabel='İçe aktarılan rota';page=0;showAbout(false);setJourneyMode(true);updateRoute();show();suggestCities()}catch(err){if(epoch===routeEpoch)$('route-status').textContent=String(err.message)+(routeLines?' Önceki rota korunuyor.':'')}};
  $('street-toggle').onclick=openStreet;$('pick-start').onclick=()=>chooseStreetPoint('start');$('pick-end').onclick=()=>chooseStreetPoint('end');
