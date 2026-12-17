@@ -221,3 +221,5 @@ Kullanıcı talebiyle yerel uygulamanın başlangıç ili Sakarya yerine Gaziant
 - 17 Aralık 2026 — Kullanıcı onayıyla Keşfet başlığındaki seçili il, mobil ve masaüstünde nötr açık/koyu zemin, belirgin gri çerçeve, kalın yazı ve konum simgesiyle vurgulandı; kategori renkleri ve mevcut il seçimi mantığı değişmedi. `yerel-atlas.html`; önceki isteğe göre test çalıştırılmadı, gerçek cihaz/yayın henüz doğrulanmadı.
 
 - 17 Aralık 2026: Keşfet masaüstü haritası kullanıcı geri bildirimiyle genişletildi ve ekran yüksekliğine göre sabitlendi; filtre ve sonuç sütunları korundu. Kullanıcı isteğiyle test çalıştırılmadı, canlı cihaz görünümü doğrulanmadı.
+
+- 17 Aralık 2026: Kullanıcı isteğiyle masaüstü Keşfet haritası şema gibi sonuç listesinin üstüne taşındı, filtreler solda, kartlar altta geniş alanda. Otomatik test yapılmadı, canlı görünüm kontrolü bekleniyor.
