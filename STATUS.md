@@ -1,5 +1,8 @@
 # Güncel ilerleme
 
+- 18 Aralık 2026 · README’de canlı site adresi URL olarak görünür ve tıklanabilir hâle getirildi. Uygulama ve veri dosyaları değişmedi.
+
+
 - 18 Aralık 2026 · README kullanıcı rehberi olarak yeniden yazıldı; DEVIR üstüne güncel yayın bilgisi eklendi. Kullanım adları aktif arayüzle, dokuz göreli bağlantı ana dal dosya ağacıyla karşılaştırıldı. Uygulama, kaynak atlaslar ve testler değiştirilmedi. Uygulama doğrulama tabanı: `aee3af4`.
 
 - 18 Aralık 2026 · Otoyoldan kaçınma hazırlığı (1574eef tabanı): Chromium’da Adapazarı–Ortahisar kaydedilmiş servis yanıtı, 429/bozuk JSON/otoyol işaretli veya eksik yanıtlar, durak koruma ve otomatik istek yokluğu doğrulandı. Yayın öncesi [Valhalla bildirimi](https://github.com/valhalla/valhalla/discussions/6624) depo sahibi tarafından yapıldı.

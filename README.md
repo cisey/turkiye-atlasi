@@ -4,7 +4,7 @@
 
 Türkiye Atlası, üç ayrı atlasın verilerini bir araya getiren ücretsiz bir keşif ve otomobil yolculuğu planlayıcısı. Telefonda ve masaüstünde tarayıcıdan çalışır; hesap veya API anahtarı gerekmez.
 
-**[Türkiye Atlası’nı aç](https://cisey.github.io/turkiye-atlasi/)**
+🌐 **Canlı site:** [https://cisey.github.io/turkiye-atlasi/](https://cisey.github.io/turkiye-atlasi/)
 
 ## Nereden başlamalı?
 

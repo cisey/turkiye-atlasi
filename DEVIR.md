@@ -2,6 +2,9 @@
 
 ## 18 Aralık 2026 · Aktif uygulama
 
+
+- 18 Aralık 2026 · README’de canlı site adresi URL olarak görünür ve tıklanabilir hâle getirildi. Uygulama ve veri dosyaları değişmedi.
+
 - Canlı uygulama [Türkiye Atlası](https://cisey.github.io/turkiye-atlasi/), yayın dalı `main`, aktif dosya [yerel-atlas.html](yerel-atlas.html). [README](README.md) güncel kullanım rehberidir.
 - Normal araç rotası OSRM ile çalışır. Yalnız açık kullanıcı seçimiyle FOSSGIS Valhalla otoyoldan kaçınma için kullanılır; duraklı yeniden hesaplama ve istasyon sapması bu modda yapılmaz. [Servis bildirimi](https://github.com/valhalla/valhalla/discussions/6624).
 - Paylaşım ve aday dışa aktarma canlıdır. Geçilen ilçeler ilgili ilin altında açılır ([9ba7dc0](https://github.com/cisey/turkiye-atlasi/commit/9ba7dc080fd5fcff85a8c43ccfb6335eaf57ef23)). iPad Chrome’un otomatik adres algılamasına karşı [aee3af4](https://github.com/cisey/turkiye-atlasi/commit/aee3af44512c78057bc8a6372cd375c21859ec92) yayımlandı; cihaz sahibi düzeldiğini doğruladı.
