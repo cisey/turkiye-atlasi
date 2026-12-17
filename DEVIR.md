@@ -1,5 +1,14 @@
 # Türkiye Atlası — güncel devir
 
+## 18 Aralık 2026 · Aktif uygulama
+
+- Canlı uygulama [Türkiye Atlası](https://cisey.github.io/turkiye-atlasi/), yayın dalı `main`, aktif dosya [yerel-atlas.html](yerel-atlas.html). [README](README.md) güncel kullanım rehberidir.
+- Normal araç rotası OSRM ile çalışır. Yalnız açık kullanıcı seçimiyle FOSSGIS Valhalla otoyoldan kaçınma için kullanılır; duraklı yeniden hesaplama ve istasyon sapması bu modda yapılmaz. [Servis bildirimi](https://github.com/valhalla/valhalla/discussions/6624).
+- Paylaşım ve aday dışa aktarma canlıdır. Geçilen ilçeler ilgili ilin altında açılır ([9ba7dc0](https://github.com/cisey/turkiye-atlasi/commit/9ba7dc080fd5fcff85a8c43ccfb6335eaf57ef23)). iPad Chrome’un otomatik adres algılamasına karşı [aee3af4](https://github.com/cisey/turkiye-atlasi/commit/aee3af44512c78057bc8a6372cd375c21859ec92) yayımlandı; cihaz sahibi düzeldiğini doğruladı.
+- Kayıtlar cihazda yereldir; telefon/tablet arasında JSON yedeğiyle aktarılır. Kaynak atlaslar değiştirilmez; üretim veri paketi yayın kilidi ve üçüncü taraf kullanım sınırları korunur.
+
+## Önceki kontrol noktaları
+
 - Otoyoldan kaçınma dalı: OSRM önerilen rota değişmedi. FOSSGIS Valhalla yalnız açık “Otoyoldan kaçın” seçiminde baş/son koordinatları alır. Otoyolsuz rota verisine güvenilemezse eski rota korunur. Bu seçenekte duraklı yeniden rota ve istasyon sapması hesaplanmaz; durak listesi kalır.
 
 - Yolculuk yenilikleri önizleme (yerel dal): önerilen/otoyolsuz kartları, tek sokak haritası, aday dışa aktarımı ve seçili durak paylaşımı. Demo OSRM otoyol dışlamayı reddediyor; kullanıcıya açıkça gösteriliyor. Yayın yok.
