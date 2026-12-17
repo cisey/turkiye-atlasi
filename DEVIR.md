@@ -1,5 +1,7 @@
 # Türkiye Atlası — güncel devir
 
+- Otoyoldan kaçınma dalı: OSRM önerilen rota değişmedi. FOSSGIS Valhalla yalnız açık “Otoyoldan kaçın” seçiminde baş/son koordinatları alır. Otoyolsuz rota verisine güvenilemezse eski rota korunur. Bu seçenekte duraklı yeniden rota ve istasyon sapması hesaplanmaz; durak listesi kalır.
+
 - Yolculuk yenilikleri önizleme (yerel dal): önerilen/otoyolsuz kartları, tek sokak haritası, aday dışa aktarımı ve seçili durak paylaşımı. Demo OSRM otoyol dışlamayı reddediyor; kullanıcıya açıkça gösteriliyor. Yayın yok.
 Ana dal main konsolidasyonu; hedef v0.1 bakım, üretim veri kilidi kapalı. Pages yayın dalı ayrıca doğrulanmalı.
 Önce [AGENTS](AGENTS.md), [ROADMAP](ROADMAP.md), [STATUS](STATUS.md), [ARCHITECTURE](ARCHITECTURE.md). Eski [DEVIR arşivi](docs/archive/DEVIR-v0-v17.md), [STATUS arşivi](docs/archive/STATUS-v0-v17.md); [Dot](docs/V17_DOT_DECISIONS.md), [Carbon kararları](docs/V01_CARBON_DECISIONS.md).
