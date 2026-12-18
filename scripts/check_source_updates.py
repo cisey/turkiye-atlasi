@@ -9,7 +9,7 @@ from urllib.request import Request, urlopen
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "docs/contracts/existing-sources-v1.json"
 APP = ROOT / "yerel-atlas.html"
-REPOS = {"gezi": "gezi-atlasi", "lezzet": "lezzet-atlasi", "station": "yakit-sarj-atlasi"}
+REPOS = {"gezi": "gezi", "lezzet": "yemek", "station": "akaryakit-sarj"}
 SHA = re.compile(r"[a-f0-9]{40}")
 
 def read_json(url):

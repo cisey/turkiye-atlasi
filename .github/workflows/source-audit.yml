@@ -15,7 +15,7 @@ jobs:
       - name: Lezzet Atlası sabit kaynak sürümü
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          repository: cisey/lezzet-atlasi
+          repository: cisey/yemek
           ref: a629c9246a48df354c86900022d386e0ae09292c
           path: source-lezzet
           persist-credentials: false

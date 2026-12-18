@@ -31,9 +31,9 @@ Yolculuklar ve favoriler tarayıcıda saklanır; aynı Chrome veya Google hesab�
 
 | Kaynak atlas | İçerik |
 | --- | --- |
-| [Gezi Atlası](https://cisey.github.io/gezi-atlasi/) | Gezi, kültür ve Müzekart bilgileri |
-| [Lezzet Atlası](https://cisey.github.io/lezzet-atlasi/) | Yemek mekânları, kaynakta varsa puan ve yorum sayısı |
-| [Yakıt ve Şarj Atlası](https://cisey.github.io/yakit-sarj-atlasi/) | Akaryakıt markaları, şarj ağları ve istasyon bilgileri |
+| [Gezi Atlası](https://cisey.github.io/gezi/) | Gezi, kültür ve Müzekart bilgileri |
+| [Lezzet Atlası](https://cisey.github.io/yemek/) | Yemek mekânları, kaynakta varsa puan ve yorum sayısı |
+| [Yakıt ve Şarj Atlası](https://cisey.github.io/akaryakit-sarj/) | Akaryakıt markaları, şarj ağları ve istasyon bilgileri |
 
 - **Rota yakınlığı kuş uçuşudur.** Yolun karşı tarafındaki bir istasyon haritada yakın görünse de araçla sapma daha uzun olabilir. Kaynak koordinatları doğrulanmış giriş noktası değildir; özellikle gitmeden önce giriş, çalışma saati ve şarj bilgilerini kontrol et.
 - Rota süreleri tahmindir; canlı trafik içermez. İl ve ilçe geçişleri [Topografya sınır verisi](https://github.com/topografya/veri/tree/v2026.10.0) üzerinden yaklaşık olarak hesaplanır.

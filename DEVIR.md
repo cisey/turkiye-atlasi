@@ -1,5 +1,9 @@
 # Türkiye Atlası — güncel devir
 
+## 18 Aralık 2026 · Kaynak depoların taşınması
+
+Etkin kaynaklar: `cisey/gezi`, `cisey/yemek`, `cisey/akaryakit-sarj`. Uygulama ile elle çalıştırılan kaynak kontrolünün adresleri güncellendi. Veri dosyaları ve favori/yolculuk kayıt biçimi değişmedi. Önceki denetim belgelerindeki adresler tarihsel referanstır.
+
 ## 18 Aralık 2026 · Aktif uygulama
 
 

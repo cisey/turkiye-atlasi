@@ -13,21 +13,21 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          repository: cisey/gezi-atlasi
+          repository: cisey/gezi
           ref: d90b364b24e48ebd95fa5eae4718d1604f92a2c4
           path: source-gezi
           sparse-checkout: data
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          repository: cisey/lezzet-atlasi
+          repository: cisey/yemek
           ref: a629c9246a48df354c86900022d386e0ae09292c
           path: source-lezzet
           sparse-checkout: data/iller
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          repository: cisey/yakit-sarj-atlasi
+          repository: cisey/akaryakit-sarj
           ref: c55d6785cf69e244ede102bfd54510e965788d51
           path: source-station
           sparse-checkout: |

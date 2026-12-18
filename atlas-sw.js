@@ -1,4 +1,4 @@
-const CACHE='turkiye-atlasi-shell-v2';
+const CACHE='turkiye-atlasi-shell-v3';
 const SCOPE=new URL(self.registration.scope);
 const SHELL=new URL('yerel-atlas.html',SCOPE).href;
 const ASSETS=['vendor/leaflet.js','vendor/leaflet.css','manifest.webmanifest','atlas-icon.svg'].map(path=>new URL(path,SCOPE).href);
