@@ -1,5 +1,9 @@
 # Türkiye Atlası — güncel devir
 
+## 18 Aralık 2026 · Kod lisansı
+
+Sahibinin isteğiyle özgün uygulama koduna [MIT lisansı](LICENSE) eklendi. Üçüncü taraf içeriklerin koşulları değişmedi. Değişiklik belge ve lisans dosyalarıyla sınırlı; uygulama ve veri dosyaları değişmedi.
+
 ## 18 Aralık 2026 · Kaynak depoların taşınması
 
 Etkin kaynaklar: `cisey/gezi`, `cisey/yemek`, `cisey/akaryakit-sarj`. Uygulama ile elle çalıştırılan kaynak kontrolünün adresleri güncellendi. Veri dosyaları ve favori/yolculuk kayıt biçimi değişmedi. Önceki denetim belgelerindeki adresler tarihsel referanstır.

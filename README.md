@@ -1,5 +1,7 @@
 # Türkiye Atlası
 
+**Kod lisansı:** [MIT](LICENSE), yalnızca `cisey` tarafından yazılan özgün kodu kapsar. Kaynak atlas kayıtları, harita ve sınır verileri ile üçüncü taraf bileşenler kendi koşullarına tabidir.
+
 **Gezilecek yerleri, yemek molalarını, akaryakıt ve şarj duraklarını tek haritada bul.**
 
 Türkiye Atlası, üç ayrı atlasın verilerini bir araya getiren ücretsiz bir keşif ve otomobil yolculuğu planlayıcısı. Telefonda ve masaüstünde tarayıcıdan çalışır; hesap veya API anahtarı gerekmez.
