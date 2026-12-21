@@ -1,5 +1,9 @@
 # Türkiye Atlası — güncel devir
 
+## 21 Aralık 2026 · Yapay zekâ düğmesi görünürlüğü
+
+Rota için aday veya seçili durak varsa yıldızlı “Yapay zekâya sor” düğmesi Yolculuk ekranının üstünde görünür. 360 ve 1280 px Chromium’da yeri, aday/durak ve yakıt menüsü, rota sıfırlama kontrol edildi. `yolculuk-yapay-zeka-dugmesi` dalı yayın onayını bekliyor.
+
 ## 21 Aralık 2026 · Yakıt sorusunda esnek tercihler
 
 Marka, depo ve menzil varsayılanları kaldırıldı. Marka boşsa yapay zekâ önce tercihi sorar; “Marka fark etmez” ile bu soru atlanır. Başlangıç/tam depo menzili veya pay eksikse plan öncesi sorulur. 40 L / 600 km yalnız örnektir. Tüm betik sözdizimi ve odaklı marka, değişken menzil ve pay kontrolleri geçti.
