@@ -1,5 +1,9 @@
 # Güncel ilerleme
 
+## 21 Aralık 2026 · Yakıt sorusunda yedek durak ve tolerans
+
+“Yapay zekâya sor → Yakıt duraklarını planla” ekranına gelişmiş marka, hedef ve tolerans seçenekleri eklendi. Hariç markalar aday listesinden çıkarılır; ana/yedek geçişleri ve varış kontrolü, tahmini kalan km ve veri varsa litre dışa aktarılan soruda istenir. Tolerans güvenlik payını düşürmez. Atlas yakıt rotası hesaplamaz veya dışarıya otomatik istek göndermez. 360 ve 1067 px Chromium’da örnek adaylarla form ve çıktı test edildi.
+
 ## 21 Aralık 2026 · Yakıt sorusunda esnek tercihler
 
 Marka, depo ve menzil varsayılanları kaldırıldı. Marka boşsa yapay zekâ önce tercihi sorar; “Marka fark etmez” ile bu soru atlanır. Başlangıç/tam depo menzili veya pay eksikse plan öncesi sorulur. 40 L / 600 km yalnız örnektir. Tüm betik sözdizimi ve odaklı marka, değişken menzil ve pay kontrolleri geçti.

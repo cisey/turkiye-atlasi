@@ -1,5 +1,9 @@
 # Türkiye Atlası — güncel devir
 
+## 21 Aralık 2026 · Yakıt sorusunda yedek durak ve tolerans
+
+“Yapay zekâya sor → Yakıt duraklarını planla” ekranına gelişmiş marka, hedef ve tolerans seçenekleri eklendi. Hariç markalar aday listesinden çıkarılır; ana/yedek geçişleri ve varış kontrolü, tahmini kalan km ve veri varsa litre dışa aktarılan soruda istenir. Tolerans güvenlik payını düşürmez. Atlas yakıt rotası hesaplamaz veya dışarıya otomatik istek göndermez. 360 ve 1067 px Chromium’da örnek adaylarla form ve çıktı test edildi.
+
 ## 21 Aralık 2026 · İlçe seçimi
 
 Keşfet ve Yolculuk aynı normalize ilçe anahtarını kullanır: Nizip/NİZİP gibi yazımlar tek seçenekte toplanır. İlçe belirsiz listenin sonunda; Merkez kaynaktaki ayrı gruptur. Kaynak dosyalar değişmedi. Eski yolculuk filtreleri eski yazımla da okunur. Gaziantep örnek verisiyle 360 ve 1067 px Chromium kontrolleri geçti; fiziksel iPad denenmedi.
