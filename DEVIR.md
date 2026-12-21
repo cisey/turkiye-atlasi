@@ -1,5 +1,11 @@
 # Türkiye Atlası — güncel devir
 
+## 21 Aralık 2026 · Yolculuğa hazır yapay zekâ soruları
+
+- `yolculuk-yapay-zeka-sorulari` dalında `yerel-atlas.html` ve kullanım belgeleri güncellendi; yayın ve ana dal değişmedi. Hazır soru ve ek istek, filtreli adaylar ya da seçilen duraklarla panoya alınır. Durak paylaşımı ayrı kalır.
+- Yakıt hazır sorusu; marka, depo, tam/başlangıç menzili ve payı kullanır. Opet/40 L/600 km örneğinde 120 km pay ile tam dolu başlangıç için 480 km, 250 km gösterge için 130 km tahmini üst sınır. Eşleşme yoksa/menzil bilinmiyorsa durum belirtilir. Harici yapay zekâ çağrısı yok.
+- 360 ve 1280 px Chromium’da örnek rota ile soru seçimi, ek istek, pano, Markdown, ayrı paylaşım ve Opet/menzil senaryoları geçti. Fiziksel telefon ve gerçek istasyon erişimi denenmedi. Sıradaki adım: yayın onayı.
+
 ## 18 Aralık 2026 · Kod lisansı
 
 Sahibinin isteğiyle özgün uygulama koduna [MIT lisansı](LICENSE) eklendi. Üçüncü taraf içeriklerin koşulları değişmedi. Değişiklik belge ve lisans dosyalarıyla sınırlı; uygulama ve veri dosyaları değişmedi.

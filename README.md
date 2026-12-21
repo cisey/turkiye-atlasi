@@ -18,7 +18,9 @@ Türkiye Atlası, üç ayrı atlasın verilerini bir araya getiren ücretsiz bir
 
 1. **Rotanı karşılaştır.** Önerilen araç rotasını OSRM hesaplar. **Otoyoldan kaçın** düğmesine basarsan Valhalla ayrı bir rota arar. Doğrulanabilir sonuç gelmezse mevcut rota korunur.
 2. **Duraklarını seç.** Mekân kartındaki **+** düğmesiyle durak ekle, sıralarını ve mola sürelerini düzenle. Önerilen rota için duraklarla yeniden hesaplama yapılabilir. Otoyoldan kaçınma seçiliyken duraklar korunur, ancak duraklı rota ve istasyon sapması yeniden hesaplanmaz.
-3. **Adaylarla seçilenleri ayrı paylaş.** **Adayları yapay zekâ için kopyala**, filtrelenmiş mola adaylarını verir; istersen Markdown olarak indirirsin. **Duraklarımı paylaş** ise yalnız seçtiğin durakları, sırayla ve harita bağlantılarıyla hazırlar. Telefonun paylaşım menüsünü kullanabilir veya metni WhatsApp’a yapıştırabilirsin.
+3. **Yapay zekâya sor.** Sonuçlardan filtrelenmiş adayları veya Duraklarım bölümünden seçtiğin durakları hazır bir soruyla birlikte kopyala. Dört seçenek var: mantıklı duraklar, çocukla mola, karşılaştırma ve yakıt planı. İstersen ek istek yaz veya Markdown indir. Atlas veriyi yapay zekâya otomatik göndermez.
+4. **Yakıt duraklarını planla.** Akaryakıt sonuçlarından açıp marka, tam depo menzili, başlangıç menzili ve bırakılacak payı gir. Örnek 40 L / 600 km ve 120 km payla, dolu depoda tahmini ayak üst sınırı 480 km’dir. Başlangıç menzili bilinmiyorsa ilk ayak koşulludur. İstasyonun açık olduğunu ve doğru yol yönünden erişimi doğrula; kuş uçuşu mesafe araçla sapma değildir.
+5. **Duraklarımı paylaş** seçtiğin durakları sırayla ve harita bağlantılarıyla, yapay zekâ sorusu olmadan hazırlar.
 
 Masaüstünde Yolculuk haritası otomatik açılır ve kartlar geniş ekranda altında iki sütunda dizilir. Mobil görünümde haritayı ihtiyaç olduğunda açabilirsin.
 
