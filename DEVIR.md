@@ -1,5 +1,9 @@
 # Türkiye Atlası — güncel devir
 
+## 21 Aralık 2026 · Yakıt sorusunda esnek tercihler
+
+Marka, depo ve menzil varsayılanları kaldırıldı. Marka boşsa yapay zekâ önce tercihi sorar; “Marka fark etmez” ile bu soru atlanır. Başlangıç/tam depo menzili veya pay eksikse plan öncesi sorulur. 40 L / 600 km yalnız örnektir. Tüm betik sözdizimi ve odaklı marka, değişken menzil ve pay kontrolleri geçti.
+
 ## 21 Aralık 2026 · Yolculuğa hazır yapay zekâ soruları
 
 - `yolculuk-yapay-zeka-sorulari` dalında `yerel-atlas.html` ve kullanım belgeleri güncellendi; yayın ve ana dal değişmedi. Hazır soru ve ek istek, filtreli adaylar ya da seçilen duraklarla panoya alınır. Durak paylaşımı ayrı kalır.
