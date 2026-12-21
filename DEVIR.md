@@ -1,5 +1,9 @@
 # Türkiye Atlası — güncel devir
 
+## 21 Aralık 2026 · İlçe seçimi
+
+Keşfet ve Yolculuk aynı normalize ilçe anahtarını kullanır: Nizip/NİZİP gibi yazımlar tek seçenekte toplanır. İlçe belirsiz listenin sonunda; Merkez kaynaktaki ayrı gruptur. Kaynak dosyalar değişmedi. Eski yolculuk filtreleri eski yazımla da okunur. Gaziantep örnek verisiyle 360 ve 1067 px Chromium kontrolleri geçti; fiziksel iPad denenmedi.
+
 ## 21 Aralık 2026 · Yapay zekâ düğmesi görünürlüğü
 
 Rota için aday veya seçili durak varsa yıldızlı “Yapay zekâya sor” düğmesi Yolculuk ekranının üstünde görünür. 360 ve 1280 px Chromium’da yeri, aday/durak ve yakıt menüsü, rota sıfırlama kontrol edildi. `yolculuk-yapay-zeka-dugmesi` dalı yayın onayını bekliyor.

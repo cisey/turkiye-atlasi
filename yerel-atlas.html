@@ -351,6 +351,29 @@ async function migrateFavorites(){
  if(changes.size&&confirm(changes.size+' kesin eşleşme bulundu. '+(old.length-changes.size)+' eski kayıt korunacak. Favorileri güncelle?')){let moved=0;const ok=await mutateFavorites(current=>{const next=current.map(r=>{const v=changes.get(refKey(r));if(v)moved++;return v||r});return [...new Map(next.map(r=>[refKey(r),r])).values()]});note.textContent=ok?moved+' mevcut eşleşme taşındı; diğer favoriler korundu.':'Favoriler güncellenemedi.'}else note.textContent=changes.size+' eşleşme bulundu; değişiklik yapılmadı. '+failed+' kayıt için kaynak okunamadı.';
  }finally{clearTimeout(timer);button.disabled=false}
 }
+const UNKNOWN_DISTRICT='__unknown__';
+const districtNameKey=value=>fold(value).replace(/\s+/g,' ');
+const districtRecordKey=value=>districtNameKey(value)||UNKNOWN_DISTRICT;
+const matchesDistrict=(record,selected)=>!selected||districtRecordKey(record.d)===selected;
+function districtOptions(pool){
+ const labels=new Map(),turkishCount=value=>(value.match(/[çğıİöşü]/giu)||[]).length;let unknown=false;
+ for(const {d} of pool){
+  const key=districtRecordKey(d);
+  if(key===UNKNOWN_DISTRICT){unknown=true;continue}
+  const raw=String(d).trim().replace(/\s+/g,' ');
+  const label=raw.toLocaleLowerCase('tr').replace(/(^|[\s-])(\p{L})/gu,(_,sep,c)=>sep+c.toLocaleUpperCase('tr'));
+  const previous=labels.get(key);
+  if(!previous||turkishCount(label)>turkishCount(previous)||(turkishCount(label)===turkishCount(previous)&&label.localeCompare(previous,'tr')<0))labels.set(key,label);
+ }
+ const entries=[...labels].sort((a,b)=>a[1].localeCompare(b[1],'tr'));
+ if(unknown)entries.push([UNKNOWN_DISTRICT,'İlçe belirsiz']);
+ return entries;
+}
+function syncDistrictOptions(pool){
+ const old=districtNameKey(district.value),entries=districtOptions(pool),key=JSON.stringify(entries);
+ if(district.dataset.filterKey!==key){district.replaceChildren(option('','Tüm ilçeler'),...entries.map(([v,label])=>option(v,label)));district.dataset.filterKey=key}
+ district.value=entries.some(([v])=>v===old)?old:'';
+}
 function choices(select,values,label){delete select.dataset.filterKey;select.replaceChildren(option('',label));for(const v of [...new Set(values.filter(Boolean))].sort((a,b)=>a.localeCompare(b,'tr')))select.append(option(v,v==='__unknown__'?'İlçe belirsiz':v))}
 function renderCities(){const box=$('extra-cities');box.replaceChildren();for(const p of extraCities){const b=el('button',p+' ×','fav-action');b.onclick=()=>{extraCities.delete(p);renderCities();clear()};box.append(b)}}
 function resetDecisionFilters(){$('charge-features-wrap').hidden=true;$('charge-features-wrap').open=false;$('charge-type').value='';$('charge-power').value='0';$('fuel-features-wrap').hidden=true;$('fuel-features-wrap').open=false;document.querySelectorAll('[data-fuel-feature]').forEach(x=>x.checked=false);$('min-rating').value='3.5';$('min-reviews').value='50';$('museum-pass').checked=false;for(const id of ['min-rating-wrap','min-reviews-wrap','museum-pass-wrap'])$(id).hidden=true}
@@ -410,7 +433,7 @@ function molaSelection(visible,scope,total){
 }
 function fameOrder(f,scope,selectedDistrict){
  const pools=new Map(),scores=new Map();
- for(const r of scope){if(r.k!=='lezzet'||r.extraSource||r.unrated||!r.mapTarget||r.rating==null||!FAME_GROUPS.has(r.scoreGroup)||selectedDistrict&&(selectedDistrict==='__unknown__'?!!r.d:r.d!==selectedDistrict))continue;const pool=pools.get(r.p)||[];pool.push(r);pools.set(r.p,pool)}
+ for(const r of scope){if(r.k!=='lezzet'||r.extraSource||r.unrated||!r.mapTarget||r.rating==null||!FAME_GROUPS.has(r.scoreGroup)||!matchesDistrict(r,selectedDistrict))continue;const pool=pools.get(r.p)||[];pool.push(r);pools.set(r.p,pool)}
  for(const pool of pools.values()){const floor=pool.filter(r=>r.rating>=4).length>=12?4:3.8,eligible=pool.filter(r=>r.rating>=floor);if(eligible.length<5)continue;const mx=eligible.reduce((m,r)=>Math.max(m,r.reviews||1),1),M=Math.max(20,Math.min(250,Math.round(mx*.05))),C=eligible.reduce((n,r)=>n+r.rating,0)/eligible.length;for(const r of eligible){const y=r.reviews||0;scores.set(r,{score:(y*r.rating+M*C)/(y+M)*Math.log(y+10),chain:FAME_CHAINS.test(fold(r.name))})}}
  // The combined list retains ineligible rows after ranked rows; it is not the curated Neler Yenir page.
  f.sort((a,b)=>{const x=scores.get(a),y=scores.get(b);if(!x||!y)return Number(!!y)-Number(!!x);return Number(x.chain)-Number(y.chain)||y.score-x.score});return f;
@@ -452,7 +475,7 @@ function qualityOrder(f,mode,scope,selectedDistrict,pos=null){
  if(mode==='fame')return fameOrder(f,scope,selectedDistrict);
  // Lezzet templates/rehber.html: sk and WKyenile; W per source city/category and selected district, not search results.
  const maxima=new Map(),key=r=>JSON.stringify([r.p,r.scoreGroup||'']);
- if(mode==='trusted')for(const r of scope){if(r.k!=='lezzet'||selectedDistrict&&(selectedDistrict==='__unknown__'?!!r.d:r.d!==selectedDistrict))continue;const k=key(r);maxima.set(k,Math.max(maxima.get(k)||0,r.reviews||0))}
+ if(mode==='trusted')for(const r of scope){if(r.k!=='lezzet'||!matchesDistrict(r,selectedDistrict))continue;const k=key(r);maxima.set(k,Math.max(maxima.get(k)||0,r.reviews||0))}
  const score=r=>{if(r.k!=='lezzet'||r.unrated||r.rating===null||r.rating===undefined)return -1;const y=r.reviews||0,W=Math.max(50,Math.round((maxima.get(key(r))||0)*0.05));return y/(y+W)*r.rating+W/(y+W)*4};
  if(mode==='trusted')f.sort((a,b)=>score(b)-score(a));
  else if(mode==='rating')f.sort((a,b)=>(b.rating??-1)-(a.rating??-1)||(b.reviews??-1)-(a.reviews??-1));
@@ -575,7 +598,7 @@ function restoreView(state){
  type.value=state.kind;province.value=state.city;extraCities.clear();for(const p of state.cities)extraCities.add(p);renderCities();query.value=state.query;
  rows=state.rows;page=state.page;active=state.active;pinnedLoad=state.pinnedLoad;onlyFavorites=state.onlyFavorites;
  $('result-type-wrap').hidden=type.value!=='all';$('result-type').value=state.fields['result-type'];syncSortOptions(state.fields['result-type']||active);updateRoute();syncResultFilters();
- district.value=state.fields.district;syncResultFilters();category.value=state.fields.category;for(const id of ['min-rating','min-reviews','quality-sort','charge-type','charge-power'])$(id).value=state.fields[id]??(id==='charge-power'?'0':'');if(!$('quality-sort').value)$('quality-sort').value=defaultQualitySort(state.fields['result-type']||active);
+ district.value=districtNameKey(state.fields.district);syncResultFilters();category.value=state.fields.category;for(const id of ['min-rating','min-reviews','quality-sort','charge-type','charge-power'])$(id).value=state.fields[id]??(id==='charge-power'?'0':'');if(!$('quality-sort').value)$('quality-sort').value=defaultQualitySort(state.fields['result-type']||active);
  $('museum-pass').checked=state.museum;$('show-low').checked=state.low;$('low-wrap').hidden=!rows.some(r=>r.k==='gezi'&&r.lowPriority);document.querySelectorAll('[data-fuel-feature]').forEach(x=>x.checked=state.fuel.includes(x.dataset.fuelFeature));
  $('status').textContent=state.status;$('data-info-text').textContent=state.dataInfo;$('data-info').hidden=state.dataHidden;show();
 }
@@ -676,7 +699,7 @@ function checkedTrip(p){
 function applySavedFilters(){
  const f=pendingTripFilters;if(!f||!journeyMode||!rows.length)return;pendingTripFilters=null;
  const set=(id,value)=>{const e=$(id);if(typeof value==='string'&&[...e.options].some(o=>o.value===value))e.value=value};
- set('result-type',f.fields?.['result-type']);syncResultFilters();set('district',f.fields?.district);syncResultFilters();category.value='';set('category',f.fields?.category);if(f.fields?.category&&!category.value&&($('result-type').value||active)==='lezzet'){const matches=new Set(rows.filter(r=>r.k==='lezzet'&&r.cat===f.fields.category).map(r=>foodFilterGroup(r,journeyMode)));if(matches.size===1)set('category',[...matches][0])}if(f.fields?.category&&!category.value){$('trip-filter-note').textContent='Eski kategori filtresi eşleşmedi; tüm kategoriler gösteriliyor.';}else $('trip-filter-note').textContent='';syncSortOptions($('result-type').value||active);
+ set('result-type',f.fields?.['result-type']);syncResultFilters();set('district',districtNameKey(f.fields?.district));syncResultFilters();category.value='';set('category',f.fields?.category);if(f.fields?.category&&!category.value&&($('result-type').value||active)==='lezzet'){const matches=new Set(rows.filter(r=>r.k==='lezzet'&&r.cat===f.fields.category).map(r=>foodFilterGroup(r,journeyMode)));if(matches.size===1)set('category',[...matches][0])}if(f.fields?.category&&!category.value){$('trip-filter-note').textContent='Eski kategori filtresi eşleşmedi; tüm kategoriler gösteriliyor.';}else $('trip-filter-note').textContent='';syncSortOptions($('result-type').value||active);
  for(const id of ['min-rating','min-reviews','quality-sort','charge-type','charge-power'])set(id,f.fields?.[id]);
  $('museum-pass').checked=!!f.museum;$('show-low').checked=!!f.low;document.querySelectorAll('[data-fuel-feature]').forEach(x=>x.checked=Array.isArray(f.fuel)&&f.fuel.includes(x.dataset.fuelFeature));
 }
@@ -1066,8 +1089,8 @@ function syncResultFilters(){
  const savedRefs=onlyFavorites?new Set(bookmarks.map(refKey)):null;const kind=$('result-type').value||active, pool=rows.filter(r=>(!savedRefs||isSaved(r,savedRefs))&&(!kind||kind==='all'||r.k===kind)&&(!journeyMode||!routeLines||onlyFavorites||Number.isFinite(r.routeKm)));
  function sync(select,values,label){const old=select.value;const next=[...new Set(values.filter(Boolean))].sort((a,b)=>a.localeCompare(b,'tr'));const key=JSON.stringify([label,next]);if(select.dataset.filterKey!==key){choices(select,next,label);select.dataset.filterKey=key;}select.value=next.includes(old)?old:'';}
  const brand=kind==='fuel'||kind==='charge';$('category-caption').textContent=kind==='fuel'?'Akaryakıt markası':kind==='charge'?'Şarj ağı':kind==='gezi'?'Gezi kategorisi':kind==='lezzet'?'Yemek kategorisi':'Kategori / marka';
- sync(district,pool.map(r=>r.d||'__unknown__'),'Tüm ilçeler');
- const subset=pool.filter(r=>!district.value||(district.value==='__unknown__'?!r.d:r.d===district.value));
+ syncDistrictOptions(pool);
+ const subset=pool.filter(r=>matchesDistrict(r,district.value));
  sync(category,subset.map(r=>filterCategory(r,kind,journeyMode)),brand?'Tüm markalar':'Tüm kategoriler');
  $('district-wrap').hidden=journeyMode&&!routeLines;$('category-wrap').hidden=journeyMode&&(!routeLines||kind==='all'||!kind);if(journeyMode&&(kind==='all'||!kind))category.value='';for(const b of $('journey-kind-tabs').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.kind===$('result-type').value));
 }
@@ -1191,7 +1214,7 @@ function show(){
  const chargeAvailable=selectedKind==='charge'&&rows.some(r=>r.k==='charge');$('charge-features-wrap').hidden=!chargeAvailable;const chargeType=chargeAvailable?$('charge-type').value:'',chargePower=chargeAvailable?Number($('charge-power').value):0;
  const fuelAvailable=(journeyMode?selectedKind==='fuel':['fuel','all'].includes(selectedKind))&&rows.some(r=>r.k==='fuel');$('fuel-features-wrap').hidden=!fuelAvailable;const fuelFeatures=fuelAvailable?[...document.querySelectorAll('[data-fuel-feature]:checked')].map(x=>x.dataset.fuelFeature):[];
  const minRating=qualityAvailable&&!onlyFavorites?Number($('min-rating').value):0,minReviews=qualityAvailable&&!onlyFavorites?Number($('min-reviews').value):0,museumOnly=museumAvailable&&!onlyFavorites&&$('museum-pass').checked;
- const q=journeyMode?[]:fold(query.value).trim().split(/\s+/).filter(Boolean);let f=rows.filter(r=>chargeMatches(r,chargeType,chargePower)&&fuelMatches(r,fuelFeatures)&&decisionMatches(r,minRating,minReviews,museumOnly)&&(onlyFavorites||!journeyMode||!routeLines||r.routeKm!==null&&Number.isFinite(r.routeKm))&&(!$('result-type').value||r.k===$('result-type').value)&&(!onlyFavorites||(pinnedLoad&&isSaved(r,saved)))&&(onlyFavorites||!r.lowPriority||$('show-low').checked)&&(!district.value||(district.value==='__unknown__'?!r.d:r.d===district.value))&&(!category.value||filterCategory(r,selectedKind,journeyMode)===category.value)&&(!q.length||q.every(word=>fold([r.name,r.p,r.d,r.cat,types[r.k]].join(' ')).includes(word))));
+ const q=journeyMode?[]:fold(query.value).trim().split(/\s+/).filter(Boolean);let f=rows.filter(r=>chargeMatches(r,chargeType,chargePower)&&fuelMatches(r,fuelFeatures)&&decisionMatches(r,minRating,minReviews,museumOnly)&&(onlyFavorites||!journeyMode||!routeLines||r.routeKm!==null&&Number.isFinite(r.routeKm))&&(!$('result-type').value||r.k===$('result-type').value)&&(!onlyFavorites||(pinnedLoad&&isSaved(r,saved)))&&(onlyFavorites||!r.lowPriority||$('show-low').checked)&&(matchesDistrict(r,district.value))&&(!category.value||filterCategory(r,selectedKind,journeyMode)===category.value)&&(!q.length||q.every(word=>fold([r.name,r.p,r.d,r.cat,types[r.k]].join(' ')).includes(word))));
  const foodStop=journeyMode&&!!routeLines&&!onlyFavorites&&$('route-sort').value==='food-stop';
  if(foodStop){let total=0;for(const line of routeLines)for(let i=1;i<line.length;i++)total+=Math.hypot(line[i][0]-line[i-1][0],line[i][1]-line[i-1][1]);f=molaSelection(f,rows,total)}
  else if(journeyMode&&routeLines&&!onlyFavorites)f.sort((a,b)=>$('route-sort').value==='near'?a.routeKm-b.routeKm||a.routeAlong-b.routeAlong:a.routeAlong-b.routeAlong||a.routeKm-b.routeKm);else {const kind=$('result-type').value||active,select=$('quality-sort');syncSortOptions(kind);const mode=select.value;if(kind==='lezzet'&&mode==='best-food')f=bestFoodSelection(f);else if(kind==='lezzet'&&mode==='trusted'&&!category.value){const W=Math.max(250,Math.round(f.reduce((m,r)=>Math.max(m,r.reviews||0),0)*.05));const score=r=>r.unrated||r.rating==null?-1:((r.reviews||0)*r.rating+W*4)/((r.reviews||0)+W);f.sort((a,b)=>score(b)-score(a)||(b.reviews||0)-(a.reviews||0))}else qualityOrder(f,mode==='default'?(kind==='lezzet'?'trusted':active==='all'?'az':'source'):mode,rows,district.value,userPosition)}
@@ -1231,7 +1254,7 @@ function show(){
  renderFilterChips();$('page').textContent=(page+1)+' / '+pages;$('prev').disabled=page===0;$('next').disabled=page+1>=pages;$('pager').hidden=pages<=1;
 }
 function install(groups,k,p,favoriteMode,fromPinned,failures){
- resetDecisionFilters();rows=groups.flatMap(g=>g.result);active=k;page=0;syncSortOptions(k);$('quality-sort').value=defaultQualitySort(k);pinnedLoad=fromPinned;onlyFavorites=favoriteMode&&fromPinned;$('exit-favorites').hidden=!onlyFavorites;choices(district,rows.map(r=>r.d||'__unknown__'),'Tüm ilçeler');$('low-wrap').hidden=!rows.some(r=>r.k==='gezi'&&r.lowPriority);choices(category,rows.map(r=>filterCategory(r,k,journeyMode)),'Tüm kategoriler');
+ resetDecisionFilters();rows=groups.flatMap(g=>g.result);active=k;page=0;syncSortOptions(k);$('quality-sort').value=defaultQualitySort(k);pinnedLoad=fromPinned;onlyFavorites=favoriteMode&&fromPinned;$('exit-favorites').hidden=!onlyFavorites;choices(district,[],'Tüm ilçeler');$('low-wrap').hidden=!rows.some(r=>r.k==='gezi'&&r.lowPriority);choices(category,rows.map(r=>filterCategory(r,k,journeyMode)),'Tüm kategoriler');
  const totals=groups.reduce((a,g)=>({hidden:a.hidden+g.hidden,dup:a.dup+g.dup,invalid:a.invalid+g.invalid,low:a.low+g.low}),{hidden:0,dup:0,invalid:0,low:0});
  $('status').textContent=(failures.length?'Eksik kaynak: '+failures.join(', ')+'. ':'')+(fromPinned?'':'Yerel JSON: favori kaydı kapalı.');$('data-info').hidden=false;$('data-info-text').textContent='Kaynak kayıtları: '+rows.length.toLocaleString('tr-TR')+' · gizli '+totals.hidden+' · düşük öncelik '+totals.low+' · tekrar '+totals.dup+' · bozuk ad '+totals.invalid+'. Konumlar bağımsız doğrulanmış sayılmaz.'+(onlyFavorites?' Favoriler rota filtresinden bağımsız gösterilir.':'');
  updateRoute();show();
