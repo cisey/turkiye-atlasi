@@ -1,5 +1,9 @@
 # Güncel ilerleme
 
+## 24 Aralık 2026 · Yakıt planı önceliği ve paylaşım özeti
+
+`yerel-atlas.html`: Yakıt sorusu menüde ilk sırada, yakıt adaylarıyla açılışta öncelikli; yakıt dışı adaylarda ve seçili duraklarda genel öneri korunur. Yakıt modu açıldığında tüm adaylar seçilir. Hazır soru en az molalı planı, anlamlıysa daha dengeli yedekli alternatifi, WhatsApp özeti ve her ana/yedek kombinasyonunun menzil/litre tablosunu ister; doğrulanmayan şerit, sapma ve erişim bilgileri kesinleştirilmez. Kaynak veriler ve menzil/güvenlik/tolerans hesapları değişmedi. Odaklı Node sözdizimi ve arayüz durum/çıktı kontrolleri geçti; Chromium çalıştırıcısında tarayıcı ikilisi bulunmadığı için gerçek tarayıcı ve fiziksel cihaz doğrulanmadı. Dal: `yakit-plani-paylasim`. Yayın onayı bekleniyor.
+
 ## 21 Aralık 2026 · Yakıt sorusunda yedek durak ve tolerans
 
 “Yapay zekâya sor → Yakıt duraklarını planla” ekranına gelişmiş marka, hedef ve tolerans seçenekleri eklendi. Hariç markalar aday listesinden çıkarılır; ana/yedek geçişleri ve varış kontrolü, tahmini kalan km ve veri varsa litre dışa aktarılan soruda istenir. Tolerans güvenlik payını düşürmez. Atlas yakıt rotası hesaplamaz veya dışarıya otomatik istek göndermez. 360 ve 1067 px Chromium’da örnek adaylarla form ve çıktı test edildi.
