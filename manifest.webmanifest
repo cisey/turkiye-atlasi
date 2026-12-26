@@ -6,8 +6,8 @@
   "start_url": "./yerel-atlas.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0b0f17",
-  "theme_color": "#0b0f17",
+  "background_color": "#121722",
+  "theme_color": "#121722",
   "icons": [
     {
       "src": "./atlas-icon.svg",

@@ -1,5 +1,17 @@
 # Türkiye Atlası — güncel devir
 
+## 26 Aralık 2026 — Atlas ailesi tasarım sistemi v1 (taslak)
+
+- [Ortak tasarım sistemi](docs/ATLAS_DESIGN_SYSTEM.md) beş Atlas için
+  renk, font, ölçü ve yerel CSS sözleşmesini tanımlar.
+- `yerel-atlas.html`, `css/ortak.css`, `manifest.webmanifest`: ortak
+  nötr yüzeyler, mevcut kategori vurguları, 15px kart başlığı, 12px meta,
+  44px mobil kontroller; Keşfet/Yolculuk/Favoriler, tema ve veri işlevleri korunur.
+- Doğrulama: 360/390/1366 px Chromium açık/koyu, sentetik Keşfet ve
+  Yolculuk 12/12 görünüm, 0 yatay taşma / JS sayfa hatası; kabuk 2/2.
+  Dış ağ kapalı, fiziksel cihaz/canlı yayın doğrulanmadı; kaynak veriler
+  değişmedi. Dal: `atlas-theme-v1`; taban `d5dbda5`. Yayın bekliyor.
+
 ## 24 Aralık 2026 · Yakıt planı önceliği ve paylaşım özeti
 
 `yerel-atlas.html`: Yakıt sorusu menüde ilk sırada, yakıt adaylarıyla açılışta öncelikli; yakıt dışı adaylarda ve seçili duraklarda genel öneri korunur. Yakıt modu açıldığında tüm adaylar seçilir. Hazır soru en az molalı planı, anlamlıysa daha dengeli yedekli alternatifi, WhatsApp özeti ve her ana/yedek kombinasyonunun menzil/litre tablosunu ister; doğrulanmayan şerit, sapma ve erişim bilgileri kesinleştirilmez. Kaynak veriler ve menzil/güvenlik/tolerans hesapları değişmedi. Odaklı Node sözdizimi ve arayüz durum/çıktı kontrolleri geçti; Chromium çalıştırıcısında tarayıcı ikilisi bulunmadığı için gerçek tarayıcı ve fiziksel cihaz doğrulanmadı. Dal: `yakit-plani-paylasim`. Yayın onayı bekleniyor.
