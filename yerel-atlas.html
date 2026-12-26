@@ -317,8 +317,8 @@ function favoriteRaw(raw){if(raw===null)return [];if(typeof raw!=='string'||raw.
 function diskFavorites(){return favoriteRaw(localStorage.getItem(FKEY))}
 // Web Locks serialize callbacks but a background renderer's localStorage cache
 // can still be an older snapshot. A tiny same-origin IndexedDB checkpoint
-// remembers the last successful raw value and bounded predecessor digests;
-// the public localStorage/JSON backup format is unchanged. Unknown edits stop.
+// remembers the last successful raw value; a divergent snapshot is never
+// overwritten automatically. The public localStorage/JSON backup format is unchanged.
 const FDB='atlas-favorite-checkpoint-v1',FSTORE='head';
 function favoriteDB(){
  return new Promise((resolve,reject)=>{
@@ -351,7 +351,7 @@ function writeFavoriteHead(db,head,observed,prior){
   request.onsuccess=()=>{
    try{
     const actual=localStorage.getItem(FKEY);try{favoriteRaw(actual)}catch{throw favoriteConflict('Favori deposu yazım sırasında değişti. Ham kayıt ve son güvenli kopya korundu.')}
-    if(actual!==observed&&actual!==prior)throw favoriteConflict('Favoriler başka bir sekme veya sürümde değişti. Mevcut kayıt ve son güvenli kopya korundu; yedek alıp yeniden dene.');
+    if(actual!==observed)throw favoriteConflict('Favoriler başka bir sekme veya sürümde değişti. Mevcut kayıt ve son güvenli kopya korundu; yedek alıp yeniden dene.');
     localStorage.setItem(FKEY,head.raw);wrote=true;
    }catch(e){failure=e;try{tx.abort()}catch{}}
   };
@@ -378,11 +378,15 @@ async function mutateFavorites(change){
    try{favoriteRaw(localStorage.getItem(FKEY))}catch{throw favoriteConflict('Favori deposu geçersiz. Ham kayıt korunuyor; mevcut ve varsa son güvenli kopyayı yedekle.')}const db=await favoriteDB();
    try{
     let head;try{head=checkedFavoriteHead(await favoriteHead(db))}catch(e){throw favoriteConflict('Son güvenli favori kaydı okunamadı. Mevcut veri değişmedi.')}
-    const observed=localStorage.getItem(FKEY);let prior=observed,current=favoriteRaw(observed);
-    if(head&&observed!==head.raw){
-     if(!head.history.includes(await favoriteDigest(observed)))throw favoriteConflict('Favoriler başka bir sekme veya eski sürümde değişmiş. Mevcut kayıt ve son güvenli kopya korundu; iki yedeği indir.');
-     prior=head.raw;current=favoriteRaw(prior);
+    let observed=localStorage.getItem(FKEY);
+    // A prior value may be stale renderer cache or a genuine older-tab restore.
+    // Wait briefly for cache convergence; never overwrite persistent divergence.
+    for(let i=0;head&&observed!==head.raw&&i<10;i++){
+     await new Promise(resolve=>setTimeout(resolve,50));
+     observed=localStorage.getItem(FKEY);
     }
+    if(head&&observed!==head.raw)throw favoriteConflict('Favoriler başka bir sekme veya eski sürümde değişmiş. Mevcut kayıt ve son güvenli kopya korundu; iki yedeği indir.');
+    const prior=observed,current=favoriteRaw(observed);
     const next=checkedRefs({format:'atlas-local-bookmarks-v1',refs:change(current)}),raw=JSON.stringify({format:'atlas-local-bookmarks-v1',refs:next});
     if(raw.length>150000)throw Error('Favori boyutu sınırı aşıldı');
     const history=[...new Set([await favoriteDigest(prior),...(head?.history||[])])].slice(0,64);

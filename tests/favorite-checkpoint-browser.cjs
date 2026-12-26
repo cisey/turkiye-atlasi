@@ -38,8 +38,8 @@ async function download(page,expression){
    // Deterministic reproduction of stale localStorage cache under the existing Web Lock.
    // Return an actual preceding snapshot on this one renderer, without overwriting shared storage.
    await q.evaluate(initial=>{
-    const original=Storage.prototype.getItem;window.restoreGet=()=>{Storage.prototype.getItem=original};
-    Storage.prototype.getItem=function(k){return this===localStorage&&k===FKEY?initial:original.call(this,k)};
+    let staleReads=3;const original=Storage.prototype.getItem;window.restoreGet=()=>{Storage.prototype.getItem=original};
+    Storage.prototype.getItem=function(k){return this===localStorage&&k===FKEY&&staleReads-->0?initial:original.call(this,k)};
    },initial);
    try{assert.equal(await change(q,ref('B')),true)}finally{await q.evaluate(()=>restoreGet())}
    await converge(pages,['A','B','old']);assert.deepEqual(ids((await checkpoint(a)).raw),['A','B','old']);
@@ -107,6 +107,20 @@ async function download(page,expression){
    await a.evaluate(()=>reconcileFavoriteCheckpoint());
    assert.equal(await raw(a),external);assert.deepEqual(ids((await checkpoint(a)).raw),['external']);
    assert.equal(await change(a,ref('new')),true);await converge(pages,['external','new']);
+   // Real restoration of exact historical raw must preserve both versions.
+   const restoredRaw=await raw(a);
+   assert.equal(await change(a,ref('external'),true),true);await converge(pages,['new']);
+   const beforeRestore=await checkpoint(a);
+   await q.evaluate(s=>{localStorage.setItem(FKEY,s);readFavorites();refreshFavoriteUI()},restoredRaw);
+   await converge(pages,['external','new']);
+   assert.equal(await change(a,ref('must-not-overwrite')),false);
+   assert.equal(await raw(a),restoredRaw);assert.deepEqual(await checkpoint(a),beforeRestore);
+   assert.equal(await a.evaluate(()=>favoriteCheckpointConflict),true);
+   assert.deepEqual(ids(await download(a,()=>exportFavorites())),['external','new']);
+   assert.equal(await download(a,()=>exportFavoriteCheckpoint()),beforeRestore.raw);
+   await a.evaluate(()=>reconcileFavoriteCheckpoint());
+   assert.equal(await raw(a),restoredRaw);
+   assert.deepEqual(ids((await checkpoint(a)).raw),['external','new']);
    // Import using the original v1 format, duplicate references don't multiply.
    await a.evaluate(()=>openFavorites());
    await a.locator('#import-favs').setInputFiles({name:'synthetic.json',mimeType:'application/json',buffer:Buffer.from(rawValue([ref('external'),ref('extra'),ref('extra')]))});
