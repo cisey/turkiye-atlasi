@@ -1,5 +1,11 @@
 # Türkiye Atlası — güncel devir
 
+## 26 Aralık 2026 — Denetimde kalan teknik bulgular (taslak)
+
+- [G01–G15 durum matrisi](docs/AUDIT_FOLLOWUP_20261226.md). Önceki P1 ve çoklu sekme favori/görünüm yamaları `2c9bdb9` tabanında yayında, korunuyor.
+- Kalan tür/yerel anahtar/rota-bekçi, ilçe kapsam/elle il, aktif konum temizliği, ilk açılış gizliliği, UTF-8 favori, harita geçişleri, ek yemek şeması ve akış sınırları. Pinned Yemek 174.276 + 34 = 174.310; kaynak sürümü değişmedi.
+- Windows Chromium odaklı denetim, P1/GPS, 64 favori yarış çifti ve 360/390/430/1280 kabuk kontrolleri geçti. Dal `audit-followup-20261227`, yayın yok; CI ve kullanıcı onayı beklenir.
+
 ## 26 Aralık 2026 — Atlas ailesi tasarım sistemi v1 (taslak)
 
 - [Ortak tasarım sistemi](docs/ATLAS_DESIGN_SYSTEM.md) beş Atlas için

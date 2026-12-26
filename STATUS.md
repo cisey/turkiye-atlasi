@@ -1,5 +1,11 @@
 # Güncel ilerleme
 
+## 26 Aralık 2026 — G03–G15 bağımsız denetim düzeltmeleri (taslak)
+
+- Taban `2c9bdb9` (P1 ve mobil/çoklu sekme favori güvenliği yayında). [Ayrıntılı bulgu/test matrisi](docs/AUDIT_FOLLOWUP_20261226.md). `yerel-atlas.html`, kaynak sözleşmesi/denetleyicisi, mevcut test ve CI; kaynak revizyonları, veri dosyaları, favori kimlikleri ve üretim yayın kilidi değişmedi.
+- Yerel Chromium: tür/yerel dosya özeti/uzak yedek/OSRM yanlış rota/sıra/manuel il/kapsam/GPS uç temizliği/açılış/500 uzun favori/Leaflet/akış iptali geçti; önceki P1 3/3, favori checkpoint ve 64 eşzamanlı çift, 360/390/430/1280 kabuk geçti. Yerel Git pininden 81 il, 174.310 satır (174.276 ana/34 ek), şema+ID hatası 0.
+- Dış ağ yok, gerçek servis ve fiziksel cihaz doğrulanmadı. Ayrı dal `audit-followup-20261227`; CI sonucu ve kullanıcı yayın onayı bekleniyor.
+
 ## 26 Aralık 2026 — Mobil/masaüstü CI ve çoklu sekme favoriler (taslak)
 
 - Keşfet ilk yüklemede gerçek masaüstü ızgarasını açar. Harita, önceki onaylı üstte yerleşimi korur; eski sağda olma testi güncellenir. Dar CSS ekranında seçili masaüstü tercihi saklanır fakat taşmayı önleyen kompakt görünüm kullanılır; genişleyince masaüstü geri gelir. Kısa mobil kartta kategori ve 15px başlık aynı akışta, 12px ikincil veri ve 44px dokunma hedefleri korunur, uzun başlık satır kırabilir. 84px kısa kart sınırı korunur.

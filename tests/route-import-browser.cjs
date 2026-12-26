@@ -20,7 +20,7 @@ async function fixture(context,requests){
   if(url.hostname==='router.project-osrm.org'){
    const coords=decodeURIComponent(url.pathname.split('/').at(-1)).split(';').map(p=>p.split(',').map(Number));
    requests.push(coords);
-   return route.fulfill({json:{code:'Ok',waypoints:coords.map(()=>({distance:0})),routes:[{distance:10000,duration:600,geometry:line(coords),legs:[]}]},headers:{'access-control-allow-origin':'*'}});
+   return route.fulfill({json:{code:'Ok',waypoints:coords.map(location=>({distance:0,location})),routes:[{distance:10000,duration:600,geometry:line(coords),legs:[]}]},headers:{'access-control-allow-origin':'*'}});
   }
   if(url.hostname==='raw.githubusercontent.com'&&url.pathname.includes('/yemek/')&&/\/data\/iller\/[^/]+\.json$/.test(url.pathname)){
    const il=decodeURIComponent(url.pathname.split('/').pop().replace('.json',''));

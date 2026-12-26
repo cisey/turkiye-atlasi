@@ -3,8 +3,8 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const origin='https://cisey.github.io/turkiye-atlasi/';
 (async()=>{
- for(const engine of [chromium,webkit]){
-  const browser=await engine.launch();
+ for(const engine of process.env.ATLAS_BROWSER_ONLY==="chromium"?[chromium]:[chromium,webkit]){
+  const browser=await engine.launch(engine===chromium&&process.env.ATLAS_CHROMIUM_EXE?{executablePath:process.env.ATLAS_CHROMIUM_EXE}:{});
   try{
    for(const width of [360,390,430,1280]){
     const context=await browser.newContext({viewport:{width,height:800},serviceWorkers:'block'});
@@ -31,7 +31,7 @@ const origin='https://cisey.github.io/turkiye-atlasi/';
     assert.equal(await page.locator('html').getAttribute('data-layout'),expected);
     assert.equal(await page.locator('#layout-'+expected).getAttribute('aria-pressed'),'true');
     if(width===1280){
-     await page.locator('.record-card').first().waitFor();
+     if(await page.locator('#load').isVisible())await page.locator('#load').click();await page.locator('.record-card').first().waitFor();
      assert.ok(await page.locator('main').evaluate(e=>e.getBoundingClientRect().width>850),'desktop must use available width');
      assert.ok(await page.locator('#cards').evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length>=2),'desktop cards must use multiple columns');
      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'desktop overflow');
@@ -56,7 +56,7 @@ const origin='https://cisey.github.io/turkiye-atlasi/';
      await page.reload();
      assert.equal(await page.locator('html').getAttribute('data-layout-choice'),'desktop');
      assert.equal(await page.locator('html').getAttribute('data-layout'),'mobile');
-     await page.locator('.record-card').first().waitFor();
+     if(await page.locator('#load').isVisible())await page.locator('#load').click();await page.locator('.record-card').first().waitFor();
      const cardHeight=()=>page.locator('.record-card').first().evaluate(e=>e.getBoundingClientRect().height);
      const desktopNarrow=await cardHeight();
      await page.setViewportSize({width:1280,height:800});await page.waitForFunction(()=>document.documentElement.dataset.layout==='desktop');
@@ -77,7 +77,7 @@ const origin='https://cisey.github.io/turkiye-atlasi/';
     await page.locator('#jump-explore').waitFor({state:'visible'});
     assert.equal(await page.locator('html').getAttribute('data-tema'),theme);
     if(engine===chromium&&width===390){
-     await page.locator('.record-card').first().waitFor();
+     if(await page.locator('#load').isVisible())await page.locator('#load').click();await page.locator('.record-card').first().waitFor();
      assert.equal(await page.locator('#type').inputValue(),'lezzet');
      const sortValues=()=>page.locator('#quality-sort option').evaluateAll(opts=>opts.map(o=>o.value));
      assert.deepEqual(await sortValues(),['trusted','nearest','rating','reviews']);
@@ -103,7 +103,7 @@ const origin='https://cisey.github.io/turkiye-atlasi/';
      await page.locator('#filter-toggle').click();await page.locator('#min-rating').selectOption('4.9');
      assert.equal(await page.locator('.record-card').count(),0);
      await page.locator('#active-filters button').filter({hasText:'4,9+'}).click();
-     await page.locator('.record-card').first().waitFor();
+     if(await page.locator('#load').isVisible())await page.locator('#load').click();await page.locator('.record-card').first().waitFor();
      await page.locator('#filter-toggle').click();
      await page.locator('#province').selectOption('Sakarya');await page.waitForFunction(()=>active==='lezzet'&&rows[0]?.p==='Sakarya');
      await page.locator('#province').selectOption('Gaziantep');await page.waitForFunction(()=>active==='lezzet'&&rows[0]?.p==='Gaziantep');

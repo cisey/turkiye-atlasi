@@ -42,13 +42,13 @@ Yolculuklar ve favoriler tarayıcıda saklanır; aynı Chrome veya Google hesab�
 - **Rota yakınlığı kuş uçuşudur.** Yolun karşı tarafındaki bir istasyon haritada yakın görünse de araçla sapma daha uzun olabilir. Kaynak koordinatları doğrulanmış giriş noktası değildir; özellikle gitmeden önce giriş, çalışma saati ve şarj bilgilerini kontrol et.
 - Rota süreleri tahmindir; canlı trafik içermez. İl ve ilçe geçişleri [Topografya sınır verisi](https://github.com/topografya/veri/tree/v2026.10.0) üzerinden yaklaşık olarak hesaplanır.
 - Rota isteğinde seçilen noktalar [OSRM](https://project-osrm.org/) veya, yalnız ilgili düğmeye basıldığında, [Valhalla’nın FOSSGIS demo servisine](https://valhalla.github.io/valhalla/#demo-server) gider. [Valhalla servis bildirimi](https://github.com/valhalla/valhalla/discussions/6624). GPS isteğe bağlıdır; yedekler hassas konum içerebilir.
-- Harita © [OpenStreetMap katkıcıları](https://www.openstreetmap.org/copyright), [Leaflet](vendor/LEAFLET-LICENSE.txt) ile gösterilir. Kaynak verileri sürüm sabitlenerek talep üzerine okunur; bir kaydın görünmesi benzersiz veya fiziksel olarak doğrulanmış olduğu anlamına gelmez. [Kaynak sürümleri ve ham envanter](docs/contracts/existing-sources-v1.json).
+- Harita © [OpenStreetMap katkıcıları](https://www.openstreetmap.org/copyright), [Leaflet](vendor/LEAFLET-LICENSE.txt) ile gösterilir. İlk açılışta dış kaynak isteği yapılmaz. Kayıtları göster veya atlas/il seçimiyle sürümü sabitlenmiş kaynak verileri okunur; bir kaydın görünmesi benzersiz veya fiziksel olarak doğrulanmış olduğu anlamına gelmez. [Kaynak sürümleri ve ham envanter](docs/contracts/existing-sources-v1.json).
 - Uyumlu tarayıcılarda ana ekrana kurulabilir. Uygulama kabuğu çevrimdışı açılabilir; yeni rota, harita döşemeleri ve yeni veri yüklemeleri internet gerektirir.
 
 ## Geliştirme
 
 Uygulama GitHub Pages üzerinde statik olarak, `main` dalından yayımlanır. [`index.html`](index.html) giriş noktasıdır; aktif arayüz [`yerel-atlas.html`](yerel-atlas.html) dosyasındadır.
 
-**[Güncel devir notları](DEVIR.md)** · [Çalışma geçmişi](STATUS.md) · [Geliştirme kuralları](AGENTS.md) · [Mimari](ARCHITECTURE.md) · [Yol haritası](ROADMAP.md) · [GitHub Actions](https://github.com/cisey/turkiye-atlasi/actions)
+**[Bağımsız denetim düzeltmeleri](docs/AUDIT_FOLLOWUP_20261226.md)** · **[Güncel devir notları](DEVIR.md)** · [Çalışma geçmişi](STATUS.md) · [Geliştirme kuralları](AGENTS.md) · [Mimari](ARCHITECTURE.md) · [Yol haritası](ROADMAP.md) · [GitHub Actions](https://github.com/cisey/turkiye-atlasi/actions)
 
 - [Atlas ailesi tasarım sistemi v1](docs/ATLAS_DESIGN_SYSTEM.md) — ortak tema, tipografi ve bileşen ölçüleri.
