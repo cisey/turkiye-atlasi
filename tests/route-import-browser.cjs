@@ -136,6 +136,39 @@ async function save(page,name){
     await page.locator('#start-name').fill('Eski arama');await importFile(page,line(A));await page.waitForTimeout(400);await endpointCheck(page,A);
     await page.locator('#jump-favorites').click();assert.equal(await page.evaluate(()=>localStorage.getItem(FKEY)),favRaw);
     await page.locator('#jump-route').click();await endpointCheck(page,A);
+    // Hold native geolocation callbacks in a synthetic queue. A/B imports share labels:
+    // neither stale success nor stale error may replace the new plan or a newer GPS UI state.
+    await page.evaluate(()=>{
+      window.heldGPS=[];
+      Object.defineProperty(navigator.geolocation,'getCurrentPosition',{configurable:true,value:(ok,err)=>window.heldGPS.push({ok,err})});
+    });
+    await page.locator('#route-gps').click();await page.waitForFunction(()=>heldGPS.length===1);
+    await importFile(page,line(B));await endpointCheck(page,B);
+    assert.equal(await page.locator('#route-gps').isDisabled(),false);
+    await page.locator('#route-gps').click();await page.waitForFunction(()=>heldGPS.length===2);
+    await page.evaluate(()=>heldGPS[0].ok({coords:{latitude:40.05,longitude:30.05}}));
+    assert.deepEqual(await page.evaluate(()=>tripEndpoints()),B);
+    assert.equal(await page.locator('#route-gps').isDisabled(),true);
+    assert.match(await page.locator('#start-selected').textContent(),/Konum alınıyor/);
+    await importFile(page,line(A));await endpointCheck(page,A);
+    await page.evaluate(()=>heldGPS[1].err({code:1,message:'Synthetic denied'}));
+    await endpointCheck(page,A);assert.equal(await page.locator('#route-gps').isDisabled(),false);
+    // Current GPS remains usable, not just ignored unconditionally.
+    await page.locator('#route-gps').click();await page.waitForFunction(()=>heldGPS.length===3);
+    await page.evaluate(()=>heldGPS[2].ok({coords:{latitude:40.05,longitude:30.05}}));
+    assert.equal(await page.evaluate(()=>routeLines),null);
+    assert.equal(await page.evaluate(()=>importedEndpoints),null);
+    assert.equal(await page.locator('#start-name').inputValue(),'Mevcut konumum');
+    assert.equal(await page.locator('#route-start').inputValue(),'40.050000, 30.050000');
+    await page.locator('#route-gps').click();await page.waitForFunction(()=>heldGPS.length===4);
+    const errorText=await page.evaluate(()=>{const e={code:1,message:'Synthetic denied'};heldGPS[3].err(e);return gpsError(e)});
+    assert.equal(await page.locator('#start-selected').textContent(),errorText);
+    // A pending map pick must not survive a successful import; use the actual input
+    // handler directly to cover the case where a programmatic picker keeps the map open.
+    await page.evaluate(()=>{streetPick='end';$('street-note').textContent='Sentetik eski harita seçimi'});
+    await page.locator('#route-file').setInputFiles({name:'route.geojson',mimeType:'application/geo+json',buffer:Buffer.from(JSON.stringify(line(B)))});
+    await page.waitForFunction(()=>routeLabel==='İçe aktarılan rota');await endpointCheck(page,B);
+    assert.equal(await page.evaluate(()=>streetPick),'');assert.doesNotMatch(await page.locator('#street-note').textContent(),/Sentetik eski harita seçimi/);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     assert.deepEqual(errors,[]);
     console.log(width,'route import and continuity regression PASS');
