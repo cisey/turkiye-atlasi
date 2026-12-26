@@ -1,5 +1,12 @@
 # Güncel ilerleme
 
+## 26 Aralık 2026 — Mobil/masaüstü CI ve çoklu sekme favoriler (taslak)
+
+- Keşfet ilk yüklemede gerçek masaüstü ızgarasını açar. Harita, önceki onaylı üstte yerleşimi korur; eski sağda olma testi güncellenir. Dar CSS ekranında seçili masaüstü tercihi saklanır fakat taşmayı önleyen kompakt görünüm kullanılır; genişleyince masaüstü geri gelir. Kısa mobil kartta kategori ve 15px başlık aynı akışta, 12px ikincil veri ve 44px dokunma hedefleri korunur, uzun başlık satır kırabilir. 84px kısa kart sınırı korunur.
+- Web Locks altında özel IndexedDB son başarılı favori kopyası ve son 64 önceki özet: aynı kaynaklı gecikmiş localStorage önbelleğinde son güvenli liste kullanılır. Mevcut v1 localStorage ve JSON yedeği biçimi değişmez; kaynak veriler, kişisel veriler veya favoriler uzak servise gönderilmez. Başarısız işlem kendi değişmemiş aynasını geri alır; belirsiz/dışarıdan değiştirilmiş kayıt, bozuk veri ve desteklenmeyen/değişiklik engellenen depolamada yazım durur. Mevcut ve son güvenli kopya ayrı yedeklenebilir; geçerli yerel kayıt ancak kullanıcı güvenli kopyayı indirip açıkça onaylarsa yeniden temel alınır.
+- Gerçek Chromium 360/390/430/1280 mevcut kabuk kontrolleri, önceki P1 rota testleri 390/1366 + bozuk plan ve favori güvenlik testi (eski v1 taşıma, gecikmiş önbellek, 64 eşzamanlı çift, tekrarlı ekleme, temizleme/yedekten ekleme, iptal/engellenen yazım, çakışma/iki yedek) geçti. Test verileri sentetik, harici ağ yok. Linux GitHub CI ve WebKit sonucu ayrı doğrulanacak.
+- Ayrı yığılmış dal `fix/atlas-browser-ci`, taban PR #6 `1a9d77d`; önce P1 birleştirme/onay süreci, yayın yok.
+
 ## 26 Aralık 2026 — Rota içe aktarma ve süreklilik (taslak)
 
 - Bağımsız denetimdeki P1-01/P1-02 için `yerel-atlas.html`: başarılı GPX/GeoJSON açılışında dosyadan gerçek uçlar, etiketler, işaretçiler ve navigasyon yenilenir; uç kaynağı planla saklanır. Eski açıkça içe aktarılmış planlarda uçlar çizgiden geri kazanılır. İptal/geçersiz dosya önceki planı değiştirmez. Önceki GPS başarı/hata geri dönüşleri ve bekleyen harita seçimi yeni dosya uçlarını değiştiremez.
