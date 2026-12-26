@@ -47,7 +47,7 @@ def inspect(root, spec):
     files = sorted(root.glob(spec["path"]))
     counts = Counter()
     samples = []
-    records = 0
+    main_records = extra_records = 0
     def record_errors(errors, filename=None, index=None):
         counts.update(errors)
         if errors and len(samples) < 20:
@@ -66,19 +66,43 @@ def inspect(root, spec):
             if errors:
                 record_errors(errors, path.name)
                 continue
-            data = data[rule["rows"]]
-        if not isinstance(data, list):
-            record_errors(["root_not_array"], path.name)
-            continue
-        for index, row in enumerate(data):
-            records += 1
+            main = data[rule["rows"]]
+            if not isinstance(main, list):
+                record_errors(["root_not_array"], path.name)
+                continue
+            extra = []
+            for key in rule.get("extra_rows", []):
+                if key not in data:
+                    continue
+                if not isinstance(data[key], list):
+                    record_errors(["invalid:" + key], path.name)
+                    continue
+                extra.extend(data[key])
+        else:
+            if not isinstance(data, list):
+                record_errors(["root_not_array"], path.name)
+                continue
+            main, extra = data, []
+        main_records += len(main)
+        extra_records += len(extra)
+        seen_ids = set()
+        for index, row in enumerate(main + extra):
             errors = object_errors(row, spec["required"], spec["optional"])
+            if "id" in spec["required"] and isinstance(row, dict) and field_ok(row.get("id"), spec["required"]["id"]) and isinstance(row["id"], (str, int)):
+                ident = row["id"]
+                if ident in seen_ids:
+                    errors.append("duplicate_id")
+                seen_ids.add(ident)
             record_errors(errors, path.name, index)
-    # Exact count applies to the pinned snapshot; future source revisions require review.
-    if records != spec["baseline_records"]:
+    # Main and extra arrays use independently reviewed pinned counts.
+    if main_records != spec["baseline_records"]:
         record_errors(["baseline_count_changed"])
-    return {"files": len(files), "records": records, "errors": dict(sorted(counts.items())),
-            "sample_locations": samples, "schema_ok": not counts, "publication_allowed": False}
+    if "baseline_extra_records" in spec and extra_records != spec["baseline_extra_records"]:
+        record_errors(["baseline_extra_count_changed"])
+    return {"files": len(files), "records": main_records + extra_records,
+            "main_records": main_records, "extra_records": extra_records,
+            "errors": dict(sorted(counts.items())), "sample_locations": samples,
+            "schema_ok": not counts, "publication_allowed": False}
 
 def main():
     parser = argparse.ArgumentParser()

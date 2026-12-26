@@ -51,6 +51,18 @@ class ContractTests(unittest.TestCase):
             self.assertEqual(len(spec["ref"]),40)
             self.assertFalse(set(spec["required"]) & set(spec["optional"]))
 
+    def test_lezzet_extra_rows_count_and_validate_combined_ids(self):
+        spec = dict(self.spec, root={"required":{"I":{"types":["array"]}}, "other_keys":["ek"], "rows":"I", "extra_rows":["ek"]},
+                    required={"id":{"types":["string"],"nonblank":True}, "name":{"types":["string"],"nonblank":True}})
+        self.write({"I":[{"id":"a","name":"Main"}],"ek":[{"id":"a","name":"Extra"},{"id":"b","name":5}]})
+        result=inspect(self.root,spec)
+        self.assertEqual((result["records"],result["main_records"],result["extra_records"]),(3,1,2))
+        self.assertEqual(result["errors"],{"duplicate_id":1,"invalid:name":1})
+        self.write({"I":[{"id":"a","name":"Main"}],"ek":{}})
+        self.assertIn("invalid:ek",inspect(self.root,spec)["errors"])
+        spec["baseline_extra_records"]=1
+        self.assertIn("baseline_extra_count_changed",inspect(self.root,spec)["errors"])
+
     def test_bad_document(self):
         spec = dict(self.spec, root={"required":{"I":{"types":["array"]}}, "other_keys":[], "rows":"I"})
         self.write({"I":"not an array"})

@@ -312,6 +312,7 @@
       "path": "data/iller/*.json",
       "files": 81,
       "baseline_records": 174276,
+      "baseline_extra_records": 34,
       "root": {
         "required": {
           "schema_version": {
@@ -343,7 +344,8 @@
           "rehberler",
           "slug"
         ],
-        "rows": "I"
+        "rows": "I",
+        "extra_rows": ["ek"]
       },
       "required": {
         "id": {
