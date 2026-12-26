@@ -130,6 +130,8 @@ jobs:
               fi
             done
           done
+          node tests/route-import-browser.cjs
+          node tests/favorite-checkpoint-browser.cjs
           node tests/live-shell-browser.cjs
           node tests/browser.cjs
           node tests/discovery-browser.cjs
