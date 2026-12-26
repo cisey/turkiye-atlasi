@@ -50,3 +50,5 @@ Yolculuklar ve favoriler tarayıcıda saklanır; aynı Chrome veya Google hesab�
 Uygulama GitHub Pages üzerinde statik olarak, `main` dalından yayımlanır. [`index.html`](index.html) giriş noktasıdır; aktif arayüz [`yerel-atlas.html`](yerel-atlas.html) dosyasındadır.
 
 **[Güncel devir notları](DEVIR.md)** · [Çalışma geçmişi](STATUS.md) · [Geliştirme kuralları](AGENTS.md) · [Mimari](ARCHITECTURE.md) · [Yol haritası](ROADMAP.md) · [GitHub Actions](https://github.com/cisey/turkiye-atlasi/actions)
+
+- [Atlas ailesi tasarım sistemi v1](docs/ATLAS_DESIGN_SYSTEM.md) — ortak tema, tipografi ve bileşen ölçüleri.
