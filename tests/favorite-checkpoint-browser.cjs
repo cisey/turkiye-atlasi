@@ -125,6 +125,30 @@ async function download(page,expression){
    await a.evaluate(()=>openFavorites());
    await a.locator('#import-favs').setInputFiles({name:'synthetic.json',mimeType:'application/json',buffer:Buffer.from(rawValue([ref('external'),ref('extra'),ref('extra')]))});
    await converge(pages,['external','extra','new']);
+   // Import opens a fixture view with blocked source loading; restore only the
+   // synthetic pinned-load gate before exercising direct toggleFavorite calls.
+   await a.evaluate(()=>{pinnedLoad=true});
+   // Adoption preserves the exact valid restored bytes, including formatting.
+   const pretty=JSON.stringify({format:'atlas-local-bookmarks-v1',refs:[ref('pretty')]},null,2);
+   await q.evaluate(s=>{localStorage.setItem(FKEY,s);readFavorites();refreshFavoriteUI()},pretty);
+   await converge(pages,['pretty']);
+   assert.equal(await change(a,ref('blocked-pretty')),false);
+   await download(a,()=>exportFavoriteCheckpoint());
+   await a.evaluate(()=>reconcileFavoriteCheckpoint());
+   assert.equal(await raw(a),pretty);assert.equal((await checkpoint(a)).raw,pretty);
+   assert.equal(await change(a,ref('after-pretty')),true);await converge(pages,['after-pretty','pretty']);
+   // Missing legacy key is an explicit empty list, not a fabricated raw write.
+   await q.evaluate(()=>{localStorage.removeItem(FKEY);readFavorites();refreshFavoriteUI()});await converge(pages,[]);
+   assert.equal(await change(a,ref('blocked-null')),false);
+   await download(a,()=>exportFavoriteCheckpoint());await a.evaluate(()=>reconcileFavoriteCheckpoint());
+   assert.equal(await raw(a),null);assert.equal((await checkpoint(a)).raw,null);
+   // A subsequent old restoration must preserve the adopted empty checkpoint;
+   // its downloadable representation remains a valid v1 empty JSON document.
+   await q.evaluate(s=>{localStorage.setItem(FKEY,s);readFavorites();refreshFavoriteUI()},pretty);await converge(pages,['pretty']);
+   assert.equal(await change(a,ref('blocked-empty')),false);
+   assert.deepEqual(ids(await download(a,()=>exportFavoriteCheckpoint())),[]);
+   await q.evaluate(()=>{localStorage.removeItem(FKEY);readFavorites();refreshFavoriteUI()});await converge(pages,[]);
+   assert.equal(await change(a,ref('after-null')),true);await converge(pages,['after-null']);
    const safe=await checkpoint(a);await a.evaluate(()=>localStorage.setItem(FKEY,'broken-json'));
    assert.equal(await change(a,ref('never-corrupt')),false);assert.equal(await raw(a),'broken-json');
    assert.deepEqual(await checkpoint(a),safe);

@@ -337,7 +337,7 @@ function favoriteHead(db){
 }
 function checkedFavoriteHead(head){
  if(head===null)return null;
- if(head?.version!==1||typeof head.raw!=='string'||!Array.isArray(head.history)||head.history.length>64||head.history.some(h=>typeof h!=='string'||!/^[a-f0-9]{64}$/.test(h)))throw Error('Son güvenli favori kaydı okunamadı.');
+ if(head?.version!==1||(head.raw!==null&&typeof head.raw!=='string')||!Array.isArray(head.history)||head.history.length>64||head.history.some(h=>typeof h!=='string'||!/^[a-f0-9]{64}$/.test(h)))throw Error('Son güvenli favori kaydı okunamadı.');
  favoriteRaw(head.raw);return head;
 }
 async function favoriteDigest(raw){
@@ -403,7 +403,7 @@ function renderFavoriteGroups(){$('export-favs-checkpoint').hidden=!favoriteChec
 function exportFavorites(){readFavorites();renderFavoriteGroups();let data=JSON.stringify({format:'atlas-local-bookmarks-v1',refs:bookmarks},null,2),filename='turkiye-atlasi-favoriler.json';if(storageBlocked){try{const raw=localStorage.getItem(FKEY);if(raw===null)throw Error('Kayıt yok');data=raw;filename='turkiye-atlasi-favoriler-ham-yedek.json'}catch{alert('Favori deposu okunamadı; yedek oluşturulamadı.');return}}downloadFavoriteRaw(data,filename)}
 function downloadFavoriteRaw(data,filename){const blob=new Blob([data],{type:'application/json'});const u=URL.createObjectURL(blob),a=el('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),10000)}
 async function exportFavoriteCheckpoint(){
- try{const db=await favoriteDB();try{const head=checkedFavoriteHead(await favoriteHead(db));if(!head)throw Error('Güvenli kopya yok.');downloadFavoriteRaw(head.raw,'turkiye-atlasi-favoriler-son-guvenli.json');favoriteCheckpointExported=await favoriteDigest(head.raw);renderFavoriteGroups()}finally{db.close()}}
+ try{const db=await favoriteDB();try{const head=checkedFavoriteHead(await favoriteHead(db));if(!head)throw Error('Güvenli kopya yok.');downloadFavoriteRaw(head.raw??JSON.stringify({format:'atlas-local-bookmarks-v1',refs:[]}),'turkiye-atlasi-favoriler-son-guvenli.json');favoriteCheckpointExported=await favoriteDigest(head.raw);renderFavoriteGroups()}finally{db.close()}}
  catch(e){alert('Güvenli kopya indirilemedi. Mevcut veri korunuyor. '+String(e.message))}
 }
 async function reconcileFavoriteCheckpoint(){
@@ -413,8 +413,10 @@ async function reconcileFavoriteCheckpoint(){
   await navigator.locks.request(FKEY,async()=>{
    const db=await favoriteDB();try{
     const saved=checkedFavoriteHead(await favoriteHead(db));if(!saved||await favoriteDigest(saved.raw)!==favoriteCheckpointExported){favoriteCheckpointExported=false;throw Error('Son güvenli kopya değişti; önce tekrar indir.')}
-    const observed=localStorage.getItem(FKEY),refs=favoriteRaw(observed);
-    const head={version:1,raw:JSON.stringify({format:'atlas-local-bookmarks-v1',refs}),history:[await favoriteDigest(observed)]};
+    const observed=localStorage.getItem(FKEY);favoriteRaw(observed);
+    // Keep exact bytes (or an absent key). A normalized reserialization would
+    // leave the unmodified mirror permanently divergent after adoption.
+    const head={version:1,raw:observed,history:[await favoriteDigest(observed)]};
     await new Promise((resolve,reject)=>{
      const tx=db.transaction(FSTORE,'readwrite'),request=tx.objectStore(FSTORE).put(head,'current');
      request.onsuccess=()=>{if(localStorage.getItem(FKEY)!==observed)tx.abort()};
