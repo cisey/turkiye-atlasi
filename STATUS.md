@@ -1,5 +1,14 @@
 # Güncel ilerleme
 
+## 26 Aralık 2026 — Rota içe aktarma ve süreklilik (taslak)
+
+- Bağımsız denetimdeki P1-01/P1-02 için `yerel-atlas.html`: başarılı GPX/GeoJSON açılışında dosyadan gerçek uçlar, etiketler, işaretçiler ve navigasyon yenilenir; uç kaynağı planla saklanır. Eski açıkça içe aktarılmış planlarda uçlar çizgiden geri kazanılır. İptal/geçersiz dosya önceki planı değiştirmez.
+- Parçaların verilen sırada yaklaşık 2 m birleşme toleransı içinde kesintisiz olması gerekir. Küçük yuvarlama farkı aynı uç noktasına alınır; daha büyük boşlukta rota reddedilir, yakıt toplamı üretilmez. Boşluğu sürüş yolu varsayımıyla doldurmaz.
+- `tests/route-import-browser.cjs` (mevcut shell CI): gerçek Chromium 390/1366 px, sentetik A→B rota, OSRM yanıtı/isteği, kayıtlı ve eski plan, ters yön, geçerli/kopuk GPX ve GeoJSON, favoriler, iptal, sıfır uzunluk ve korunmuş bozuk kayıt. Yeni hedefli üç senaryo geçti; dış ağ yok. Mevcut shell 2/2 ve Node sözleşme/okuyucu/görünüm kontrolleri geçti.
+- LF korumalı Windows taban ve aday testlerinde 223 testin 217'si başarılı, aynı 6 platform hatası (POSIX resource/bağlantı ayrıcalığı/SQLite dosya kilidi), yeni başarısızlık yok. Eski canlı kabuk testindeki kart yüksekliği, harita konumu ve çoklu sekme favori yarışı tabanda da yeniden üretildi; bu kapsamda değiştirilmedi. WebKit/fiziksel cihaz/canlı yönlendirme doğrulanmadı.
+- Kaynak yer verisi, görünüm/CSS ve diğer depolar değişmedi. Ayrı dal `fix/imported-route-safety`, taban `97b40f0`; yayın bekliyor. Önceden yanlış uçlarla yeniden hesaplanmış ve dosya kökeni kaybolmuş kayıtlar otomatik tahmin edilmez; rota dosyasını yeniden açmak gerekir.
+
+
 ## 26 Aralık 2026 — Atlas ailesi tasarım sistemi v1 (taslak)
 
 - [Ortak tasarım sistemi](docs/ATLAS_DESIGN_SYSTEM.md) beş Atlas için
