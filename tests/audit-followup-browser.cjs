@@ -42,11 +42,10 @@ async function fileLoad(p,doc){
  const ctx=await browser.newContext({viewport:{width:390,height:840},serviceWorkers:'block'});await setup(ctx,external,()=>routeBad);
  try{
   const p=await open(ctx,errors);
-  await p.waitForTimeout(350);
-  assert.deepEqual(external,[],'first root launch must not contact external providers');
-  assert.equal(await p.locator('#load').isVisible(),true);
-  await p.locator('#load').click();await p.waitForFunction(()=>active==='lezzet'&&rows.length===1);
-  assert.ok(external.includes('raw.githubusercontent.com'));console.log('G10 explicit load PASS');
+  await p.waitForFunction(()=>active==='lezzet'&&rows.length===1&&!request);
+  assert.deepEqual(external,['raw.githubusercontent.com'],'first root launch loads only selected food data');
+  assert.equal(await p.locator('#load').isVisible(),false);
+  console.log('G10 automatic selected default load PASS');
   const typed=await p.evaluate(()=>{
    const r={il:'Gaziantep',ic:'Merkez',n:'Sentetik',m:'OP',e:37.05,b:37.4,f:[]};
    const doc=[{...r,tur:'sarj'},r,{...r,tur:'yakit'}],a=adapt([doc],'fuel','Gaziantep');
@@ -90,13 +89,13 @@ async function fileLoad(p,doc){
   const activeRaw=await p.evaluate(()=>localStorage.getItem(TRIPKEY));
   const restoreExternal=[],restore=await browser.newContext({viewport:{width:1366,height:840},serviceWorkers:'block'});
   await setup(restore,restoreExternal,()=>false);await restore.addInitScript(raw=>localStorage.setItem('atlas-trip-v1',raw),activeRaw);
-  try{const restored=await open(restore,errors);await restored.waitForTimeout(400);assert.deepEqual(restoreExternal,[]);assert.equal(await restored.evaluate(()=>!!routeLines),true)}
+  try{const restored=await open(restore,errors);await restored.waitForFunction(()=>active==='lezzet'&&!request);assert.deepEqual(restoreExternal,['raw.githubusercontent.com']);assert.equal(await restored.evaluate(()=>!!routeLines),true)}
   finally{await restore.close()}
   await p.locator('#route-clear').click();
   const cleared=await p.evaluate(()=>JSON.parse(localStorage.getItem(TRIPKEY)));
   assert.deepEqual([cleared.start,cleared.end,cleared.startName,cleared.endName,cleared.lines,cleared.importedEndpoints,cleared.stops],['','','','',null,null,[]]);
   assert.equal(await p.evaluate(()=>localStorage.getItem(TRIPLIST)),saved);
-  external.length=0;await p.reload();await p.waitForTimeout(350);assert.deepEqual(external,[]);console.log('G09 active coordinate erase and G10 reload PASS');
+  external.length=0;await p.reload();await p.waitForFunction(()=>active==='lezzet'&&!request);assert.deepEqual(external,['raw.githubusercontent.com']);console.log('G09 active coordinate erase and G10 reload PASS');
   const refs=Array.from({length:500},(_,i)=>['gezi','Gaziantep','a'.repeat(40),'ş'.repeat(150)+i]);
   const backup={format:'atlas-local-bookmarks-v1',refs},bytes=Buffer.from(JSON.stringify(backup,null,2));
   assert.ok(bytes.length>150000);
@@ -108,7 +107,7 @@ async function fileLoad(p,doc){
   try{const q=await open(other,errors);await q.locator('#import-favs').setInputFiles({name:'export.json',mimeType:'application/json',buffer:exported});await q.waitForFunction(()=>bookmarks.length===500);assert.deepEqual(await q.evaluate(()=>bookmarks),refs)}finally{await other.close()}
   console.log('G12 UTF-8 old and export file roundtrip PASS');
   await p.setViewportSize({width:1366,height:840});await p.waitForFunction(()=>document.documentElement.dataset.layout==='desktop');
-  await p.locator('#load').click();await p.waitForFunction(()=>active==='lezzet');
+  await p.waitForFunction(()=>active==='lezzet');
   await p.locator('#explore-map').click();await p.waitForFunction(()=>streetReady);
   await p.locator('#explore-kind-tabs button[data-kind=gezi]').click();await p.waitForFunction(()=>active==='gezi');
   await p.locator('#jump-favorites').click();await p.waitForTimeout(300);assert.deepEqual(errors,[]);
