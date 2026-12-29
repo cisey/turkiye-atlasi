@@ -1,5 +1,9 @@
 # Türkiye Atlası — güncel devir
 
+## 29 Aralık 2026 — Elle Google puanı / yorum eşiği
+
+Keşfet ve Yolculuk'taki puan/yorum eşikleri hazır seçeneklerle sınırlı değildir: 0–5 puan (virgül veya nokta) ve negatif olmayan tam yorum sayısı girilir. Boş eşik uygulanmaz; geçersiz giriş açıklanır ve son geçerli değer korunur. Etiketler ve sıfırlama, kategori ve geçmiş yolculuk filtrelerinin okunması aynı işlevlere bağlı. Chromium/WebKit 360/390/430/1280 px odaklı kabul testi eklendi; CI/yayın ayrıca doğrulanır.
+
 ## 29 Aralık 2026 — Seçili filtreler
 
 Mevcut Keşfet etiketleri arama, erişilebilir kaldırma düğmeleri ve toplu sıfırlama ile tamamlandı; il/atlas seçimi, veriler, harita, favoriler ve Yolculuk davranışı korunur. Hedefli canlı kabuk CI testi eklendi; PR/yayın durumu ayrıca doğrulanır.
