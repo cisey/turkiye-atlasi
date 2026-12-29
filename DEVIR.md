@@ -299,3 +299,7 @@ Kullanıcı talebiyle yerel uygulamanın başlangıç ili Sakarya yerine Gaziant
 - 17 Aralık 2026: Keşfet masaüstü haritası kullanıcı geri bildirimiyle genişletildi ve ekran yüksekliğine göre sabitlendi; filtre ve sonuç sütunları korundu. Kullanıcı isteğiyle test çalıştırılmadı, canlı cihaz görünümü doğrulanmadı.
 
 - 17 Aralık 2026: Kullanıcı isteğiyle masaüstü Keşfet haritası şema gibi sonuç listesinin üstüne taşındı, filtreler solda, kartlar altta geniş alanda. Otomatik test yapılmadı, canlı görünüm kontrolü bekleniyor.
+
+### 29.12.2026 – İlk açılışta hazır ilçe ve kategori
+
+- Varsayılan Gaziantep/Yemek verisi Keşfet açıldığında otomatik okunur; diğer atlaslar seçilmeden okunmaz. İlçe/kategori seçenekleri yükleme sırasında devre dışıdır; hata veya iptal sonrasında mevcut yeniden yükleme düğmesi gösterilir. Yolculuk ve favori kaydı, kaynak sabitlemesi ve manuel puan/yorum eşikleri değişmedi.

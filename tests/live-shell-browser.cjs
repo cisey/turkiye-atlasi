@@ -47,6 +47,7 @@ async function manualThresholdCheck(page){
     const context=await browser.newContext({viewport:{width,height:800},serviceWorkers:'block'});
     const page=await context.newPage(),errors=[];
     page.on('pageerror',e=>errors.push(e.message));
+    const sourceRequests=[];let defaultFailure=false,delayDefault=false;
     await context.route('**/*',async route=>{
       const url=new URL(route.request().url());
       if(url.origin==='https://cisey.github.io'&&url.pathname.startsWith('/turkiye-atlasi/')){
@@ -56,7 +57,8 @@ async function manualThresholdCheck(page){
         }
       }
       if(['vendor/leaflet.js','vendor/leaflet.css'].includes(url.pathname.replace('/turkiye-atlasi/','')))return route.fulfill({path:url.pathname.replace('/turkiye-atlasi/',''),contentType:url.pathname.endsWith('.js')?'application/javascript':'text/css'});
-      if(url.hostname==='raw.githubusercontent.com'&&url.pathname.includes('/yemek/')&&/\/data\/iller\/[^/]+\.json$/.test(url.pathname)){const il=decodeURIComponent(url.pathname.split('/').pop().replace('.json',''));return route.fulfill({json:{schema_version:2,il,I:Array.from({length:8},(_,i)=>({id:'test-'+i,n:'Örnek kebap '+i,c:'Merkez',t:'Kebapçı',S:'Döner & Kebap',p:4.8,y:8000+i,e:37.05+i*.002,b:37.38+i*.002,...(i===0?{}:{l:'https://www.google.com/maps?cid=12345'})}))},headers:{'access-control-allow-origin':'*'}})}
+      if(url.hostname==='raw.githubusercontent.com')sourceRequests.push(url.pathname);
+      if(url.hostname==='raw.githubusercontent.com'&&url.pathname.includes('/yemek/')&&/\/data\/iller\/[^/]+\.json$/.test(url.pathname)){if(delayDefault)await new Promise(resolve=>setTimeout(resolve,1000));if(defaultFailure)return route.fulfill({status:503,headers:{'access-control-allow-origin':'*'}});const il=decodeURIComponent(url.pathname.split('/').pop().replace('.json',''));return route.fulfill({json:{schema_version:2,il,I:Array.from({length:8},(_,i)=>({id:'test-'+i,n:'Örnek kebap '+i,c:i%2?'Şahinbey':'Şehitkamil',t:i%2?'Kebapçı':'Lokanta',S:i%2?'Döner & Kebap':'Ev yemekleri',p:4.8,y:8000+i,e:37.05+i*.002,b:37.38+i*.002,...(i===0?{}:{l:'https://www.google.com/maps?cid=12345'})}))},headers:{'access-control-allow-origin':'*'}})}
       if(url.hostname==='raw.githubusercontent.com'&&url.pathname.includes('/gezi/'))return route.fulfill({json:[{id:'gezi-test',city:'Gaziantep',district:'Şahinbey',name:'Örnek müze',tur:'Müze',lat:37.1,lon:37.4,google_puan:4.8,google_oy:400,google_cid:'12345'}],headers:{'access-control-allow-origin':'*'}});
       return route.abort();
     });
@@ -67,6 +69,35 @@ async function manualThresholdCheck(page){
     const expected=width>=1024?'desktop':'mobile';
     assert.equal(await page.locator('html').getAttribute('data-layout'),expected);
     assert.equal(await page.locator('#layout-'+expected).getAttribute('aria-pressed'),'true');
+    await page.waitForFunction(()=>active==='lezzet'&&!request&&rows.length===8);
+    assert.equal(await page.locator('#province').inputValue(),'Gaziantep');
+    assert.deepEqual(await page.locator('#district option').allTextContents(),['Tüm ilçeler','Şahinbey','Şehitkamil']);
+    assert.ok(await page.locator('#category option').count()>1);
+    assert.equal(await page.locator('#district').isEnabled(),true);
+    assert.equal(await page.locator('#category').isEnabled(),true);
+    assert.equal(await page.locator('#load').isVisible(),false);
+    assert.equal(sourceRequests.length,1);
+    assert.match(sourceRequests[0],/\/yemek\/.*\/data\/iller\/Gaziantep.json$/);
+    console.log(engine.name()+' '+width+' cold-start automatic filters PASS');
+    if(width===390){
+     // Fresh reload under saved desktop preference, then slow first request and recovery.
+     await page.evaluate(()=>localStorage.setItem('turkiye-atlasi-layout-v1','desktop'));
+     defaultFailure=true;delayDefault=true;
+     await page.reload();
+     await page.waitForFunction(()=>request!==null);
+     assert.equal(await page.locator('#district').isDisabled(),true);
+     assert.equal(await page.locator('#category').isDisabled(),true);
+     assert.equal(await page.locator('html').getAttribute('data-layout-choice'),'desktop');
+     await page.waitForFunction(()=>!request&&$('status').textContent.includes('Veri açılamadı'));
+     assert.equal(await page.locator('#load').isVisible(),true);
+     assert.equal(await page.locator('#district').isEnabled(),true);
+     defaultFailure=false;delayDefault=false;
+     await page.locator('#load').click();
+     await page.waitForFunction(()=>active==='lezzet'&&!request&&rows.length===8);
+     assert.equal(await page.locator('#district option').count(),3);
+     assert.ok(await page.locator('#category option').count()>1);
+     console.log(engine.name()+' 390 forced desktop slow/failure/retry PASS');
+    }
     await manualThresholdCheck(page);
     console.log(engine.name()+' '+width+' manual quality thresholds PASS');
     if(width===1280){
