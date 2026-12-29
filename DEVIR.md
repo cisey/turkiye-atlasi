@@ -1,5 +1,9 @@
 # Türkiye Atlası — güncel devir
 
+## 29 Aralık 2026 — Seçili filtreler
+
+Mevcut Keşfet etiketleri arama, erişilebilir kaldırma düğmeleri ve toplu sıfırlama ile tamamlandı; il/atlas seçimi, veriler, harita, favoriler ve Yolculuk davranışı korunur. Hedefli canlı kabuk CI testi eklendi; PR/yayın durumu ayrıca doğrulanır.
+
 ## 26 Aralık 2026 — Denetimde kalan teknik bulgular (taslak)
 
 - [G01–G15 durum matrisi](docs/AUDIT_FOLLOWUP_20261226.md). Önceki P1 ve çoklu sekme favori/görünüm yamaları `2c9bdb9` tabanında yayında, korunuyor.

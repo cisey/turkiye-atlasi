@@ -103,6 +103,12 @@ const origin='https://cisey.github.io/turkiye-atlasi/';
      await page.locator('#filter-toggle').click();await page.locator('#min-rating').selectOption('4.9');
      assert.equal(await page.locator('.record-card').count(),0);
      await page.locator('#active-filters button').filter({hasText:'4,9+'}).click();
+     await page.locator('#query').fill('örnek');
+     await page.locator('#active-filters button').filter({hasText:'Ara: örnek'}).waitFor();
+     await page.locator('#active-filters .filter-chip-reset').click();
+     assert.equal(await page.locator('#query').inputValue(),'');
+     assert.equal(await page.locator('#active-filters button').count(),0);
+
      if(await page.locator('#load').isVisible())await page.locator('#load').click();await page.locator('.record-card').first().waitFor();
      await page.locator('#filter-toggle').click();
      await page.locator('#province').selectOption('Sakarya');await page.waitForFunction(()=>active==='lezzet'&&rows[0]?.p==='Sakarya');
