@@ -1,5 +1,9 @@
 # Türkiye Atlası — güncel devir
 
+## 30 Aralık 2026 — Atlas ailesi tema tercihi
+
+Türkiye Atlası'nın canlı ve eski geliştirme sayfaları, Gezi/Yemek/Akaryakıt-Şarj'ın mevcut tema anahtarını (tema) kullanır. Önce ortak tercih, yoksa eski Türkiye tercihleri okunur; geri dönüş ve sekmeler arası değişim yansıtılır. Veri, favori ve rota kayıtları değişmez. Yerel kabuk önbelleği v4. Yayın/CI ayrıca doğrulanır.
+
 ## 29 Aralık 2026 — Elle Google puanı / yorum eşiği
 
 Keşfet ve Yolculuk'taki puan/yorum eşikleri hazır seçeneklerle sınırlı değildir: 0–5 puan (virgül veya nokta) ve negatif olmayan tam yorum sayısı girilir. Boş eşik uygulanmaz; geçersiz giriş açıklanır ve son geçerli değer korunur. Etiketler ve sıfırlama, kategori ve geçmiş yolculuk filtrelerinin okunması aynı işlevlere bağlı. Chromium/WebKit 360/390/430/1280 px odaklı kabul testi eklendi; CI/yayın ayrıca doğrulanır.
