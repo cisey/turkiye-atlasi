@@ -60,6 +60,7 @@ async function manualThresholdCheck(page){
       if(['vendor/leaflet.js','vendor/leaflet.css'].includes(url.pathname.replace('/turkiye-atlasi/','')))return route.fulfill({path:url.pathname.replace('/turkiye-atlasi/',''),contentType:url.pathname.endsWith('.js')?'application/javascript':'text/css'});
       if(url.hostname==='raw.githubusercontent.com')sourceRequests.push(url.pathname);
       if(url.hostname==='raw.githubusercontent.com'&&url.pathname.includes('/yemek/')&&/\/data\/iller\/[^/]+\.json$/.test(url.pathname)){if(delayDefault)await new Promise(resolve=>setTimeout(resolve,1000));if(defaultFailure)return route.fulfill({status:503,headers:{'access-control-allow-origin':'*'}});const il=decodeURIComponent(url.pathname.split('/').pop().replace('.json',''));return route.fulfill({json:{schema_version:2,il,I:Array.from({length:8},(_,i)=>({id:'test-'+i,n:'Örnek kebap '+i,c:i%2?'Şahinbey':'Şehitkamil',t:i%2?'Kebapçı':'Lokanta',S:i%2?'Döner & Kebap':'Ev yemekleri',p:4.8,y:8000+i,e:37.05+i*.002,b:37.38+i*.002,...(i===0?{}:{l:'https://www.google.com/maps?cid=12345'})}))},headers:{'access-control-allow-origin':'*'}})}
+      if(url.hostname==='raw.githubusercontent.com'&&url.pathname.includes('/yemek/')&&url.pathname.endsWith('/data/ilce_listesi.json'))return route.fulfill({json:{rehberler:[{il:'Sakarya',ilce:'Geyve',merkez:[40.51317,30.29466]},{il:'Kocaeli',ilce:'İzmit',merkez:[40.76903,29.94231]}]},headers:{'access-control-allow-origin':'*'}});
       if(url.hostname==='raw.githubusercontent.com'&&url.pathname.includes('/gezi/'))return route.fulfill({json:[{id:'gezi-test',city:'Gaziantep',district:'Şahinbey',name:'Örnek müze',tur:'Müze',lat:37.1,lon:37.4,google_puan:4.8,google_oy:400,google_cid:'12345'}],headers:{'access-control-allow-origin':'*'}});
       return route.abort();
     });
@@ -207,6 +208,27 @@ async function manualThresholdCheck(page){
     }
     // Deterministic route fixture, no external requests or real navigation claim.
     await page.locator('#jump-route').click();
+    // Typed place names need an explicit user selection, not coordinate-format guidance.
+    if(width===390){
+      await page.locator('#route-build').click();
+      assert.equal(await page.locator('#route-status').textContent(),'Başlangıç için bir yer ara veya haritadan seç.');
+      await page.locator('#start-name').fill('Geyve');
+      await page.locator('#start-suggestions button').filter({hasText:'Geyve, Sakarya'}).waitFor();
+      await page.locator('#route-build').click();
+      assert.match(await page.locator('#route-status').textContent(),/^Başlangıç yerini.*önerilerden seç/);
+      await page.locator('#start-suggestions button').filter({hasText:'Geyve, Sakarya'}).click();
+      await page.locator('#route-build').click();
+      assert.equal(await page.locator('#route-status').textContent(),'Varış için bir yer ara veya haritadan seç.');
+      await page.locator('#end-name').fill('İzmit');
+      await page.locator('#end-suggestions button').filter({hasText:'İzmit, Kocaeli'}).waitFor();
+      await page.locator('#route-build').click();
+      assert.match(await page.locator('#route-status').textContent(),/^Varış yerini.*önerilerden seç/);
+      assert.equal(await page.evaluate(()=>lastRouteRequest),0,'unselected names must not trigger OSRM');
+      await page.evaluate(()=>buildRoute(true));
+      assert.equal(await page.locator('#route-status').textContent(),'Enlem, boylam biçiminde iki sayı gir.');
+      await page.locator('#route-clear').click();
+      console.log(engine.name()+' 390 route input guidance PASS');
+    }
     await page.evaluate(()=>{
       routeLines=[[project(30,40),project(30.1,40.1)]]; rows=[{k:'gezi',p:'Sakarya',d:'Geyve',cat:'Müze',name:'Test durağı',lat:40.05,lon:30.05,rating:4.5,reviews:100,visitMin:30}];active='gezi';
       tripStops=[{key:'fixture',kind:'gezi',name:'Test durağı',lat:40.05,lon:30.05,along:5,plannedMin:30}];
