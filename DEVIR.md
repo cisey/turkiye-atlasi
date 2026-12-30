@@ -1,5 +1,9 @@
 # Türkiye Atlası — güncel devir
 
+## 30 Aralık 2026 — Yolculuk konum seçimi
+
+Canlı OSRM (Geyve–İzmit 70,6 km / 51 dk) ve favori ekle–yenile–çıkar testi geçti. Yer adı yazıp öneriyi seçmeden Rota oluştur dendiğinde eski hata mesajı sayı/koordinat istiyordu. Yolculuk şimdi hangi alan için yer seçileceğini açıklıyor; gelişmiş koordinat ve dosyadan içe aktarılmış uçlar değişmedi. Mevcut 390px kabuk testine regresyon eklendi; ayrı dal, CI ve yayın bekleniyor. Kabuk önbelleği v5.
+
 ## 30 Aralık 2026 — Atlas ailesi tema tercihi
 
 Türkiye Atlası'nın canlı ve eski geliştirme sayfaları, Gezi/Yemek/Akaryakıt-Şarj'ın mevcut tema anahtarını (tema) kullanır. Önce ortak tercih, yoksa eski Türkiye tercihleri okunur; geri dönüş ve sekmeler arası değişim yansıtılır. Veri, favori ve rota kayıtları değişmez. Yerel kabuk önbelleği v4. Yayın/CI ayrıca doğrulanır.

@@ -1143,9 +1143,17 @@ async function requestRouteChoices(points,ctrl){
  if(!options.length)throw Error('Geçerli rota yok.');
  return options;
 }
-async function buildRoute(){
+async function buildRoute(advanced=false){
  const now=Date.now();if(now-Math.max(lastRouteRequest,lastAccessRequest)<3000||routeRequest||accessPending)return;
- $('route-status').hidden=false;let a,b;try{a=routeEndpoint('start');b=routeEndpoint('end');if(Math.hypot(a[0]-b[0],a[1]-b[1])<.00001)throw Error('Farklı başlangıç ve varış seç.')}catch(e){$('route-status').textContent=e.message;return}
+ $('route-status').hidden=false;let a,b;try{
+  if(!advanced&&!importedEndpoints)for(const [which,label] of [['start','Başlangıç'],['end','Varış']]){
+   if(!$(which==='start'?'route-start':'route-end').value.trim()){
+    const entered=$(which+'-name').value.trim();
+    throw Error(entered?label+' yerini yeniden ara ve önerilerden seç ya da haritadan işaretle.':label+' için bir yer ara veya haritadan seç.');
+   }
+  }
+  a=routeEndpoint('start');b=routeEndpoint('end');if(Math.hypot(a[0]-b[0],a[1]-b[1])<.00001)throw Error('Farklı başlangıç ve varış seç.')
+ }catch(e){$('route-status').textContent=e.message;return}
  cancelRoute();const epoch=routeEpoch,ctrl=new AbortController();routeRequest=ctrl;lastRouteRequest=now;$('route-build').disabled=true;$('route-status').textContent='OSRM rota isteği…';
  const timeout=setTimeout(()=>ctrl.abort(),25000);
  try{
@@ -1637,7 +1645,7 @@ if(!localMode){
  };
  $('street-toggle').onclick=openStreet;$('pick-start').onclick=()=>chooseStreetPoint('start');$('pick-end').onclick=()=>chooseStreetPoint('end');
  $('share-app').onclick=async e=>{if(!navigator.share)return;e.preventDefault();try{await navigator.share({title:'Türkiye Atlası',text:'Türkiye Atlası uygulamasını tarayıcıda aç.',url:$('share-app').href})}catch(err){if(err.name!=='AbortError'){const n=$('share-note');n.hidden=false;n.textContent='Paylaşım açılamadı. Bağlantıya uzun basarak kopyalayabilirsin.'}}};
- $('route-choice').onchange=()=>selectRouteAlternative(Number($('route-choice').value));$('route-cities').onclick=suggestCities;$('route-city-apply').onclick=applyCities;$('route-sort').onchange=()=>{page=0;$('route-radius').disabled=$('route-sort').value==='food-stop';updateRoute();show()};$('route-build').onclick=buildRoute;$('advanced-route-build').onclick=()=>{showAbout(false);setJourneyMode(true);buildRoute()};$('route-start').oninput=$('route-end').oninput=()=>{invalidateRoute();$('route-status').textContent='Rota uçları değişti. Yeni rota oluştur.'};
+ $('route-choice').onchange=()=>selectRouteAlternative(Number($('route-choice').value));$('route-cities').onclick=suggestCities;$('route-city-apply').onclick=applyCities;$('route-sort').onchange=()=>{page=0;$('route-radius').disabled=$('route-sort').value==='food-stop';updateRoute();show()};$('route-build').onclick=()=>buildRoute();$('advanced-route-build').onclick=()=>{showAbout(false);setJourneyMode(true);buildRoute(true)};$('route-start').oninput=$('route-end').oninput=()=>{invalidateRoute();$('route-status').textContent='Rota uçları değişti. Yeni rota oluştur.'};
  $('jump-route-results').onclick=()=>{if(document.documentElement.dataset.layout==='mobile')$('route-tools').open=false;requestAnimationFrame(()=>($('journey-ai-export').hidden?$('journey-filters'):$('journey-ai-export')).scrollIntoView({block:'start',behavior:'smooth'}))};$('route-radius').onchange=$('route-district-mode').onchange=()=>{page=0;updateRoute();show()};$('route-clear').onclick=clearActiveTrip;$('trip-recalculate').onclick=recalculateTrip;$('trip-stop-order').onclick=()=>{tripStops.sort((a,b)=>(a.along??Infinity)-(b.along??Infinity));show()};$('trip-stop-clear').onclick=()=>{if(confirm('Seçili tüm duraklar kaldırılsın mı?')){tripStops=[];show()}};
  $('prev').onclick=()=>{page--;show();$('summary').scrollIntoView({block:'start'})};$('next').onclick=()=>{page++;show();$('summary').scrollIntoView({block:'start'})};initJourneyExport();clear();initTrips();$('jump-explore').setAttribute('aria-pressed',String(!journeyMode));if(!journeyMode&&!active&&!request)load();
 }</script></body></html>
