@@ -45,6 +45,7 @@ async function manualThresholdCheck(page){
   try{
    for(const width of [360,390,430,1280]){
     const context=await browser.newContext({viewport:{width,height:800},serviceWorkers:'block'});
+    await context.addInitScript(()=>{if(!localStorage.getItem('tema')){localStorage.setItem('tema','light');localStorage.setItem('turkiye-atlasi-tema','dark');localStorage.setItem('turkiye-atlasi:tema','dark')}});
     const page=await context.newPage(),errors=[];
     page.on('pageerror',e=>errors.push(e.message));
     const sourceRequests=[];let defaultFailure=false,delayDefault=false;
@@ -66,6 +67,7 @@ async function manualThresholdCheck(page){
     await page.waitForURL('**/yerel-atlas.html');
     await page.locator('#jump-explore').waitFor({state:'visible'});
 
+    assert.equal(await page.locator('html').getAttribute('data-tema'),'light','shared Atlas theme beats former Turkey preferences');
     const expected=width>=1024?'desktop':'mobile';
     assert.equal(await page.locator('html').getAttribute('data-layout'),expected);
     assert.equal(await page.locator('#layout-'+expected).getAttribute('aria-pressed'),'true');
@@ -143,6 +145,7 @@ async function manualThresholdCheck(page){
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'mobile overflow');
     await page.locator('#theme-toggle').click();
     const theme=await page.locator('html').getAttribute('data-tema');
+    assert.equal(theme,'dark');assert.equal(await page.evaluate(()=>localStorage.getItem('tema')),theme);
     await page.reload();
     await page.locator('#jump-explore').waitFor({state:'visible'});
     assert.equal(await page.locator('html').getAttribute('data-tema'),theme);
