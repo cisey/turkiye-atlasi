@@ -1,5 +1,9 @@
 # Türkiye Atlası — güncel devir
 
+## 31 Aralık 2026 — Konaklama entegrasyon hazırlığı (yayın kapalı)
+
+Konaklama Atlası için Keşfet/Yolculuk/Favoriler/harita bağlantıları, tür ve ilçe filtresi, sabit revizyon + il SHA-256 denetimi hazır. KONAKLAMA_RELEASE varsayılan null; aday/ham veri okunmaz. Diğer/yurt, doğrulanmamış polisevi sivil erişimi ve doğrulanmamış Bakanlık yıldızları kabul edilmez. [JSON sözleşmesi ve yayın kapıları](docs/KONAKLAMA_ATLAS_INTEGRATION.md). Sentetik Windows Chromium 360/390/1280 kabul ve mevcut 360/390/430/1280 kabuk testleri, Python kabuk 2/2 geçti. Ayrı dal feature/konaklama-kesfet-staging, 9fba15f0 tabanı. Özel hazırlık araçları tools/konaklama-staging: başarılı çıktı envanteri, aday dönüştürücü ve TGA eşleştirme; 40 test, özel çıktı Git dışında. Sıradaki: tarama bitişi, veri kalite ve kaynak hakkı incelemesi, ayrı onaylı il feed commit'i ve gerçek telefon/kaynak kabulü. Canlı yayın yapılmadı.
+
 ## 30 Aralık 2026 — Yolculuk konum seçimi
 
 Canlı OSRM (Geyve–İzmit 70,6 km / 51 dk) ve favori ekle–yenile–çıkar testi geçti. Yer adı yazıp öneriyi seçmeden Rota oluştur dendiğinde eski hata mesajı sayı/koordinat istiyordu. Yolculuk şimdi hangi alan için yer seçileceğini açıklıyor; gelişmiş koordinat ve dosyadan içe aktarılmış uçlar değişmedi. Mevcut 390px kabuk testine regresyon eklendi; ayrı dal, CI ve yayın bekleniyor. Kabuk önbelleği v5.

@@ -1,5 +1,13 @@
 # Güncel ilerleme
 
+## 31 Aralık 2026 — Konaklama Atlası okuyucusu hazırlanıyor (taslak)
+
+- 9fba15f0 tabanında ayrı feature/konaklama-kesfet-staging dalı: yerel-atlas.html, atlas-sw.js (kabuk v6), tests/konaklama-integration-browser.cjs, mevcut kabuk CI akışı ve [veri/yayın sözleşmesi](docs/KONAKLAMA_ATLAS_INTEGRATION.md). Kaynak revizyonları, ham tarama, canlı sayfa ve kişisel kayıtlar değişmedi. Üretim kapısı kapalı.
+- Keşfet ve Yolculuk'ta Konaklama dizini, il/ilçe/tür araması, alfabetik/mesafe, harita ve favoriler. Kayıt/harita noktası/araç erişimi ayrı; hash ve yayın izin kontrolü. Diğer/yurt/kanıtsız sivil erişim ve Bakanlık yıldızı reddedilir. Eski favoriler korunur.
+- Windows Chromium: 360/390/1280 Konaklama sentetik akışları geçti; 390 px eski Yemek ve yeni Konaklama favori, iki il, doğru pin/rota, SHA bozulması, kaynak/tür/kimlik izin kapısı ve rollback testleri. Mevcut 360/390/430/1280 canlı kabuk fixture akışı ve Python kabuk 2/2 geçti. Gerçek konaklama verisi, fiziksel telefon, WebKit yerel çalışma ve canlı yayın doğrulanmadı; CI PR üzerinde ayrı doğrulanacak.
+- Özel hazırlık kodları tools/konaklama-staging altında: tamamlanmış çıktı envanteri, ilçe/kategori ayıklama, TGA yıldız aday incelemesi. 40 sentetik test; rapor/ham veri Git dizinine yazılamaz. Hiçbir çıktı otomatik onaylanmaz.
+- Bekleyen: gerçek tarama tamamlandıktan sonra kaynak hakları, il ve kategori, duplicate/yanlış tesis incelemesi; yalnız açıkça onaylanan il JSON dosyaları; Bakanlık kimliği/adres kanıtı ve gerçek rota kabulü. Üretimde etkinleştirme ayrı PR olmalıdır.
+
 ## 26 Aralık 2026 — G03–G15 bağımsız denetim düzeltmeleri (taslak)
 
 - Taban `2c9bdb9` (P1 ve mobil/çoklu sekme favori güvenliği yayında). [Ayrıntılı bulgu/test matrisi](docs/AUDIT_FOLLOWUP_20261226.md). `yerel-atlas.html`, kaynak sözleşmesi/denetleyicisi, mevcut test ve CI; kaynak revizyonları, veri dosyaları, favori kimlikleri ve üretim yayın kilidi değişmedi.
