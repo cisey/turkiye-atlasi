@@ -53,8 +53,8 @@ async function manualThresholdCheck(page){
       const url=new URL(route.request().url());
       if(url.origin==='https://cisey.github.io'&&url.pathname.startsWith('/turkiye-atlasi/')){
         const file=url.pathname.slice('/turkiye-atlasi/'.length)||'index.html';
-        if(['index.html','yerel-atlas.html','manifest.webmanifest','atlas-icon.svg'].includes(file)){
-          return route.fulfill({path:file,contentType:file.endsWith('.html')?'text/html; charset=utf-8':file.endsWith('.svg')?'image/svg+xml':'application/manifest+json'});
+        if(['index.html','yerel-atlas.html','manifest.webmanifest','atlas-icon.svg','atlas-icon-192.png','atlas-icon-512.png'].includes(file)){
+          return route.fulfill({path:file,contentType:file.endsWith('.html')?'text/html; charset=utf-8':file.endsWith('.svg')?'image/svg+xml':file.endsWith('.png')?'image/png':'application/manifest+json'});
         }
       }
       if(['vendor/leaflet.js','vendor/leaflet.css'].includes(url.pathname.replace('/turkiye-atlasi/','')))return route.fulfill({path:url.pathname.replace('/turkiye-atlasi/',''),contentType:url.pathname.endsWith('.js')?'application/javascript':'text/css'});
