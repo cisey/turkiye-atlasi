@@ -22,7 +22,7 @@ input,select,button{background:var(--card2)}.primary-action,#route-build,#trip-r
 
 /* Mobile: edge-to-edge place list, bottom navigation and dedicated panels. */
 html[data-layout=mobile] main{max-width:600px;padding:0 8px calc(78px + env(safe-area-inset-bottom))}
-html[data-layout=mobile] .brand-header{position:sticky;top:0;z-index:5;margin:0 -8px;padding:4px 9px;min-height:52px;border:0;border-bottom:1px solid var(--line);border-radius:0;gap:5px}
+html[data-layout=mobile] .brand-header{position:sticky;top:0;z-index:5;margin:0 -8px;padding:4px 9px;min-height:52px;border:1px solid var(--line);border-radius:12px;gap:5px}
 html[data-layout=mobile] .brand-header h1{font-size:1.05rem}
 html[data-layout=mobile] .quick-nav{position:fixed;z-index:8;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,600px);margin:0;padding:4px 8px calc(4px + env(safe-area-inset-bottom));background:var(--panel);border:0;border-top:1px solid var(--line);border-radius:0;gap:4px;box-shadow:0 -4px 20px #0001}
 html[data-layout=mobile] .quick-nav button{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;min-height:50px;font-size:.74rem;border:0;border-radius:8px}
@@ -73,7 +73,7 @@ html[data-layout=mobile] #route-tools .controls{gap:7px}
 
 /* Desktop: full-sized workspace with persistent filters, multi-column results and map. */
 html[data-layout=desktop] main{width:100%;min-width:960px;max-width:1600px;padding:16px 24px;margin:auto}
-html[data-layout=desktop] .brand-header{min-height:58px;padding:6px 12px;gap:10px;border-radius:9px}
+html[data-layout=desktop] .brand-header{min-height:58px;padding:6px 12px;gap:10px;border-radius:12px}
 html[data-layout=desktop] .brand-header h1{font-size:1.35rem}
 html[data-layout=desktop] .header-province{flex-basis:210px}
 html[data-layout=desktop] .quick-nav{display:flex;justify-content:flex-start;gap:4px;margin:10px 0;padding:4px;border:1px solid var(--line);border-radius:9px}
