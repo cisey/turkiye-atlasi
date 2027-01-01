@@ -65,3 +65,10 @@ Bağımsız haritalardaki anlamlı mevcut kategori/istasyon marker renkleri
   marker/rota uygunluğu, kaynak lisansı, PWA ve çevrimdışı sözleşme
   değiştirilmez. Dış ağ engellenmiş fixture ile JS hatası/yatay taşma
   kontrol edilir; gerçek cihaz ve canlı yayın ayrıca doğrulanır.
+
+## Ortak sol menü (1 Ocak 2027)
+
+- Başlık: **Diğer atlaslar**. Her bağlantı kompakt bir kart: en az 48 CSS px dokunma yüksekliği, 10px köşe yarıçapı, 4px sol kategori renk çizgisi, kartlar arası 8px. Sağda dekoratif haricî bağlantı simgesi (↗), erişilebilir ad olarak görünen atlas başlığı kullanılır. Yeni sekme bağlantıları `rel="noopener noreferrer"` ile açılır.
+- Sabit sıra: [Türkiye Atlası](https://cisey.github.io/turkiye-atlasi/), [Gezi Atlası](https://cisey.github.io/gezi/), [Lezzet Atlası](https://cisey.github.io/yemek/), [Yakıt ve Şarj Atlası](https://cisey.github.io/akaryakit-sarj/), [Konaklama Atlası](https://cisey.github.io/konaklama/). Etkin atlasın kendi bağlantısı listelenmez; kalan dört bağlantı aynı sırada yer alır.
+- Hakkında, paylaşma, kurulum, güncelleme vb. mevcut atlasa özgü işlevler ikinci grupta korunur. Menü, veri veya rota entegrasyonu anlamına gelmez.
+- Açık/koyu temada ortak yüzey, metin ve kategori renk rolleri; uygun kontrast, görünür odak, klavye ile açma/kapatma ve odak geri dönüşü korunur. 360/390/1366 CSS px'de iki temada dört bağlantının görünürlüğü, sıralaması ve hedef URL'leri test edilir.
