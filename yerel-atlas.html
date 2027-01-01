@@ -37,11 +37,11 @@ html[data-layout=mobile] .kind-chips button{width:100%;min-width:0;min-height:37
 .kind-chips button[data-kind=all]{--chip-color:var(--accent)}
 .kind-chips button[aria-pressed=true]{color:var(--chip-color);border-color:var(--chip-color);background:var(--card2)}
 html[data-layout=mobile] .search-row input,html[data-layout=mobile] .search-row button{min-height:40px;border-radius:8px}
-html[data-layout=mobile] #cards{display:block;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+html[data-layout=mobile] #cards{display:grid;gap:8px}
 html[data-layout=mobile] #cards:empty{display:none}
 html[data-layout=mobile] #cards>p{padding:8px}
-html[data-layout=mobile] .record-card[data-kind]{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"info tools" "badge tools";align-items:center;column-gap:6px;row-gap:2px;margin:0;padding:7px 7px 7px 9px;min-height:68px;border:0;border-bottom:1px solid var(--line);border-inline-start:3px solid var(--record-kind);border-radius:0;background:var(--panel)}
-html[data-layout=mobile] .record-card:last-child{border-bottom:0}
+html[data-layout=mobile] .record-card[data-kind]{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"info tools" "badge tools";align-items:center;column-gap:6px;row-gap:2px;margin:0;padding:7px 7px 7px 9px;min-height:68px;border:1px solid var(--line);border-inline-start:3px solid var(--record-kind);border-radius:12px;background:var(--panel)}
+
 html[data-layout=mobile] .record-content{grid-area:info}
 html[data-layout=mobile] .record-content h2{font-size:.94rem;line-height:1.22}
 html[data-layout=mobile] .record-kind-label{display:inline;font-size:.67rem;margin:0;line-height:1.1}
@@ -99,9 +99,9 @@ html[data-layout=desktop] #app[data-view=explore]>#cards{grid-column:2/-1;grid-r
 html[data-layout=desktop] #app[data-view=explore]>#pager{grid-column:2/-1;grid-row:12}
 html[data-layout=desktop] #app[data-view=explore]>#offline-tools{grid-column:2/-1;grid-row:13}
 html[data-layout=desktop] #app[data-view=explore]>.source-footer{grid-column:1/-1;grid-row:15}
-html[data-layout=desktop] #cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:10px;align-items:stretch}
+html[data-layout=desktop] #cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:8px;align-items:stretch}
 html[data-layout=desktop] #cards>p{grid-column:1/-1}
-html[data-layout=desktop] .record-card[data-kind]{grid-template-columns:64px minmax(0,1fr) auto;gap:10px;min-height:94px;margin:0;padding:12px;border-radius:10px;border-inline-start:3px solid var(--record-kind)}
+html[data-layout=desktop] .record-card[data-kind]{grid-template-columns:64px minmax(0,1fr) auto;gap:10px;min-height:94px;margin:0;padding:12px;border-radius:12px;border-inline-start:3px solid var(--record-kind)}
 html[data-layout=desktop] .record-badge{min-height:62px}
 html[data-layout=desktop] .record-content h2{font-size:1rem}
 html[data-layout=desktop] .record-content .record-meta{font-size:.8rem}
