@@ -48,7 +48,7 @@ async function manualThresholdCheck(page){
     await context.addInitScript(()=>{if(!localStorage.getItem('tema')){localStorage.setItem('tema','light');localStorage.setItem('turkiye-atlasi-tema','dark');localStorage.setItem('turkiye-atlasi:tema','dark')}});
     const page=await context.newPage(),errors=[];
     page.on('pageerror',e=>errors.push(e.message));
-    const sourceRequests=[];let defaultFailure=false,delayDefault=false;
+    const sourceRequests=[];let defaultFailure=false,delayDefault=false;let tileScenario='all-fail',tileRequests=0;const tileZooms=new Set();
     await context.route('**/*',async route=>{
       const url=new URL(route.request().url());
       if(url.origin==='https://cisey.github.io'&&url.pathname.startsWith('/turkiye-atlasi/')){
@@ -58,6 +58,14 @@ async function manualThresholdCheck(page){
         }
       }
       if(['vendor/leaflet.js','vendor/leaflet.css'].includes(url.pathname.replace('/turkiye-atlasi/','')))return route.fulfill({path:url.pathname.replace('/turkiye-atlasi/',''),contentType:url.pathname.endsWith('.js')?'application/javascript':'text/css'});
+      // Deterministic map tiles; no external tile requests in regression.
+      if(url.hostname==='tile.openstreetmap.org'){
+        const zoom=url.pathname.split('/')[1];tileRequests++;
+        if(tileScenario==='all-success'||(tileScenario==='partial'&&!tileZooms.has(zoom))){
+          tileZooms.add(zoom);return route.fulfill({status:200,contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aCioAAAAASUVORK5CYII=','base64')});
+        }
+        return route.abort();
+      }
       if(url.hostname==='raw.githubusercontent.com')sourceRequests.push(url.pathname);
       if(url.hostname==='raw.githubusercontent.com'&&url.pathname.includes('/yemek/')&&/\/data\/iller\/[^/]+\.json$/.test(url.pathname)){if(delayDefault)await new Promise(resolve=>setTimeout(resolve,1000));if(defaultFailure)return route.fulfill({status:503,headers:{'access-control-allow-origin':'*'}});const il=decodeURIComponent(url.pathname.split('/').pop().replace('.json',''));return route.fulfill({json:{schema_version:2,il,I:Array.from({length:8},(_,i)=>({id:'test-'+i,n:'Örnek kebap '+i,c:i%2?'Şahinbey':'Şehitkamil',t:i%2?'Kebapçı':'Lokanta',S:i%2?'Döner & Kebap':'Ev yemekleri',p:4.8,y:8000+i,e:37.05+i*.002,b:37.38+i*.002,...(i===0?{}:{l:'https://www.google.com/maps?cid=12345'})}))},headers:{'access-control-allow-origin':'*'}})}
       if(url.hostname==='raw.githubusercontent.com'&&url.pathname.includes('/yemek/')&&url.pathname.endsWith('/data/ilce_listesi.json'))return route.fulfill({json:{rehberler:[{il:'Sakarya',ilce:'Geyve',merkez:[40.51317,30.29466]},{il:'Kocaeli',ilce:'İzmit',merkez:[40.76903,29.94231]}]},headers:{'access-control-allow-origin':'*'}});
@@ -195,7 +203,30 @@ async function manualThresholdCheck(page){
      await page.locator('#explore-map').click();await page.waitForFunction(()=>streetReady);
      assert.equal(await page.locator('#street-frame iframe').count(),0);
      assert.equal(await page.locator('#map.leaflet-container').count(),1);
+     await page.waitForFunction(()=>{const layer=Object.values(streetMap._layers).find(v=>v instanceof L.TileLayer);return layer&&!layer.isLoading()});
+     const warning=page.locator('#street-tile-warning');
+     assert.ok(tileRequests>0&&await warning.isVisible(),'total tile failure must be visible');
+     assert.match(await warning.textContent(),/Harita zemini yüklenemedi/);
      await page.locator('#street-close').click();await page.locator('#street-panel').waitFor({state:'hidden'});
+     for(const scenario of ['partial','all-success']){
+      tileScenario=scenario;tileRequests=0;tileZooms.clear();
+      await page.locator('#explore-map').click();await page.waitForFunction(()=>streetReady);
+      await page.waitForFunction(()=>{const layer=Object.values(streetMap._layers).find(v=>v instanceof L.TileLayer);return layer&&!layer.isLoading()});
+      assert.ok(tileRequests>1,'fixture must request multiple tiles');
+      if(scenario==='partial'){
+       assert.ok(await page.locator('.leaflet-tile-loaded').count()>0,'partial fixture must include a successful tile');
+       assert.ok(await warning.isVisible(),'partial tile failure must remain visible');
+       assert.match(await warning.textContent(),/Harita zemininin bir kısmı yüklenemedi/);
+       tileScenario='all-success';await page.evaluate(()=>streetMap.setZoom(streetMap.getZoom()+1));
+       await page.waitForFunction(()=>{const layer=Object.values(streetMap._layers).find(v=>v instanceof L.TileLayer);return layer&&!layer.isLoading()});
+       await warning.waitFor({state:'hidden'});
+      }else{
+       assert.equal(await warning.isVisible(),false,'successful tiles must clear warning');
+       assert.equal(await warning.textContent(),'');
+      }
+      await page.locator('#street-close').click();await page.locator('#street-panel').waitFor({state:'hidden'});
+     }
+     console.log('chromium 390 map total failure / partial failure / all success PASS');
      await page.locator('.record-fav').first().click();await page.waitForFunction(()=>bookmarks.length===1);
      await page.locator('#jump-favorites').click();await page.waitForFunction(()=>onlyFavorites&&active==='all');
      assert.equal(await page.locator('#explore-controls').isVisible(),false);
