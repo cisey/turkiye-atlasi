@@ -1,4 +1,8 @@
 import unittest
+import base64
+import hashlib
+import json
+import struct
 from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import urlsplit
@@ -33,6 +37,28 @@ class ShellTests(unittest.TestCase):
         for path in ('manifest.webmanifest','atlas-sw.js','vendor/leaflet.js',
                      'vendor/leaflet.css','atlas-icon.svg'):
             self.assertTrue((ROOT / path).is_file(), path)
+    def test_radar_identity(self):
+        expected = {192: "d188a8ba26c474b7e6e733dba2741a2336adfc0d3f7ca3845c7bd1a1b618d377",
+                    512: "65c621b6faaf7602a6327565bef77c22e98215d54966fa5f14216b5e9cd034d1"}
+        manifest = json.loads((ROOT / "manifest.webmanifest").read_text(encoding="utf-8"))
+        self.assertEqual(manifest["icons"], [
+            {"src": f"./atlas-icon-{size}.png", "sizes": f"{size}x{size}", "type": "image/png", "purpose": "any maskable"}
+            for size in expected
+        ])
+        for size, digest in expected.items():
+            icon = (ROOT / f"atlas-icon-{size}.png").read_bytes()
+            self.assertEqual(hashlib.sha256(icon).hexdigest(), digest)
+            self.assertEqual(struct.unpack(">II", icon[16:24]), (size, size))
+            self.assertIn(f"atlas-icon-{size}.png", (ROOT / "atlas-sw.js").read_text(encoding="utf-8"))
+        legacy = (ROOT / "atlas-icon.svg").read_text(encoding="utf-8")
+        self.assertEqual(base64.b64decode(legacy.split("data:image/png;base64,")[1].split('"')[0]),
+                         (ROOT / "atlas-icon-512.png").read_bytes())
+        for name in ("index.html", "yerel-atlas.html", "kesfet.html", "yolculuk.html", "favoriler.html"):
+            html = (ROOT / name).read_text(encoding="utf-8")
+            self.assertIn('rel="icon" href="./atlas-icon-192.png"', html)
+            self.assertIn('rel="apple-touch-icon" href="./atlas-icon-192.png"', html)
+        for name in ("kesfet.html", "yolculuk.html", "favoriler.html"):
+            self.assertIn('class="ico" src="./atlas-icon-192.png"', (ROOT / name).read_text(encoding="utf-8"))
     def test_pages(self):
         for name in ('kesfet.html','yolculuk.html','favoriler.html'):
             html = (ROOT / name).read_text(encoding='utf-8')

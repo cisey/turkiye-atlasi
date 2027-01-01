@@ -27,6 +27,7 @@ on:
       - 'sw.js'
       - 'atlas-sw.js'
       - 'atlas-icon.svg'
+      - 'atlas-icon-*.png'
       - '.github/workflows/shell-test.yml'
   pull_request:
     branches: [main]
@@ -71,14 +72,14 @@ jobs:
       - run: npx playwright install --with-deps chromium webkit
       - run: |
           mkdir -p /tmp/atlas-preview/turkiye-atlasi
-          cp *.html /tmp/atlas-preview/turkiye-atlasi/
+          cp *.html atlas-icon-192.png atlas-icon-512.png /tmp/atlas-preview/turkiye-atlasi/
           cp -r css js /tmp/atlas-preview/turkiye-atlasi/
           python3 -m scripts.preview_package /tmp/atlas-preview/turkiye-atlasi/preview-data
           python3 -m scripts.shared_v3_fixture /tmp/atlas-preview/turkiye-atlasi/scale-preview-data --shell /tmp/atlas-preview/turkiye-atlasi/yolculuk.html
           python3 -m scripts.standalone_preview /tmp/atlas-preview/turkiye-atlasi/kesfet-demo.html
           python3 -m scripts.standalone_preview /tmp/atlas-preview/turkiye-atlasi/kimlik-demo.html --identity-v2
           mkdir -p /tmp/atlas-preview/turkiye-atlasi/identity-v2
-          cp *.html /tmp/atlas-preview/turkiye-atlasi/identity-v2/
+          cp *.html atlas-icon-192.png atlas-icon-512.png /tmp/atlas-preview/turkiye-atlasi/identity-v2/
           sed -i 's/<html lang="tr">/<html lang="tr" data-identity-version="2">/' /tmp/atlas-preview/turkiye-atlasi/identity-v2/*.html
           cp -r css js /tmp/atlas-preview/turkiye-atlasi/identity-v2/
           python3 -m scripts.preview_package /tmp/atlas-preview/turkiye-atlasi/identity-v2/identity-preview-data --identity-v2
@@ -158,7 +159,7 @@ jobs:
           persist-credentials: false
       - run: |
           mkdir -p preview
-          cp index.html kesfet.html yolculuk.html favoriler.html preview/
+          cp index.html kesfet.html yolculuk.html favoriler.html atlas-icon-192.png atlas-icon-512.png preview/
           cp -r css js preview/
           python3 -m scripts.preview_package preview/preview-data
           python3 -m scripts.shared_v3_fixture preview/scale-preview-data --shell preview/yolculuk.html

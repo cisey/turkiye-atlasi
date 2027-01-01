@@ -1,7 +1,7 @@
-const CACHE='turkiye-atlasi-shell-v5';
+const CACHE='turkiye-atlasi-shell-v6';
 const SCOPE=new URL(self.registration.scope);
 const SHELL=new URL('yerel-atlas.html',SCOPE).href;
-const ASSETS=['vendor/leaflet.js','vendor/leaflet.css','manifest.webmanifest','atlas-icon.svg'].map(path=>new URL(path,SCOPE).href);
+const ASSETS=['vendor/leaflet.js','vendor/leaflet.css','manifest.webmanifest','atlas-icon.svg','atlas-icon-192.png','atlas-icon-512.png'].map(path=>new URL(path,SCOPE).href);
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.add(new Request(SHELL,{cache:'reload'}))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('turkiye-atlasi-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 function shellNavigation(url){return url.origin===SCOPE.origin&&[SCOPE.pathname,new URL('index.html',SCOPE).pathname,new URL(SHELL).pathname].includes(url.pathname)}

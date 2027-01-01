@@ -8,8 +8,8 @@ async function setup(context,external,failRoute){
   const u=new URL(r.request().url());
   if(u.origin==='https://cisey.github.io'&&u.pathname.startsWith('/turkiye-atlasi/')){
    const file=u.pathname.slice('/turkiye-atlasi/'.length)||'index.html';
-   if(['index.html','yerel-atlas.html','manifest.webmanifest','atlas-icon.svg','vendor/leaflet.js','vendor/leaflet.css','css/ortak.css'].includes(file))
-    return r.fulfill({path:file,contentType:file.endsWith('.html')?'text/html; charset=utf-8':file.endsWith('.js')?'application/javascript':file.endsWith('.css')?'text/css':file.endsWith('.svg')?'image/svg+xml':'application/manifest+json'});
+   if(['index.html','yerel-atlas.html','manifest.webmanifest','atlas-icon.svg','atlas-icon-192.png','atlas-icon-512.png','vendor/leaflet.js','vendor/leaflet.css','css/ortak.css'].includes(file))
+    return r.fulfill({path:file,contentType:file.endsWith('.html')?'text/html; charset=utf-8':file.endsWith('.js')?'application/javascript':file.endsWith('.css')?'text/css':file.endsWith('.svg')?'image/svg+xml':file.endsWith('.png')?'image/png':'application/manifest+json'});
   }
   external.push(u.hostname);
   const headers={'access-control-allow-origin':'*'};
