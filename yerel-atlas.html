@@ -621,8 +621,32 @@ function fuelFields(v,k){return k==='fuel'?{fuelFeatures:Array.isArray(v.f)?v.f.
 function chargeFields(v,k){if(k!=='charge')return {};const f=Array.isArray(v.f)?v.f:[];return {chargeAC:f.includes('ac'),chargeDC:f.includes('dc'),chargeKW:typeof v.kw==='number'&&Number.isFinite(v.kw)&&v.kw>0?v.kw:null}}
 function chargeMatches(r,kind,power){if(!kind&&!power)return true;if(r.k!=='charge')return false;return (!kind||(kind==='ac'?r.chargeAC:kind==='dc'?r.chargeDC:r.chargeAC&&r.chargeDC))&&(!power||Number.isFinite(r.chargeKW)&&r.chargeKW>=power)}
 function fuelMatches(r,features){return !features.length||r.k==='fuel'&&features.every(x=>r.fuelFeatures?.includes(x))}
+// Same input data blobs as akaryakit-sarj main a13be95061d10cf1a4f6e7626d458fcd351f7812.
+// 58 contradictory coordinate groups (186 source rows); do not navigate to them.
+const STATION_REVIEW_POINTS=new Set([[36.592555,31.896255],[36.659246,29.126347],[36.802391,28.224899],[36.854936,28.270878],[36.868824,34.707766],[36.889505,30.66888],[36.892877,30.667331],[36.909848,30.771019],[37.006628,30.625742],[37.061245,37.35935],[37.065953,37.37811],[37.167404,38.795515],[37.215374,28.363394],[37.569635,43.158382],[37.575275,36.922822],[37.595588,36.827719],[37.679796,31.724299],[37.693802,29.209066],[37.733972,29.153602],[37.783016,29.096333],[37.838016,27.84556],[37.84106,27.892677],[37.874067,30.850889],[37.874643,32.493155],[37.911756,40.156824],[37.925579,40.1454],[38.018221,40.142068],[38.370851,27.134574],[38.45423,43.339556],[38.674229,29.405883],[38.745652,41.503772],[38.756885,30.538704],[38.885464,40.496625],[39.614824,27.901496],[39.648644,27.916113],[39.653298,27.890342],[39.750545,37.015022],[40.132341,39.432565],[40.14672,26.408587],[40.168218,31.920441],[40.188528,29.060964],[40.19584,29.00716],[40.264198,29.650687],[40.353707,27.971405],[40.749631,29.959198],[40.776382,29.737718],[40.84818,31.153014],[40.96854,37.923178],[40.978302,27.503902],[40.98318,29.082355],[40.996064,28.795576],[41.003586,28.868419],[41.019553,29.045294],[41.039725,28.669535],[41.076033,29.011623],[41.279703,36.336067],[41.347571,36.235628],[41.665228,26.565409]].map(([a,b])=>a+':'+b));
+const isStationKind=k=>k==='fuel'||k==='charge';
+function stationLocationReview(v,k,lat,lon){
+ if(!isStationKind(k))return false;
+ if(!Number.isFinite(lat)||!Number.isFinite(lon))return true;
+ return STATION_REVIEW_POINTS.has(lat+':'+lon)||
+  (k==='charge'&&v.m==='LUMİCLE'&&v.n==='27-ŞEHİTKAMİL-MÜCAHİTLER-DORU'&&v.il==='GAZİANTEP'&&v.ic==='ŞEHİTKAMİL'&&lat===37.080601&&lon===37.364172);
+}
+// Exact original row identity, not a nearest-neighbour match.
+const STATION_PLACE_IDS=new Map([
+ ['fuel|SH|ÇENESUYU.|KOCAELİ|DERİNCE|40.761624|29.851381','ChIJyScTFR5HyxQRqOvUtfdI1wE'],
+ ['fuel|PO|DERİNCE|KOCAELİ|DERİNCE|40.757096|29.838451','ChIJ60tk3RlHyxQRaquKVKC6ZJM'],
+ ['charge|zes|Derince Kipa Kocaeli|KOCAELİ|DERİNCE|40.757598|29.850741','ChIJj-4g8BJHyxQROyEU3qitcyY'],
+ ['fuel|SH|25 ARALIK|GAZİANTEP|ŞAHİNBEY|37.039089|37.379242','ChIJrVirwprhMRUReAKt_Jit47o']
+]);
+function stationPlaceId(v,k,lat,lon){return STATION_PLACE_IDS.get([k,v.m,v.n,v.il,v.ic,lat,lon].join('|'))||''}
 function sourceMapTarget(v,k,lat,lon){
  const coords=Number.isFinite(lat)&&Number.isFinite(lon)?lat+','+lon:null;
+ if(isStationKind(k)){
+  if(!coords||stationLocationReview(v,k,lat,lon))return null;
+  const placeId=stationPlaceId(v,k,lat,lon);
+  const destination=placeId?[k==='fuel'?(FUEL_BRANDS[v.m]||v.m):v.m,v.n,v.ic,v.il].filter(Boolean).join(' '):coords;
+  return {url:'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(destination)+'&travelmode=driving'+(placeId?'&destination_place_id='+encodeURIComponent(placeId):''),kind:placeId?'place':'coordinate'};
+ }
  const search=(query,placeId)=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(query)+(placeId?'&query_place_id='+encodeURIComponent(placeId):'');
  if(k==='gezi'){
   const cid=typeof v.google_cid==='string'?v.google_cid.trim():'';
@@ -634,7 +658,7 @@ function sourceMapTarget(v,k,lat,lon){
   // Strict scheme, exact host and Maps path; no credentials, custom ports, or control characters.
   if(/^https:\/\/(?:(?:www\.)?google\.com(?:\.tr)?\/maps(?:[/?#]|$)|maps\.google\.com(?:\.tr)?\/|maps\.app\.goo\.gl\/[^/?#]|goo\.gl\/maps\/)[^\s\\]*$/i.test(v.l))return {url:v.l,kind:'source'};
  }
- return coords?{url:k==='fuel'||k==='charge'?'https://www.google.com/maps/dir/?api=1&destination='+coords+'&travelmode=driving':search(coords),kind:'coordinate'}:null;
+ return coords?{url:search(coords),kind:'coordinate'}:null;
 }
 function sourceRating(value){if(typeof value!=='number'&&typeof value!=='string'||String(value).trim()==='')return null;const n=Number(String(value).replace(',','.'));return Number.isFinite(n)&&n>0&&n<=5?n:null}
 function sourceReviews(value){if(typeof value!=='number'&&typeof value!=='string'||String(value).trim()==='')return null;const n=Number(value);return Number.isSafeInteger(n)&&n>=0?n:null}
@@ -736,10 +760,10 @@ function adapt(docs,k,p,fromPinned=true){
    const sourceId=k==='gezi'||k==='lezzet'?str(v.id):'';
    if(sourceId&&seen.has(sourceId)){dup++;seen.get(sourceId).ref=null;continue}
    const lat=k==='gezi'?v.lat:v.e,lon=k==='gezi'?v.lon:v.b;
-   const point=Number.isFinite(lat)&&Number.isFinite(lon)&&lat>=35&&lat<=43&&lon>=25&&lon<=46;
+   const stationReview=stationLocationReview(v,k,lat,lon),point=!stationReview&&Number.isFinite(lat)&&Number.isFinite(lon)&&lat>=35&&lat<=43&&lon>=25&&lon<=46;
    const sid=k==='fuel'||k==='charge'?'row:'+index:sourceId;
    const ref=[k,p,revision(k),sid],lowPriority=k==='gezi'&&(v.onem==='dusuk'||(v.onem===undefined&&['Höyük','Tepe / Dağ'].includes(v.tur)&&!v.wikipedia_tr&&!v.image_url));
-   const row={name,d,cat,k,p,sourceId,lowPriority,visitLabel:k==='gezi'?str(v.ziyaret_suresi):'',visitMin:k==='gezi'?visitMinutes(v.ziyaret_dk,v.ziyaret_suresi):null,...qualityFields(v,k),...fuelFields(v,k),...chargeFields(v,k),extraSource:k==='lezzet'&&index>=doc.I.length,lat:point?lat:null,lon:point?lon:null,mapTarget:sourceMapTarget(v,k,point?lat:null,point?lon:null),ref:fromPinned&&validRef(ref)?ref:null,localTripKey:fromPinned?null:JSON.stringify(['local-file',localDocumentDigests.get(doc)||('session:'+ ++localEphemeralId),k,p,index,sid])};
+   const row={name,d,cat,k,p,sourceId,lowPriority,visitLabel:k==='gezi'?str(v.ziyaret_suresi):'',visitMin:k==='gezi'?visitMinutes(v.ziyaret_dk,v.ziyaret_suresi):null,...qualityFields(v,k),...fuelFields(v,k),...chargeFields(v,k),extraSource:k==='lezzet'&&index>=doc.I.length,stationReview,lat:point?lat:null,lon:point?lon:null,mapTarget:sourceMapTarget(v,k,point?lat:null,point?lon:null),ref:fromPinned&&validRef(ref)?ref:null,localTripKey:fromPinned?null:JSON.stringify(['local-file',localDocumentDigests.get(doc)||('session:'+ ++localEphemeralId),k,p,index,sid])};
    result.push(row);if(sourceId)seen.set(sourceId,row);
   }
  }
@@ -1575,11 +1599,11 @@ function show(){
   }
   if(r.mapTarget){
    const a=link('',r.mapTarget.url);
-   a.className='record-map'+(r.mapTarget.kind==='coordinate'?' coordinate-only':'');const label=r.k==='konaklama'?'Google Haritalar’da adla ara (konum doğrulanmadı)':r.mapTarget.kind==='coordinate'?'Yalnız kaynak koordinatını aç':'Google Haritalar’da mekânı aç';a.setAttribute('aria-label',label+': '+r.name);a.title=label;
-   a.textContent=r.k==='konaklama'?'Konum ara ↗':r.mapTarget.kind==='coordinate'?'Yaklaşık ↗':'Yol Tarifi ↗';
+   a.className='record-map'+(r.mapTarget.kind==='coordinate'&&!isStationKind(r.k)?' coordinate-only':'');const label=r.k==='konaklama'?'Google Haritalar’da adla ara (konum doğrulanmadı)':isStationKind(r.k)?(r.mapTarget.kind==='coordinate'?'Yol tarifi: kaynak koordinatı, araç girişi doğrulanmadı':'Yol tarifi: eşleşen işletme'):r.mapTarget.kind==='coordinate'?'Yalnız kaynak koordinatını aç':'Google Haritalar’da mekânı aç';a.setAttribute('aria-label',label+': '+r.name);a.title=label;
+   a.textContent=r.k==='konaklama'?'Konum ara ↗':r.mapTarget.kind==='coordinate'&&!isStationKind(r.k)?'Yaklaşık ↗':'Yol Tarifi ↗';
    actions.append(a);
-  if(r.mapTarget.kind==='coordinate')info.append(el('span','Yalnız koordinat','coordinate-label'));
-  }else info.append(el('p','Konum belirsiz','record-meta'));
+  if(r.mapTarget.kind==='coordinate'&&!isStationKind(r.k))info.append(el('span','Yalnız koordinat','coordinate-label'));
+  }else info.append(el('p',r.stationReview?'Konum incelemede':'Konum belirsiz','record-meta'));
   if(pinnedLoad&&r.ref){const has=isSaved(r,saved),b=el('button',has?'♥':'♡','record-fav');b.type='button';b.setAttribute('aria-pressed',String(has));b.setAttribute('aria-label',(has?'Favoriden çıkar: ':'Favoriye ekle: ')+r.name);b.title=has?'Favoriden çıkar':'Favoriye ekle';b.onclick=()=>toggleFavorite(r,has);buttons.append(b)}
   if(journeyMode&&routeLines&&!onlyFavorites&&routePointEligible(r)){const added=tripStopIndex(r)>=0,b=el('button',added?'✓':'+','record-fav trip-add');b.type='button';b.setAttribute('aria-pressed',String(added));b.setAttribute('aria-label',(added?'Duraktan çıkar: ':'Durak ekle: ')+r.name);b.title=added?'Duraktan çıkar':'Durak ekle';b.onclick=()=>toggleTripStop(r);buttons.prepend(b)}
   if(journeyMode&&routeLines&&!onlyFavorites&&routePointEligible(r)){
@@ -1594,7 +1618,7 @@ function show(){
 function install(groups,k,p,favoriteMode,fromPinned,failures){
  resetDecisionFilters();if(k==='konaklama'){writeQualityThreshold('min-rating','');writeQualityThreshold('min-reviews','')}rows=groups.flatMap(g=>g.result);active=k;page=0;syncSortOptions(k);$('quality-sort').value=defaultQualitySort(k);pinnedLoad=fromPinned;onlyFavorites=favoriteMode&&fromPinned;$('exit-favorites').hidden=!onlyFavorites;choices(district,[],'Tüm ilçeler');$('low-wrap').hidden=!rows.some(r=>r.k==='gezi'&&r.lowPriority);choices(category,rows.map(r=>filterCategory(r,k,journeyMode)),'Tüm kategoriler');
  const totals=groups.reduce((a,g)=>({hidden:a.hidden+g.hidden,dup:a.dup+g.dup,invalid:a.invalid+g.invalid,low:a.low+g.low,wrongType:a.wrongType+(g.wrongType||0)}),{hidden:0,dup:0,invalid:0,low:0,wrongType:0});
- $('status').textContent=(failures.length?'Eksik kaynak: '+failures.join(', ')+'. ':'')+(fromPinned?'':'Yerel JSON: favori kaydı kapalı.');$('data-info').hidden=false;$('data-info-text').textContent='Kaynak kayıtları: '+rows.length.toLocaleString('tr-TR')+' · gizli '+totals.hidden+' · düşük öncelik '+totals.low+' · tekrar '+totals.dup+' · bozuk kayıt '+totals.invalid+' · uyumsuz istasyon türü '+totals.wrongType+'. Konumlar bağımsız doğrulanmış sayılmaz.'+(rows.some(r=>r.k==='konaklama')?' Konaklama: mevcut Local Radar kaynak anlık görüntüsü; kategori adayları, puan/yorum güncel değil, konum ve giriş doğrulanmadı, rota/durak kapalı.':'')+(onlyFavorites?' Favoriler rota filtresinden bağımsız gösterilir.':'');
+ $('status').textContent=(failures.length?'Eksik kaynak: '+failures.join(', ')+'. ':'')+(fromPinned?'':'Yerel JSON: favori kaydı kapalı.');$('data-info').hidden=false;$('data-info-text').textContent='Kaynak kayıtları: '+rows.length.toLocaleString('tr-TR')+' · gizli '+totals.hidden+' · düşük öncelik '+totals.low+' · tekrar '+totals.dup+' · bozuk kayıt '+totals.invalid+' · uyumsuz istasyon türü '+totals.wrongType+'. Konumlar bağımsız doğrulanmış sayılmaz.'+(rows.some(r=>isStationKind(r.k))?' İstasyonlar: kaynak koordinatına yol tarifi; araç girişi doğrulanmadı. İhtilaflı konumlarda yol tarifi kapalı.':'')+(rows.some(r=>r.k==='konaklama')?' Konaklama: mevcut Local Radar kaynak anlık görüntüsü; kategori adayları, puan/yorum güncel değil, konum ve giriş doğrulanmadı, rota/durak kapalı.':'')+(onlyFavorites?' Favoriler rota filtresinden bağımsız gösterilir.':'');
  updateRoute();show();
 }
 async function load(files,favoriteMode=false,allFavorites=false){
