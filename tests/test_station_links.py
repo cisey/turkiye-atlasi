@@ -17,6 +17,17 @@ const normal=sourceMapTarget({m:'PO',n:'Elsewhere'},'fuel',37.1,37.3);
 assert.equal(normal.kind,'coordinate');assert.equal(new URL(normal.url).searchParams.get('destination'),'37.1,37.3');
 const lumicle={m:'LUMİCLE',n:'27-ŞEHİTKAMİL-MÜCAHİTLER-DORU',il:'GAZİANTEP',ic:'ŞEHİTKAMİL'};
 assert.equal(sourceMapTarget(lumicle,'charge',37.080601,37.364172),null);
+const wat={m:'WAT',n:'41 Burda AVM',il:'KOCAELİ',ic:'İZMİT'};
+const vol={m:'VOLTRUN',n:'41 BURDA AVM',il:'KOCAELİ',ic:'İZMİT'};
+assert.equal(sourceMapTarget(wat,'charge',40.748607,29.947478),null);
+assert.equal(sourceMapTarget(vol,'charge',40.765441,29.940809),null);
+for(const [m,n] of [['zes','Emex Otel'],['e-POwer','Petrol Ofisi - Kocaeli Üniversitesi'],['MEHMETÇİK ENERJİ GRUBU','ÇILEK AKARYAKIT İZMİT SANAYİ']]){
+ assert.equal(sourceMapTarget({...vol,m,n},'charge',40.765441,29.940809).kind,'coordinate');
+}
+for(const field of ['m','n','il','ic'])assert.equal(sourceMapTarget({...wat,[field]:wat[field]+'x'},'charge',40.748607,29.947478).kind,'coordinate');
+assert.equal(sourceMapTarget(wat,'charge',40.748608,29.947478).kind,'coordinate');
+assert.equal(sourceMapTarget(wat,'fuel',40.748607,29.947478).kind,'coordinate');
+assert.equal(STATION_REVIEW_ROWS.size,2);
 assert.equal(STATION_REVIEW_POINTS.size,58);assert.equal(STATION_PLACE_IDS.size,4);
 assert.equal(sourceMapTarget({google_cid:'12345'},'gezi',37,37).url,'https://www.google.com/maps?cid=12345');
 assert.equal(sourceMapTarget({l:'https://www.google.com/maps?cid=12345'},'lezzet',37,37).kind,'source');

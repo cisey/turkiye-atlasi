@@ -46,7 +46,12 @@ assert.notEqual(testHtml,html);
    ],headers:{'access-control-allow-origin':'*'}});
    if(url.hostname==='raw.githubusercontent.com'&&url.pathname.endsWith('/istasyonlar_sarj.json'))return route.fulfill({json:[
     {tur:'sarj',m:'LUMİCLE',n:'27-ŞEHİTKAMİL-MÜCAHİTLER-DORU',il:'GAZİANTEP',ic:'ŞEHİTKAMİL',e:37.080601,b:37.364172,f:['dc'],kw:120},
-    {tur:'sarj',m:'zes',n:'Normal Şarj Test',il:'GAZİANTEP',ic:'ŞEHİTKAMİL',e:37.15,b:37.42,f:['dc'],kw:120}
+    {tur:'sarj',m:'zes',n:'Normal Şarj Test',il:'GAZİANTEP',ic:'ŞEHİTKAMİL',e:37.15,b:37.42,f:['dc'],kw:120},
+    {tur:'sarj',m:'WAT',n:'41 Burda AVM',il:'KOCAELİ',ic:'İZMİT',e:40.748607,b:29.947478,f:['sarj','dc'],kw:120},
+    {tur:'sarj',m:'VOLTRUN',n:'41 BURDA AVM',il:'KOCAELİ',ic:'İZMİT',e:40.765441,b:29.940809,f:['sarj']},
+    {tur:'sarj',m:'zes',n:'Emex Otel',il:'KOCAELİ',ic:'İZMİT',e:40.765441,b:29.940809,f:['sarj']},
+    {tur:'sarj',m:'e-POwer',n:'Petrol Ofisi - Kocaeli Üniversitesi',il:'KOCAELİ',ic:'İZMİT',e:40.765441,b:29.940809,f:['sarj','dc'],kw:75},
+    {tur:'sarj',m:'MEHMETÇİK ENERJİ GRUBU',n:'ÇILEK AKARYAKIT İZMİT SANAYİ',il:'KOCAELİ',ic:'İZMİT',e:40.765441,b:29.940809,f:['sarj']}
    ],headers:{'access-control-allow-origin':'*'}});
    if(url.hostname==='raw.githubusercontent.com')return route.fulfill({json:[],headers:{'access-control-allow-origin':'*'}});
    return route.abort();
@@ -98,6 +103,16 @@ assert.notEqual(testHtml,html);
   const charge=page.locator('.record-card[data-kind=charge]');
   assert.equal(await charge.filter({hasText:'Normal Şarj Test'}).locator('.record-map').textContent(),'Yol Tarifi ↗');
   assert.equal(await charge.filter({hasText:'MÜCAHİTLER-DORU'}).locator('.record-map').count(),0);
+  await page.locator('#province').selectOption('Kocaeli');
+  await page.waitForFunction(()=>active==='charge'&&!request&&rows.length===5);
+  for(const card of await page.locator('.record-card[data-kind=charge]').all()){
+   const text=await card.innerText(),held=/41 burda avm/i.test(text);
+   assert.equal(await card.locator('.record-map').count(),held?0:1,text);
+   if(held)assert.match(text,/Konum incelemede/);
+  }
+  assert.equal(await page.evaluate(()=>rows.filter(r=>r.stationReview).length),2);
+  assert.equal(await page.evaluate(()=>rows.filter(r=>r.stationReview).every(r=>!routePointEligible(r)&&r.lat===null&&r.lon===null&&r.mapTarget===null)),true);
+  assert.equal(await page.evaluate(()=>rows.filter(r=>!r.stationReview&&r.lat===40.765441&&r.lon===29.940809).length),3);
   console.log('PASS station links and review guard',width,theme);
   await page.locator('#jump-route').click();
   assert.equal(await page.evaluate(()=>enabledKinds(true).includes('konaklama')),false);

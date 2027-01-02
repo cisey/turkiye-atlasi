@@ -1,5 +1,11 @@
 # Türkiye Atlası — güncel devir
 
+## 2 Ocak 2027 - 41 Burda iki kayıt rota incelemesi (taslak)
+
+- Ayrı dal `dot/atlas-41burda-route-hold-20270102`, taban `043b895`. WAT 41 Burda AVM (resmi işletmeci kartı 4163372 ile yaklaşık 907 m fark) ve VOLTRUN 41 BURDA AVM (AVM ulaşım noktasına yaklaşık 1079 m fark; şarj noktası doğrulanmadı) için satır kimliği bazlı rota kilidi. Kaynak koordinatları, veri, Google ID, diğer üç aynı koordinatlı kayıt ve mevcut 58 nokta/186 kayıt koruması değişmedi.
+- `yerel-atlas.html`, `atlas-sw.js`, mevcut istasyon sözleşmesi ve tarayıcı testi. Windows Chromium 320/360/390/430/1366 px açık/koyu 10/10, istasyon sözleşmesi geçti. Tarayıcıda kaynak satırları yerel test yanıtı ile verildi; yeni harita isteği veya fiziksel giriş doğrulaması yapılmadı. CI ve yayın kararı bekleniyor, canlı değişmedi.
+
+
 ## 30 Aralık 2026 — Yolculuk konum seçimi
 
 Canlı OSRM (Geyve–İzmit 70,6 km / 51 dk) ve favori ekle–yenile–çıkar testi geçti. Yer adı yazıp öneriyi seçmeden Rota oluştur dendiğinde eski hata mesajı sayı/koordinat istiyordu. Yolculuk şimdi hangi alan için yer seçileceğini açıklıyor; gelişmiş koordinat ve dosyadan içe aktarılmış uçlar değişmedi. Mevcut 390px kabuk testine regresyon eklendi; ayrı dal, CI ve yayın bekleniyor. Kabuk önbelleği v5.
