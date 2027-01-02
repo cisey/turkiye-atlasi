@@ -22,7 +22,7 @@ assert.notEqual(testHtml,html);
 (async()=>{
  const browser=await chromium.launch();
  try{
- for(const width of [390,1366])for(const theme of ['light','dark']){
+ for(const width of [320,360,390,430,1366])for(const theme of ['light','dark']){
   const ctx=await browser.newContext({viewport:{width,height:850},colorScheme:theme,serviceWorkers:'block'});
   const page=await ctx.newPage(),errors=[];let fetches=0;
   page.on('pageerror',e=>errors.push(e.message));
@@ -52,6 +52,7 @@ assert.notEqual(testHtml,html);
   assert.match(await page.locator('.record-card .record-map').first().getAttribute('href'),/google\.com\/maps\/search/);
   assert.equal(await page.evaluate(()=>rows.every(r=>r.lat===null&&r.lon===null&&!routePointEligible(r))),true);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  if(width<1024){const chips=await page.locator('#explore-kind-tabs').evaluate(e=>({clientWidth:e.clientWidth,scrollWidth:e.scrollWidth,items:[...e.querySelectorAll('button')].map(b=>({top:b.getBoundingClientRect().top,width:b.getBoundingClientRect().width,height:b.getBoundingClientRect().height,clientWidth:b.clientWidth,scrollWidth:b.scrollWidth}))}));assert.equal(chips.items.length,6);assert.ok(chips.items.every(b=>Math.abs(b.top-chips.items[0].top)<1&&b.width>=43.9&&b.height>=43.9&&b.scrollWidth<=b.clientWidth+1),JSON.stringify(chips));assert.ok(chips.scrollWidth<=chips.clientWidth+1,JSON.stringify(chips));console.log('PASS all six mobile categories in one row',width,theme);}
   if(!(await page.locator('#filter-drawer').isVisible()))await page.locator('#filter-toggle').click();
   await page.locator('#min-rating').fill('4.0');
   await page.waitForFunction(()=>document.querySelectorAll('.record-card').length===1);
