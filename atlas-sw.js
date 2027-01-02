@@ -1,4 +1,4 @@
-const CACHE='turkiye-atlasi-shell-v9-station-links';
+const CACHE='turkiye-atlasi-shell-v10-neutral-province';
 const SCOPE=new URL(self.registration.scope);
 const SHELL=new URL('yerel-atlas.html',SCOPE).href;
 const ASSETS=['vendor/leaflet.js','vendor/leaflet.css','manifest.webmanifest','atlas-icon.svg','atlas-icon-192.png','atlas-icon-512.png'].map(path=>new URL(path,SCOPE).href);
