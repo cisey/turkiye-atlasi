@@ -38,6 +38,15 @@ assert.notEqual(testHtml,html);
     const il=decodeURIComponent(url.pathname.split('/').pop().replace('.json',''));
     return route.fulfill({json:{schema_version:2,il,I:[{id:'yemek-1',n:'Test lokanta',c:'Şahinbey',t:'Lokanta',p:4.5,y:100,e:37.1,b:37.3}]},headers:{'access-control-allow-origin':'*'}});
    }
+   if(url.hostname==='raw.githubusercontent.com'&&url.pathname.endsWith('/istasyonlar_yakit.json'))return route.fulfill({json:[
+    {tur:'yakit',m:'SH',n:'25 ARALIK',il:'GAZİANTEP',ic:'ŞAHİNBEY',e:37.039089,b:37.379242,f:[]},
+    {tur:'yakit',m:'PO',n:'Normal Test',il:'GAZİANTEP',ic:'ŞEHİTKAMİL',e:37.1,b:37.42,f:[]},
+    {tur:'yakit',m:'SH',n:'Çelişkili Test',il:'GAZİANTEP',ic:'ŞEHİTKAMİL',e:37.061245,b:37.35935,f:[]}
+   ],headers:{'access-control-allow-origin':'*'}});
+   if(url.hostname==='raw.githubusercontent.com'&&url.pathname.endsWith('/istasyonlar_sarj.json'))return route.fulfill({json:[
+    {tur:'sarj',m:'LUMİCLE',n:'27-ŞEHİTKAMİL-MÜCAHİTLER-DORU',il:'GAZİANTEP',ic:'ŞEHİTKAMİL',e:37.080601,b:37.364172,f:['dc'],kw:120},
+    {tur:'sarj',m:'zes',n:'Normal Şarj Test',il:'GAZİANTEP',ic:'ŞEHİTKAMİL',e:37.15,b:37.42,f:['dc'],kw:120}
+   ],headers:{'access-control-allow-origin':'*'}});
    if(url.hostname==='raw.githubusercontent.com')return route.fulfill({json:[],headers:{'access-control-allow-origin':'*'}});
    return route.abort();
   });
@@ -71,6 +80,23 @@ assert.notEqual(testHtml,html);
   await page.locator('#province').selectOption('Kocaeli');
   await page.waitForFunction(()=>active==='konaklama'&&!request&&rows.length===1);
   assert.equal(fetches,1,'reuse verified session package');
+  await page.locator('#province').selectOption('Gaziantep');
+  await page.waitForFunction(()=>active==='konaklama'&&!request&&rows.length===2);
+  await page.locator('#explore-kind-tabs [data-kind=fuel]').click();
+  await page.waitForFunction(()=>active==='fuel'&&!request&&rows.length===3);
+  const fuel=page.locator('.record-card[data-kind=fuel]');
+  const shell=fuel.filter({hasText:'25 ARALIK'}),normal=fuel.filter({hasText:'Normal Test'}),bad=fuel.filter({hasText:'Çelişkili Test'});
+  assert.match(await shell.locator('.record-map').getAttribute('href'),/destination_place_id=ChIJrVirwprhMRUReAKt_Jit47o/);
+  assert.equal(await normal.locator('.record-map').textContent(),'Yol Tarifi ↗');
+  assert.match(await normal.locator('.record-map').getAttribute('href'),/destination=37.1%2C37.42/);
+  assert.equal(await bad.locator('.record-map').count(),0);assert.match(await bad.innerText(),/Konum incelemede/);
+  assert.equal(await page.evaluate(()=>rows.filter(r=>r.stationReview).every(r=>!routePointEligible(r)&&r.lat===null&&r.lon===null)),true);
+  await page.locator('#explore-kind-tabs [data-kind=charge]').click();
+  await page.waitForFunction(()=>active==='charge'&&!request&&rows.length===2);
+  const charge=page.locator('.record-card[data-kind=charge]');
+  assert.equal(await charge.filter({hasText:'Normal Şarj Test'}).locator('.record-map').textContent(),'Yol Tarifi ↗');
+  assert.equal(await charge.filter({hasText:'MÜCAHİTLER-DORU'}).locator('.record-map').count(),0);
+  console.log('PASS station links and review guard',width,theme);
   await page.locator('#jump-route').click();
   assert.equal(await page.evaluate(()=>enabledKinds(true).includes('konaklama')),false);
   assert.equal(await page.locator('#journey-kind-tabs [data-kind=konaklama]').count(),0);
