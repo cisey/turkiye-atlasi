@@ -623,11 +623,17 @@ function fuelMatches(r,features){return !features.length||r.k==='fuel'&&features
 // Same input data blobs as akaryakit-sarj main a13be95061d10cf1a4f6e7626d458fcd351f7812.
 // 58 contradictory coordinate groups (186 source rows); do not navigate to them.
 const STATION_REVIEW_POINTS=new Set([[36.592555,31.896255],[36.659246,29.126347],[36.802391,28.224899],[36.854936,28.270878],[36.868824,34.707766],[36.889505,30.66888],[36.892877,30.667331],[36.909848,30.771019],[37.006628,30.625742],[37.061245,37.35935],[37.065953,37.37811],[37.167404,38.795515],[37.215374,28.363394],[37.569635,43.158382],[37.575275,36.922822],[37.595588,36.827719],[37.679796,31.724299],[37.693802,29.209066],[37.733972,29.153602],[37.783016,29.096333],[37.838016,27.84556],[37.84106,27.892677],[37.874067,30.850889],[37.874643,32.493155],[37.911756,40.156824],[37.925579,40.1454],[38.018221,40.142068],[38.370851,27.134574],[38.45423,43.339556],[38.674229,29.405883],[38.745652,41.503772],[38.756885,30.538704],[38.885464,40.496625],[39.614824,27.901496],[39.648644,27.916113],[39.653298,27.890342],[39.750545,37.015022],[40.132341,39.432565],[40.14672,26.408587],[40.168218,31.920441],[40.188528,29.060964],[40.19584,29.00716],[40.264198,29.650687],[40.353707,27.971405],[40.749631,29.959198],[40.776382,29.737718],[40.84818,31.153014],[40.96854,37.923178],[40.978302,27.503902],[40.98318,29.082355],[40.996064,28.795576],[41.003586,28.868419],[41.019553,29.045294],[41.039725,28.669535],[41.076033,29.011623],[41.279703,36.336067],[41.347571,36.235628],[41.665228,26.565409]].map(([a,b])=>a+':'+b));
+// Exact source rows with documented route discrepancies; do not block neighbours.
+const STATION_REVIEW_ROWS=new Set([
+ ['charge','WAT','41 Burda AVM','KOCAELİ','İZMİT',40.748607,29.947478],
+ ['charge','VOLTRUN','41 BURDA AVM','KOCAELİ','İZMİT',40.765441,29.940809]
+].map(r=>JSON.stringify(r)));
 const isStationKind=k=>k==='fuel'||k==='charge';
 function stationLocationReview(v,k,lat,lon){
  if(!isStationKind(k))return false;
  if(!Number.isFinite(lat)||!Number.isFinite(lon))return true;
  return STATION_REVIEW_POINTS.has(lat+':'+lon)||
+  STATION_REVIEW_ROWS.has(JSON.stringify([k,v.m,v.n,v.il,v.ic,lat,lon]))||
   (k==='charge'&&v.m==='LUMİCLE'&&v.n==='27-ŞEHİTKAMİL-MÜCAHİTLER-DORU'&&v.il==='GAZİANTEP'&&v.ic==='ŞEHİTKAMİL'&&lat===37.080601&&lon===37.364172);
 }
 // Exact original row identity, not a nearest-neighbour match.

@@ -1,5 +1,11 @@
 # Güncel ilerleme
 
+## 2 Ocak 2027 - 41 Burda iki kayıt rota incelemesi (taslak)
+
+- Ayrı dal `dot/atlas-41burda-route-hold-20270102`, taban `043b895`. WAT 41 Burda AVM (resmi işletmeci kartı 4163372 ile yaklaşık 907 m fark) ve VOLTRUN 41 BURDA AVM (AVM ulaşım noktasına yaklaşık 1079 m fark; şarj noktası doğrulanmadı) için satır kimliği bazlı rota kilidi. Kaynak koordinatları, veri, Google ID, diğer üç aynı koordinatlı kayıt ve mevcut 58 nokta/186 kayıt koruması değişmedi.
+- `yerel-atlas.html`, `atlas-sw.js`, mevcut istasyon sözleşmesi ve tarayıcı testi. Windows Chromium 320/360/390/430/1366 px açık/koyu 10/10, istasyon sözleşmesi geçti. Tarayıcıda kaynak satırları yerel test yanıtı ile verildi; yeni harita isteği veya fiziksel giriş doğrulaması yapılmadı. CI ve yayın kararı bekleniyor, canlı değişmedi.
+
+
 ## 26 Aralık 2026 — G03–G15 bağımsız denetim düzeltmeleri (taslak)
 
 - Taban `2c9bdb9` (P1 ve mobil/çoklu sekme favori güvenliği yayında). [Ayrıntılı bulgu/test matrisi](docs/AUDIT_FOLLOWUP_20261226.md). `yerel-atlas.html`, kaynak sözleşmesi/denetleyicisi, mevcut test ve CI; kaynak revizyonları, veri dosyaları, favori kimlikleri ve üretim yayın kilidi değişmedi.
