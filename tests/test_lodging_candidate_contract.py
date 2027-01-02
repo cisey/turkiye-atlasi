@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 class LodgingCandidateContractTests(unittest.TestCase):
     def test_candidate_contract_and_route_guard(self):
         html = (ROOT / "yerel-atlas.html").read_text(encoding="utf-8")
-        self.assertIn("const LODGING_CROSS_USE_APPROVED=false;", html)
+        self.assertIn("const LODGING_ARCHIVE_VIEW_ENABLED=true;", html)
         self.assertIn("r.kind==='konaklama'||typeof r.key", html)
         self.assertIn("if(!routePointEligible(r))return;", html)
         self.assertIn("const hit=routePointEligible(r)?nearest", html)
@@ -31,7 +31,7 @@ class LodgingCandidateContractTests(unittest.TestCase):
 const {createHash}=require('node:crypto');
 const config={provinces:Array.from({length:81},(_,i)=>({name:'Fixture '+i}))};
 const types={gezi:'Gezi',lezzet:'Yemek',fuel:'Yakıt',charge:'Şarj',konaklama:'Konaklama'};
-let LODGING_CROSS_USE_APPROVED=true, journeyMode=false;
+let LODGING_ARCHIVE_VIEW_ENABLED=true, journeyMode=false;
 const LODGING_CANDIDATES={sourceRevision:'a'.repeat(40),count:81};
 const revision=()=>LODGING_CANDIDATES.sourceRevision;
 """ + declarations + ratings + validation + adapter + r"""
@@ -65,7 +65,7 @@ function change(doc,i,fn){const k='konaklama-'+String(i+1).padStart(2,'0')+'.jso
   d=>change(d,1,v=>{v.records[0].source_lat=90}),
   d=>change(d,1,v=>{v.records[0].rating=8})
  ]){const d=fixture();mutate(d);await assert.rejects(()=>checkedLodgingPackage(pack(d)))}
- LODGING_CROSS_USE_APPROVED=false;assert(!enabledKinds().includes('konaklama'));await assert.rejects(()=>checkedLodgingPackage(pack(fixture())));
+ LODGING_ARCHIVE_VIEW_ENABLED=false;assert(!enabledKinds().includes('konaklama'));await assert.rejects(()=>checkedLodgingPackage(pack(fixture())));
 })().catch(e=>{console.error(e);process.exit(1)});
 """
         result = subprocess.run(["node", "-e", js], capture_output=True, text=True, encoding="utf-8")

@@ -55,6 +55,7 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -m unittest discover -s tests -p 'test_shell.py'
+      - run: python3 -m unittest discover -s tests -p 'test_lodging_candidate_contract.py'
       - run: node --check js/tema.js && node --check js/kesfet.js && node --check js/favoriler.js && node --check js/yolculuk.js && node --check js/rota-sozlesmesi.js && node --check js/ornek-yol-agi.js
       - run: node --check js/atlas-reader.js && node --check js/atlas-app.js && node --check scripts/atlas-compiler.cjs && node tests/atlas-reader.cjs
       - run: node tests/route-contract.cjs
@@ -135,6 +136,7 @@ jobs:
           node tests/audit-followup-browser.cjs
           node tests/favorite-checkpoint-browser.cjs
           node tests/live-shell-browser.cjs
+          node tests/lodging-archive-browser.cjs
           node tests/browser.cjs
           node tests/discovery-browser.cjs
           node tests/favorites-browser.cjs
