@@ -1,0 +1,81 @@
+const { chromium }=require('playwright');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const crypto=require('node:crypto');
+const origin='https://cisey.github.io/turkiye-atlasi/';
+const source='https://cisey.github.io/konaklama/lr-data.json';
+const html=fs.readFileSync('yerel-atlas.html','utf8');
+const config=JSON.parse(html.match(/config=(\{.*?\}), types=/s)?.[1]||html.match(/config=(\{.*?\});/s)?.[1]||'{}');
+const names=config.provinces?.map(p=>p.name);
+assert.equal(names?.length,81);
+const rev=html.match(/sourceRevision:'([a-f0-9]{40})'/)[1];
+const docs={}; let i=0;
+for(const name of names) {
+ const records=[{id:'private:'+String(i++).padStart(64,'0'),name:'Test Otel '+name,district:'Merkez',type:'otel',rating:4.7,reviews:800,official_stars:null,source_lat:40,source_lon:33,quality_status:'lexical_consistent_candidate'}];
+ if(name==='Gaziantep') records.push({...records[0],id:'private:'+String(i++).padStart(64,'0'),name:'Test Pansiyon',district:'Nizip',type:'pansiyon',rating:3.5,reviews:20});
+ docs['konaklama-'+String(Object.keys(docs).length+1).padStart(2,'0')+'.json']=JSON.stringify({format:'private-lr-lodging-v1',revision:rev,province:name,records});
+}
+const fixture=Buffer.from(JSON.stringify({format:'lr-lodging-public-v1',docs}));
+const digest=crypto.createHash('sha256').update(fixture).digest('hex');
+const testHtml=html.replace(/sha256:'[a-f0-9]{64}',sourceRevision:/,"sha256:'"+digest+"',sourceRevision:").replace(/bytes:\d+,count:\d+/,'bytes:'+fixture.length+',count:'+i);
+assert.notEqual(testHtml,html);
+(async()=>{
+ const browser=await chromium.launch();
+ try{
+ for(const width of [390,1366])for(const theme of ['light','dark']){
+  const ctx=await browser.newContext({viewport:{width,height:850},colorScheme:theme,serviceWorkers:'block'});
+  const page=await ctx.newPage(),errors=[];let fetches=0;
+  page.on('pageerror',e=>errors.push(e.message));
+  await ctx.route('**/*',async route=>{
+   const url=new URL(route.request().url());
+   if(url.href===source){fetches++;return route.fulfill({contentType:'application/json',body:fixture})}
+   if(url.origin==='https://cisey.github.io'&&url.pathname.startsWith('/turkiye-atlasi/')){
+    const file=url.pathname.slice('/turkiye-atlasi/'.length)||'index.html';
+    if(file==='yerel-atlas.html')return route.fulfill({contentType:'text/html; charset=utf-8',body:testHtml});
+    if(['index.html','vendor/leaflet.js','vendor/leaflet.css','manifest.webmanifest','atlas-icon-192.png','atlas-icon-512.png','atlas-icon.svg'].includes(file))return route.fulfill({path:file});
+   }
+   if(url.hostname==='raw.githubusercontent.com'&&url.pathname.includes('/yemek/')){
+    const il=decodeURIComponent(url.pathname.split('/').pop().replace('.json',''));
+    return route.fulfill({json:{schema_version:2,il,I:[{id:'yemek-1',n:'Test lokanta',c:'Şahinbey',t:'Lokanta',p:4.5,y:100,e:37.1,b:37.3}]},headers:{'access-control-allow-origin':'*'}});
+   }
+   if(url.hostname==='raw.githubusercontent.com')return route.fulfill({json:[],headers:{'access-control-allow-origin':'*'}});
+   return route.abort();
+  });
+  await page.goto(origin+'yerel-atlas.html');
+  await page.waitForFunction(()=>active==='lezzet'&&!request);
+  await page.locator('#explore-kind-tabs [data-kind=konaklama]').click();
+  await page.waitForFunction(()=>active==='konaklama'&&!request&&rows.length===2);
+  assert.equal(fetches,1);
+  assert.equal(await page.locator('.record-card[data-kind=konaklama]').count(),2);
+  assert.equal(await page.locator('.record-card .rating-value').first().innerText(),'4,7 ★');
+  assert.match(await page.locator('.record-card .record-badge small').first().innerText(),/800/);
+  assert.match(await page.locator('.record-card .record-map').first().getAttribute('href'),/google\.com\/maps\/search/);
+  assert.equal(await page.evaluate(()=>rows.every(r=>r.lat===null&&r.lon===null&&!routePointEligible(r))),true);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  if(!(await page.locator('#filter-drawer').isVisible()))await page.locator('#filter-toggle').click();
+  await page.locator('#min-rating').fill('4.0');
+  await page.waitForFunction(()=>document.querySelectorAll('.record-card').length===1);
+  await page.locator('#min-rating').fill('');
+  await page.locator('#min-reviews').fill('100');
+  await page.waitForFunction(()=>document.querySelectorAll('.record-card').length===1);
+  await page.locator('#min-reviews').fill('');
+  await page.waitForFunction(()=>document.querySelectorAll('.record-card').length===2);
+  await page.locator('#district').selectOption('Nizip');
+  await page.waitForFunction(()=>document.querySelectorAll('.record-card').length===1);
+  assert.match(await page.locator('.record-card').innerText(),/Test Pansiyon/);
+  await page.locator('#district').selectOption('');
+  if(width<1024)await page.locator('#filter-close').click();
+  await page.locator('.record-card .record-fav').first().click();
+  await page.waitForFunction(()=>bookmarks.some(r=>r[0]==='konaklama'));
+  await page.locator('#province').selectOption('Kocaeli');
+  await page.waitForFunction(()=>active==='konaklama'&&!request&&rows.length===1);
+  assert.equal(fetches,1,'reuse verified session package');
+  await page.locator('#jump-route').click();
+  assert.equal(await page.evaluate(()=>enabledKinds(true).includes('konaklama')),false);
+  assert.equal(await page.locator('#journey-kind-tabs [data-kind=konaklama]').count(),0);
+  assert.deepEqual(errors,[]);
+  console.log('PASS lodging archive',width,theme);
+  await ctx.close();
+ }
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});
