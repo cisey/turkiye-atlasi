@@ -24,6 +24,7 @@ assert.notEqual(testHtml,html);
  try{
  for(const width of [320,360,390,430,1366])for(const theme of ['light','dark']){
   const ctx=await browser.newContext({viewport:{width,height:850},colorScheme:theme,serviceWorkers:'block'});
+  await ctx.addInitScript(theme=>localStorage.setItem('tema',theme),theme);
   const page=await ctx.newPage(),errors=[];let fetches=0;
   page.on('pageerror',e=>errors.push(e.message));
   await ctx.route('**/*',async route=>{
@@ -52,6 +53,7 @@ assert.notEqual(testHtml,html);
   });
   await page.goto(origin+'yerel-atlas.html');
   await page.waitForFunction(()=>active==='lezzet'&&!request);
+  const selectorTheme=await page.evaluate(()=>{const p=getComputedStyle(document.querySelector('#province')),q=getComputedStyle(document.querySelector('#query'));return {theme:document.documentElement.dataset.tema,bg:p.backgroundColor,border:p.borderTopColor,text:p.color,queryBg:q.backgroundColor,queryBorder:q.borderTopColor,queryText:q.color}});assert.equal(selectorTheme.theme,theme);assert.equal(selectorTheme.bg,selectorTheme.queryBg,JSON.stringify(selectorTheme));assert.equal(selectorTheme.border,selectorTheme.queryBorder,JSON.stringify(selectorTheme));assert.equal(selectorTheme.text,selectorTheme.queryText,JSON.stringify(selectorTheme));console.log('PASS neutral city selector',width,theme,selectorTheme.bg,selectorTheme.border,selectorTheme.text);
   await page.locator('#explore-kind-tabs [data-kind=konaklama]').click();
   await page.waitForFunction(()=>active==='konaklama'&&!request&&rows.length===2);
   assert.equal(fetches,1);
